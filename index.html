@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ec">
+  <title>AlphaLifaLouge — Plan. Live. Learn. Remember.</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="light" data-motion="balanced">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="AlphaLifaLouge home">
+        <span class="brand-mark">A</span>
+        <span><strong>AlphaLifaLouge</strong><small>Plan. Live. Learn. Remember.</small></span>
+      </a>
+      <button class="icon-button" id="openSettings" aria-label="Open settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.8-1.1 1.9-1.3-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-2.2l-.3-1.4a7.8 7.8 0 0 1-1.7 0l-.7 1.2-1.9-1.1.5-1.3a7.8 7.8 0 0 1-.9-1.5l-1.4-.2v-2.2l1.4-.3a7.8 7.8 0 0 1 0-1.7L6 8.8l1.1-1.9 1.3.5a7.8 7.8 0 0 1 1.5-.9l.2-1.4h2.2l.3 1.4a7.8 7.8 0 0 1 1.7 0l.7-1.2 1.9 1.1-.5 1.3a7.8 7.8 0 0 1 .9 1.5l1.4.2v2.2l-1.4.3a7.8 7.8 0 0 1 0 1.6Z"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <section id="homePage" class="page active" aria-labelledby="greeting">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow" id="dateLine">YOUR DAY, YOUR PACE</p>
+            <h1 id="greeting">A lovely day to begin.</h1>
+            <p class="welcome-copy">Make room for what matters, one little step at a time.</p>
+          </div>
+          <div class="clock-pill"><span class="clock-dot"></span><span id="clock">--:--</span></div>
+        </section>
+
+        <section class="scene-card" aria-label="Bubu and Dudu's garden">
+          <img id="sceneImage" src="assets/morning.gif" alt="Bubu and Dudu enjoying a peaceful garden moment">
+          <div class="scene-shade"></div>
+          <div class="scene-caption">
+            <span class="scene-kicker">A LITTLE MOMENT FOR YOU</span>
+            <strong id="sceneTitle">A gentle morning</strong>
+            <span id="sceneMessage">Take today one step at a time.</span>
+          </div>
+          <div class="scene-dots" aria-label="Scene preview">
+            <button class="scene-dot selected" data-scene="morning" aria-label="Preview morning scene"></button>
+            <button class="scene-dot" data-scene="afternoon" aria-label="Preview afternoon scene"></button>
+            <button class="scene-dot" data-scene="evening" aria-label="Preview evening scene"></button>
+          </div>
+        </section>
+
+        <section class="section-heading">
+          <div><p class="eyebrow">A QUICK LOOK</p><h2>Your day at a glance</h2></div>
+          <span class="soft-label">Today</span>
+        </section>
+        <section class="summary-grid">
+          <article class="summary-card task-card"><span class="summary-icon">✓</span><span class="summary-label">Tasks</span><strong id="taskCount">0</strong><small>little things to do</small></article>
+          <article class="summary-card habit-card"><span class="summary-icon">✿</span><span class="summary-label">Habits</span><strong id="habitCount">0</strong><small>routines to nurture</small></article>
+          <article class="summary-card schedule-card"><span class="summary-icon">◷</span><span class="summary-label">Schedule</span><strong id="scheduleCount">0</strong><small>moments planned</small></article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel focus-panel">
+            <div class="panel-heading"><div><p class="eyebrow">START SMALL</p><h2>Today's Focus</h2></div><span class="sparkle">✦</span></div>
+            <p class="muted">A few gentle priorities for today.</p>
+            <div class="focus-list" id="focusList">
+              <label class="focus-item"><input type="checkbox"><span class="checkmark"></span><span>Choose one important priority</span></label>
+              <label class="focus-item"><input type="checkbox"><span class="checkmark"></span><span>Make time for a little break</span></label>
+              <label class="focus-item"><input type="checkbox"><span class="checkmark"></span><span>Write down one good moment</span></label>
+            </div>
+            <div class="focus-footer"><span id="focusProgress">0 of 3 completed</span><span class="progress-track"><i id="progressBar"></i></span></div>
+          </article>
+          <article class="panel actions-panel">
+            <div class="panel-heading"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2>Quick actions</h2></div></div>
+            <button class="action-row" id="addTask"><span class="action-icon lilac">＋</span><span><strong>Add a task</strong><small>Save something to do</small></span><b>›</b></button>
+            <button class="action-row" id="quickRecord"><span class="action-icon peach">✎</span><span><strong>Quick record</strong><small>Capture a little moment</small></span><b>›</b></button>
+            <button class="action-row" id="timeIn"><span class="action-icon mint">◷</span><span><strong id="timeInLabel">Time in</strong><small>Start or end a work session</small></span><b>›</b></button>
+          </article>
+        </section>
+      </section>
+
+      <section id="settingsPage" class="page" aria-labelledby="settingsTitle">
+        <div class="settings-intro">
+          <p class="eyebrow">MAKE IT YOURS</p>
+          <h1 id="settingsTitle">Settings</h1>
+          <p class="welcome-copy">A few thoughtful choices to make AlphaLifaLouge feel like home.</p>
+        </div>
+        <section class="panel settings-panel">
+          <div class="panel-heading"><div><p class="eyebrow">THE LOOK</p><h2>Choose a theme</h2></div></div>
+          <div class="theme-grid" id="themeChoices">
+            <button class="theme-option chosen" data-theme-choice="light"><span class="theme-preview theme-light"><i></i><i></i><i></i></span><strong>Light</strong><small>Soft and airy</small></button>
+            <button class="theme-option" data-theme-choice="blue"><span class="theme-preview theme-blue"><i></i><i></i><i></i></span><strong>Blue Sky</strong><small>Fresh and calm</small></button>
+            <button class="theme-option" data-theme-choice="green"><span class="theme-preview theme-green"><i></i><i></i><i></i></span><strong>Green Nature</strong><small>Grounded and gentle</small></button>
+            <button class="theme-option" data-theme-choice="night"><span class="theme-preview theme-night"><i></i><i></i><i></i></span><strong>Night</strong><small>Quiet and cozy</small></button>
+          </div>
+        </section>
+        <section class="panel settings-panel">
+          <div class="panel-heading"><div><p class="eyebrow">MOTION & COMFORT</p><h2>Animation intensity</h2></div></div>
+          <div class="choice-list" id="motionChoices">
+            <button class="choice-row chosen" data-motion-choice="balanced"><span class="choice-radio"></span><span><strong>Balanced</strong><small>Enjoy the original animated scenes and gentle movement.</small></span></button>
+            <button class="choice-row" data-motion-choice="reduce"><span class="choice-radio"></span><span><strong>Reduce</strong><small>Use calmer, less animated visual movement.</small></span></button>
+            <button class="choice-row" data-motion-choice="off"><span class="choice-radio"></span><span><strong>Off</strong><small>Pause animated scene playback where possible.</small></span></button>
+          </div>
+        </section>
+        <section class="panel settings-panel">
+          <div class="setting-line"><div><p class="eyebrow">TIME OF DAY</p><h2>Automatic scene</h2><p class="muted">Change the garden scene based on your local time.</p></div><label class="switch"><input type="checkbox" id="autoScene" checked><span></span></label></div>
+          <div class="scene-previews">
+            <button class="preview-option active" data-preview="morning"><img src="assets/morning.gif" alt=""><span>Morning</span></button>
+            <button class="preview-option" data-preview="afternoon"><img src="assets/afternoon.gif" alt=""><span>Afternoon</span></button>
+            <button class="preview-option" data-preview="evening"><img src="assets/evening.gif" alt=""><span>Evening</span></button>
+          </div>
+          <p class="settings-note">When automatic scenes are on, the preview buttons let you temporarily preview a scene. The automatic schedule resumes as the time changes.</p>
+        </section>
+        <div class="settings-bottom"><span class="tiny-flower">✿</span><span>Your preferences are saved on this device.</span></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="homePage"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-page="planPlaceholder"><span>▤</span><small>Plan</small></button>
+      <button class="nav-item" data-page="journalPlaceholder"><span>✎</span><small>Journal</small></button>
+      <button class="nav-item" id="navSettings"><span>⚙</span><small>Settings</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
