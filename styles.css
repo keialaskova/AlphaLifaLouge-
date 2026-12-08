@@ -96,47 +96,141 @@ body[data-motion="off"] *,body[data-motion="off"] *:before,body[data-motion="off
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 
-/* Wide tablet and desktop adaptation: use the available screen width. */
+
+
+/* Approved two-screen garden design: Home on the left, Settings on the right. */
 @media (min-width: 900px) {
-  .app-shell { width: min(100%, 1320px); padding: 0 34px 30px; }
-  .topbar { height: 82px; margin-bottom: 16px; }
-  .brand-copy strong { font-size: 18px; }
-  .home-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr); gap: 20px; align-items: start; }
-  .home-main-column, .home-side-column { min-width: 0; }
-  .hero-scene { height: clamp(370px, 42vw, 510px); max-height: 510px; }
-  .scene-art { object-fit: cover; object-position: center center; }
-  .scene-backdrop { display: none; }
-  .greeting-strip { min-height: 82px; margin-top: 14px; }
-  .greeting-copy h1 { font-size: 22px; }
-  .greeting-copy p { font-size: 12px; }
-  .summary-grid { margin-bottom: 14px; gap: 11px; }
-  .summary-card { padding: 16px; min-height: 125px; }
-  .summary-value { font-size: 27px; }
-  .focus-panel { margin-bottom: 14px; padding: 17px 18px 14px; }
-  .focus-item { min-height: 42px; font-size: 13px; }
-  .focus-buddy { width: 122px; }
-  .focus-buddy img { width: 112px; height: 100px; }
-  .quick-section { padding: 17px 18px; }
-  .quick-action { min-height: 112px; }
-  .quick-action .quick-art { font-size: 28px; }
-  .quick-action strong { font-size: 12px; }
-  .settings-page.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
-  .settings-header, .settings-bear-banner, .time-card, .links-card { grid-column: 1 / -1; }
-  .settings-bear-banner { height: 210px; }
-  .settings-card { padding: 18px; }
-  .settings-card-title h2 { font-size: 18px; }
-  .theme-visual { height: 62px; font-size: 30px; }
-  .theme-option strong { font-size: 11px; }
-  .motion-option { height: 52px; font-size: 12px; }
-  .setting-toggle-row strong { font-size: 14px; }
-  .setting-toggle-row p { font-size: 11px; }
-  .settings-link summary { min-height: 52px; }
-  .settings-link summary strong { font-size: 14px; }
-  .bottom-nav { bottom: 16px; }
+  body {
+    background:
+      radial-gradient(circle at 8% 8%, rgba(246,171,190,.35) 0 4px, transparent 5px),
+      radial-gradient(circle at 94% 18%, rgba(246,171,190,.28) 0 5px, transparent 6px),
+      linear-gradient(135deg,#f7dfe0 0%,#fff0e8 42%,#f5e8d9 100%);
+    background-size: 150px 150px, 190px 190px, auto;
+  }
+  .page-garden { opacity:.58; }
+  .app-shell {
+    width:min(100%, 1180px);
+    padding:18px 24px 34px;
+  }
+  .topbar { display:none; }
+  main {
+    display:grid;
+    grid-template-columns:minmax(390px, 1fr) minmax(390px, 1fr);
+    gap:26px;
+    align-items:start;
+    justify-content:center;
+  }
+  #homePage, #settingsPage {
+    display:block !important;
+    width:100%;
+    min-width:0;
+    min-height:calc(100vh - 52px);
+    padding:15px 15px 88px;
+    border:5px solid rgba(255,255,255,.96);
+    border-radius:36px;
+    background:linear-gradient(180deg,rgba(255,250,244,.97),rgba(255,243,231,.97));
+    box-shadow:0 14px 36px rgba(101,63,56,.18), inset 0 0 0 1px rgba(235,202,185,.65);
+    overflow:hidden;
+    position:relative;
+  }
+  #homePage:before, #settingsPage:before {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:.22;
+    background:
+      radial-gradient(circle at 7% 7%,#f3a9bb 0 3px,transparent 4px),
+      radial-gradient(circle at 93% 13%,#f3a9bb 0 4px,transparent 5px),
+      radial-gradient(circle at 4% 95%,#e8a3b1 0 5px,transparent 6px);
+    background-size:90px 100px;
+  }
+  #homePage > *, #settingsPage > * { position:relative; z-index:1; }
+  .home-layout { display:block; }
+  .home-main-column, .home-side-column { min-width:0; }
+  .hero-scene { height:clamp(245px,27vw,310px); max-height:310px; border-radius:24px; }
+  .scene-art { object-fit:cover; }
+  .scene-backdrop { display:block; }
+  .greeting-strip { margin:10px 0; padding:12px; }
+  .greeting-copy h1 { font-size:20px; }
+  .greeting-copy p { font-size:10px; }
+  .summary-grid { gap:8px; margin:10px 0; }
+  .summary-card { min-height:95px; padding:10px; }
+  .summary-value { font-size:22px; }
+  .focus-panel { padding:13px; margin-bottom:10px; }
+  .focus-item { min-height:33px; font-size:11px; }
+  .focus-buddy { width:100px; }
+  .focus-buddy img { width:92px; height:82px; }
+  .quick-section { padding:12px; }
+  .quick-action { min-height:82px; }
+  .quick-action .quick-art { font-size:23px; }
+  .quick-action strong { font-size:10px; }
+  .settings-page.active { display:block !important; }
+  .settings-header { margin-bottom:8px; }
+  .settings-bear-banner { height:165px; }
+  .settings-card { padding:13px; margin-bottom:9px; }
+  .settings-card-title h2 { font-size:15px; }
+  .theme-visual { height:48px; }
+  .theme-option strong { font-size:9px; }
+  .motion-option { height:44px; font-size:10px; }
+  .setting-toggle-row strong { font-size:12px; }
+  .setting-toggle-row p { font-size:9px; }
+  .settings-link summary { min-height:42px; }
+  .settings-link summary strong { font-size:12px; }
+  .bottom-nav {
+    position:fixed;
+    left:calc(50% - 575px + 15px);
+    bottom:28px;
+    transform:none;
+    width:calc((min(100vw,1180px) - 74px) / 2);
+    max-width:520px;
+  }
 }
-@media (min-width: 900px) and (max-height: 850px) {
-  .hero-scene { height: min(42vw, 410px); }
-  .summary-card { min-height: 108px; }
-  .focus-item { min-height: 35px; }
-  .quick-action { min-height: 92px; }
+@media (min-width: 1200px) {
+  main { gap:34px; }
+  #homePage, #settingsPage { padding:18px 18px 92px; }
+  .hero-scene { height:330px; }
+  .settings-bear-banner { height:185px; }
+}
+@media (max-width: 899px) {
+  main { display:block; }
+  #homePage, #settingsPage { border:0; border-radius:0; box-shadow:none; }
+}
+
+
+/* Final navigation correction: Home and Settings are separate app pages,
+   not two panels displayed together on wide screens. */
+@media (min-width: 900px) {
+  main { display:block !important; }
+  #homePage.page, #settingsPage.page { display:none !important; }
+  #homePage.page.active, #settingsPage.page.active { display:block !important; }
+  .app-shell { width:min(100%, 980px); padding:18px 28px 34px; }
+  .home-layout { display:block !important; }
+  .home-main-column, .home-side-column { min-width:0; }
+  #homePage, #settingsPage {
+    min-height:0;
+    padding:0 0 96px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    overflow:visible;
+  }
+  #homePage:before, #settingsPage:before { display:none; }
+  .topbar { display:flex; }
+  .hero-scene { height:clamp(340px, 42vw, 470px); max-height:470px; }
+  .scene-art { object-fit:cover; }
+  .scene-backdrop { display:block; }
+  .summary-card { min-height:110px; }
+  .focus-item { min-height:39px; }
+  .quick-action { min-height:96px; }
+  .settings-bear-banner { height:190px; }
+  .bottom-nav {
+    position:fixed;
+    left:50%;
+    bottom:18px;
+    transform:translateX(-50%);
+    width:min(650px,calc(100% - 30px));
+    max-width:650px;
+  }
 }

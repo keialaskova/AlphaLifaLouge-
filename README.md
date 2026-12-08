@@ -24,3 +24,11 @@ Unzip and open `index.html` in a modern browser. No build step is required.
 This is a front-end visual prototype. Sample task/habit/schedule figures are illustrative design content. Task creation, Quick Record, Time In/Out persistence, account login, Supabase, cross-device synchronization, notifications, and offline data sync are not connected yet. The Plan, Journal, and More destinations show a prototype notice because this phase is focused on Home and Settings.
 
 Appearance, motion preference, and automatic-scene preference are saved locally in the browser.
+
+
+## Wide-screen presentation
+On tablet/desktop widths (900px and above), Home and Settings are displayed side-by-side as two coordinated phone-like screens, matching the approved reference board. On phone widths, the app returns to one screen at a time; Settings opens from the gear button and returns with the back button.
+
+
+## Page navigation clarification
+Home and Settings are two separate pages in one app, not a side-by-side layout. The gear in the top-right opens Settings; the Settings back arrow returns to Home. At every screen size, only the active page is displayed. Wide screens use a wider single-page layout rather than showing both pages at once.
