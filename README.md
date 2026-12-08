@@ -32,3 +32,7 @@ On tablet/desktop widths (900px and above), Home and Settings are displayed side
 
 ## Page navigation clarification
 Home and Settings are two separate pages in one app, not a side-by-side layout. The gear in the top-right opens Settings; the Settings back arrow returns to Home. At every screen size, only the active page is displayed. Wide screens use a wider single-page layout rather than showing both pages at once.
+
+
+## Continuous garden background refinement
+The Home and Settings pages now sit over a full-screen illustrated garden backdrop. The backdrop changes with the automatic morning, afternoon, and evening scene selection. The selected original Bubu and Dudu GIF remains animated in the large Home hero panel, so the characters stay prominent while the garden scenery continues behind the cards. Floating petals are subtle and respect Reduce/Off motion preferences.

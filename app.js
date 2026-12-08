@@ -1,9 +1,9 @@
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const scenes = {
-  morning:{gif:'assets/morning.gif',still:'assets/morning-still.jpg',title:'A gentle morning'},
-  afternoon:{gif:'assets/afternoon.gif',still:'assets/afternoon-still.jpg',title:'A little afternoon pause'},
-  evening:{gif:'assets/evening.gif',still:'assets/evening-still.jpg',title:'A peaceful evening'}
+  morning:{gif:'assets/morning.gif',still:'assets/morning-still.jpg',background:'assets/garden-morning.png',title:'A gentle morning'},
+  afternoon:{gif:'assets/afternoon.gif',still:'assets/afternoon-still.jpg',background:'assets/garden-afternoon.png',title:'A little afternoon pause'},
+  evening:{gif:'assets/evening.gif',still:'assets/evening-still.jpg',background:'assets/garden-evening.png',title:'A peaceful evening'}
 };
 let manualScenePreview = null;
 let workStarted = false;
@@ -33,6 +33,7 @@ function applyScene(key){
   $('#sceneBackdrop').src=src;
   $('#sceneTitle').textContent=scene.title;
   $('#settingsBannerImage').src=src;
+  $('#ambientImage').src=scene.background;
   $$('#manualScenes [data-preview]').forEach(b=>b.classList.toggle('active',b.dataset.preview===key));
 }
 function refreshTime(){

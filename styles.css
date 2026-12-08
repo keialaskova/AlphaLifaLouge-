@@ -234,3 +234,110 @@ body[data-motion="off"] *,body[data-motion="off"] *:before,body[data-motion="off
     max-width:650px;
   }
 }
+
+
+/* Continuous illustrated garden backdrop for the approved AlphaLifaLouge look. */
+body {
+  background: #f8e7e2;
+}
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #f6dfe0;
+  pointer-events: none;
+}
+.ambient-backdrop > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.025);
+}
+.ambient-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,rgba(255,242,235,.10),rgba(255,239,230,.17) 55%,rgba(255,242,234,.24));
+}
+.ambient-petal-layer i {
+  position: absolute;
+  font-style: normal;
+  color: rgba(255,238,242,.88);
+  text-shadow: 0 1px 4px rgba(156,81,103,.15);
+  animation: petal-drift 12s ease-in-out infinite;
+}
+.ambient-petal-layer i:nth-child(1){left:12%;top:17%;font-size:17px;animation-delay:-2s}
+.ambient-petal-layer i:nth-child(2){right:15%;top:37%;font-size:21px;animation-delay:-6s}
+.ambient-petal-layer i:nth-child(3){left:23%;bottom:21%;font-size:13px;animation-delay:-4s}
+.ambient-petal-layer i:nth-child(4){right:28%;top:68%;font-size:24px;animation-delay:-8s}
+.ambient-petal-layer i:nth-child(5){left:72%;top:12%;font-size:15px;animation-delay:-1s}
+@keyframes petal-drift {
+  0%,100% { transform:translate3d(0,0,0) rotate(0deg); opacity:.35; }
+  50% { transform:translate3d(12px,22px,0) rotate(24deg); opacity:.95; }
+}
+.app-shell { position:relative; z-index:1; }
+.topbar { background:rgba(255,248,240,.72); border:1px solid rgba(255,255,255,.78); border-radius:20px; padding:0 11px; margin-top:8px; box-shadow:0 4px 20px rgba(95,59,54,.08); backdrop-filter:blur(12px); }
+.header-icon { background:rgba(255,250,244,.94); }
+.brand-copy strong { color:#593522; }
+.brand-copy small { color:#9b7968; }
+#homePage, #settingsPage { background:transparent; }
+#homePage .hero-scene {
+  height:clamp(290px,76vw,410px);
+  max-height:410px;
+  border:4px solid rgba(255,255,255,.95);
+  border-radius:27px;
+  box-shadow:0 8px 25px rgba(83,49,39,.15);
+  background:#f2d1d8;
+}
+#homePage .scene-backdrop { display:none; }
+#homePage .scene-art { object-fit:cover; object-position:center center; }
+#homePage .scene-label {
+  bottom:12px; left:13px;
+  font-size:11px;
+  padding:8px 13px;
+  background:rgba(255,250,241,.91);
+}
+#homePage .greeting-strip,
+#homePage .summary-card,
+#homePage .focus-panel,
+#homePage .quick-section {
+  background:rgba(255,249,242,.93);
+  border-color:rgba(255,255,255,.94);
+  box-shadow:0 7px 20px rgba(102,65,51,.12);
+  backdrop-filter:blur(8px);
+}
+#homePage .greeting-strip { margin-top:12px; }
+#homePage .summary-card { box-shadow:0 6px 16px rgba(102,65,51,.1); }
+#homePage .task-card { background:rgba(255,239,241,.94); }
+#homePage .habit-card { background:rgba(247,250,227,.94); }
+#homePage .schedule-card { background:rgba(247,239,255,.94); }
+#homePage .quick-action { box-shadow:0 4px 12px rgba(102,65,51,.08); }
+#homePage .focus-buddy img { border:2px solid rgba(255,255,255,.9); box-shadow:0 3px 9px rgba(102,65,51,.12); }
+#homePage .section-heading { display:none; }
+.bottom-nav {
+  background:rgba(255,249,241,.96);
+  border:1.5px solid rgba(255,255,255,.98);
+  box-shadow:0 9px 30px rgba(89,55,44,.18);
+  backdrop-filter:blur(15px);
+}
+body[data-motion="reduce"] .ambient-petal-layer i { animation-duration:28s; opacity:.25; }
+body[data-motion="off"] .ambient-petal-layer { display:none; }
+@media (min-width:600px) {
+  .app-shell { width:min(100%,760px); }
+  #homePage .hero-scene { height:clamp(330px,48vw,440px); }
+}
+@media (min-width:900px) {
+  .app-shell { width:min(100%,900px); }
+  #homePage .hero-scene { height:440px; }
+  #homePage .summary-card { min-height:112px; }
+}
+@media (max-width:420px) {
+  .app-shell { padding-left:11px; padding-right:11px; }
+  .topbar { height:66px; padding:0 8px; gap:7px; }
+  #homePage .hero-scene { height:clamp(275px,78vw,335px); }
+  #homePage .greeting-strip { padding:10px 9px; }
+  #homePage .focus-panel { background:rgba(255,249,242,.95); }
+}
