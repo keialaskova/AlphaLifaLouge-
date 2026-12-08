@@ -94,3 +94,49 @@ body[data-motion="off"] *,body[data-motion="off"] *:before,body[data-motion="off
   .scene-preview{gap:4px}.scene-preview img{height:30px;width:30px}.scene-preview span{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Wide tablet and desktop adaptation: use the available screen width. */
+@media (min-width: 900px) {
+  .app-shell { width: min(100%, 1320px); padding: 0 34px 30px; }
+  .topbar { height: 82px; margin-bottom: 16px; }
+  .brand-copy strong { font-size: 18px; }
+  .home-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr); gap: 20px; align-items: start; }
+  .home-main-column, .home-side-column { min-width: 0; }
+  .hero-scene { height: clamp(370px, 42vw, 510px); max-height: 510px; }
+  .scene-art { object-fit: cover; object-position: center center; }
+  .scene-backdrop { display: none; }
+  .greeting-strip { min-height: 82px; margin-top: 14px; }
+  .greeting-copy h1 { font-size: 22px; }
+  .greeting-copy p { font-size: 12px; }
+  .summary-grid { margin-bottom: 14px; gap: 11px; }
+  .summary-card { padding: 16px; min-height: 125px; }
+  .summary-value { font-size: 27px; }
+  .focus-panel { margin-bottom: 14px; padding: 17px 18px 14px; }
+  .focus-item { min-height: 42px; font-size: 13px; }
+  .focus-buddy { width: 122px; }
+  .focus-buddy img { width: 112px; height: 100px; }
+  .quick-section { padding: 17px 18px; }
+  .quick-action { min-height: 112px; }
+  .quick-action .quick-art { font-size: 28px; }
+  .quick-action strong { font-size: 12px; }
+  .settings-page.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  .settings-header, .settings-bear-banner, .time-card, .links-card { grid-column: 1 / -1; }
+  .settings-bear-banner { height: 210px; }
+  .settings-card { padding: 18px; }
+  .settings-card-title h2 { font-size: 18px; }
+  .theme-visual { height: 62px; font-size: 30px; }
+  .theme-option strong { font-size: 11px; }
+  .motion-option { height: 52px; font-size: 12px; }
+  .setting-toggle-row strong { font-size: 14px; }
+  .setting-toggle-row p { font-size: 11px; }
+  .settings-link summary { min-height: 52px; }
+  .settings-link summary strong { font-size: 14px; }
+  .bottom-nav { bottom: 16px; }
+}
+@media (min-width: 900px) and (max-height: 850px) {
+  .hero-scene { height: min(42vw, 410px); }
+  .summary-card { min-height: 108px; }
+  .focus-item { min-height: 35px; }
+  .quick-action { min-height: 92px; }
+}
