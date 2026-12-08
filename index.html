@@ -12,14 +12,21 @@
   <div class="ambient-backdrop" aria-hidden="true">
     <img id="ambientImage" src="assets/garden-morning.png" alt="">
     <div class="ambient-wash"></div>
-    <div class="ambient-petal-layer"><i>✿</i><i>❀</i><i>✿</i><i>·</i><i>✧</i></div>
+    <svg class="river-flow" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+      <path class="river-current current-one" d="M-30 155 C80 95 135 215 245 150 S420 95 640 170"/>
+      <path class="river-current current-two" d="M-40 190 C75 130 150 245 260 185 S440 130 640 205"/>
+      <path class="river-glint" d="M-20 145 C85 90 140 205 250 145 S430 90 620 155"/>
+    </svg>
+    <div class="ambient-petal-layer"><i>✿</i><i>❀</i><i>✿</i><i>·</i><i>✧</i><i class="leaf leaf-one">🍃</i><i class="leaf leaf-two">🍂</i><i class="leaf leaf-three">🍃</i><i class="leaf leaf-four">🍂</i></div>
   </div>
   <div class="app-shell">
     <header class="topbar">
       <button class="header-icon menu-button" id="menuButton" aria-label="Open navigation menu" title="Menu"><span></span><span></span><span></span></button>
       <a class="brand" href="#" aria-label="AlphaLifaLouge home">
-        <span class="brand-mark">A</span>
-        <span class="brand-copy"><strong>AlphaLifaLouge</strong><small>Plan. Live. Learn. Remember.</small></span>
+        <span class="brand-copy">
+          <strong><span class="brand-leaf">🌱</span><span class="brand-alpha">Alpha</span><span class="brand-lifa">Lifa</span><span class="brand-louge">Louge</span><span class="brand-leaf">🌱</span></strong>
+          <small>Plan · Live · Learn · Remember ♡</small>
+        </span>
       </a>
       <div class="header-actions">
         <button class="header-icon notification-button" id="openNotifications" aria-label="Notifications" title="Notifications"><span class="bell">♧</span><i></i></button>

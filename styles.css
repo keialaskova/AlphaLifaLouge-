@@ -421,3 +421,226 @@ body[data-motion="off"] .ambient-wash {
     transform:none !important;
   }
 }
+
+
+/* v9: visible river current + drifting leaves + redesigned AlphaLifaLouge wordmark. */
+.river-flow {
+  position:absolute;
+  left:-4%;
+  top:42%;
+  width:43%;
+  height:31%;
+  overflow:visible;
+  opacity:.62;
+  filter:drop-shadow(0 1px 3px rgba(220,250,255,.7));
+}
+.river-current,.river-glint {
+  fill:none;
+  stroke-linecap:round;
+  stroke-dasharray:18 22 7 28;
+  animation:river-stream 7s linear infinite;
+}
+.current-one { stroke:rgba(203,245,255,.72);stroke-width:5; }
+.current-two { stroke:rgba(255,255,255,.65);stroke-width:3.5;animation-duration:10s;animation-direction:reverse; }
+.river-glint { stroke:rgba(255,255,255,.9);stroke-width:2;stroke-dasharray:3 25 12 35;animation-duration:5s; }
+@keyframes river-stream {
+  from { stroke-dashoffset:0; }
+  to { stroke-dashoffset:-190; }
+}
+.ambient-petal-layer .leaf {
+  font-size:clamp(17px,2vw,27px);
+  opacity:.95;
+  text-shadow:0 2px 5px rgba(76,83,42,.2);
+  animation:leaf-drift 13s ease-in-out infinite;
+}
+.leaf-one { left:7%;top:35%;animation-delay:-2s!important; }
+.leaf-two { left:31%;top:13%;animation-delay:-8s!important; }
+.leaf-three { right:12%;top:52%;animation-delay:-5s!important; }
+.leaf-four { right:35%;top:76%;animation-delay:-10s!important; }
+@keyframes leaf-drift {
+  0% { transform:translate3d(0,-12px,0) rotate(-25deg); }
+  25% { transform:translate3d(24px,35px,0) rotate(35deg); }
+  50% { transform:translate3d(-4px,80px,0) rotate(100deg); }
+  75% { transform:translate3d(-28px,118px,0) rotate(165deg); }
+  100% { transform:translate3d(0,155px,0) rotate(245deg); }
+}
+.brand { gap:11px; }
+.brand-mark {
+  width:52px!important;height:52px!important;
+  border-radius:17px!important;
+  background:linear-gradient(145deg,#f6a8b8 0%,#f7d4a3 48%,#91b879 100%)!important;
+  color:#fff!important;
+  position:relative;
+  display:grid;
+  place-items:center;
+  box-shadow:0 5px 13px rgba(137,92,79,.25)!important;
+  border:2px solid rgba(255,255,255,.9);
+}
+.brand-mark span {font:900 27px Georgia,serif;line-height:1;text-shadow:0 1px 3px #79534255}
+.brand-mark i {position:absolute;right:-5px;top:-6px;font-style:normal;font-size:16px;color:#e77f9b;text-shadow:0 1px 3px white}
+.brand-copy strong {
+  display:flex;
+  align-items:baseline;
+  gap:0;
+  font:900 clamp(21px,3vw,28px)/1.05 'Nunito',sans-serif!important;
+  letter-spacing:-1.05px!important;
+  white-space:nowrap;
+}
+.brand-alpha {color:#68422f}
+.brand-lifa {color:#72994e}
+.brand-louge {color:#c66f87}
+.brand-copy small {
+  display:block;
+  font:800 10px 'Nunito',sans-serif!important;
+  letter-spacing:.55px;
+  color:#8e6a5c!important;
+  margin-top:4px!important;
+}
+.topbar {min-height:88px;padding:0 15px}
+body[data-motion="reduce"] .river-current,
+body[data-motion="reduce"] .river-glint {animation-duration:30s;opacity:.35}
+body[data-motion="reduce"] .ambient-petal-layer .leaf {animation-duration:36s;opacity:.35}
+body[data-motion="off"] .river-flow,
+body[data-motion="off"] .ambient-petal-layer .leaf {display:none}
+@media(max-width:420px){
+  .brand-mark{width:44px!important;height:44px!important}
+  .brand-mark span{font-size:23px}
+  .brand-copy strong{font-size:21px!important;letter-spacing:-.8px!important}
+  .brand-copy small{font-size:8px!important;letter-spacing:.25px}
+  .topbar{min-height:70px}
+  .river-flow{top:45%;width:52%;height:25%}
+}
+@media(prefers-reduced-motion:reduce){
+  .river-current,.river-glint,.ambient-petal-layer .leaf{animation:none!important}
+}
+
+
+/* v10 — match the approved header and wide animated Bubu & Dudu banner. */
+.topbar {
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  min-height:86px;
+  padding:8px 16px;
+  border-radius:28px;
+  background:rgba(255,247,239,.90);
+  border:2px solid rgba(255,255,255,.98);
+  box-shadow:0 6px 22px rgba(95,57,47,.15);
+  backdrop-filter:blur(12px);
+}
+.brand {
+  grid-column:2;
+  justify-self:center;
+  display:flex;
+  justify-content:center;
+  text-align:center;
+  min-width:0;
+  flex:none;
+}
+.brand-copy {display:block;text-align:center}
+.brand-copy strong {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  font-family:'Nunito',sans-serif!important;
+  font-size:clamp(23px,3.5vw,34px)!important;
+  font-weight:1000!important;
+  letter-spacing:-1.25px!important;
+  line-height:1.02;
+  white-space:nowrap;
+}
+.brand-alpha {color:#63351f!important}
+.brand-lifa {color:#f05b83!important}
+.brand-louge {color:#69a928!important}
+.brand-leaf {
+  font-size:.68em;
+  margin:0 .16em;
+  transform:translateY(-1px);
+}
+.brand-copy small {
+  display:block;
+  margin-top:5px!important;
+  color:#67432f!important;
+  font-size:clamp(9px,1.3vw,12px)!important;
+  font-weight:800!important;
+  letter-spacing:.15px!important;
+}
+.header-actions {
+  grid-column:3;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.menu-button {grid-column:1}
+.header-icon {
+  width:48px;height:48px;
+  border-radius:50%;
+  background:#fff9f1;
+  border:2px solid #f3dfd0;
+  color:#5d351f;
+  box-shadow:0 3px 9px rgba(90,55,42,.12);
+}
+#homePage .hero-scene {
+  height:clamp(245px,39vw,365px);
+  max-height:365px;
+  aspect-ratio:2.35 / 1;
+  border:5px solid rgba(255,255,255,.98);
+  border-radius:30px;
+  background:#f4d5d8;
+  box-shadow:0 9px 25px rgba(81,47,38,.20);
+}
+#homePage .scene-backdrop {
+  display:block;
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:blur(16px) brightness(.88) saturate(.9);
+  transform:scale(1.10);
+  opacity:.58;
+}
+#homePage .scene-art {
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center 48%;
+  padding:0;
+  transform:none;
+  filter:none;
+}
+#homePage .scene-label {
+  z-index:3;
+  bottom:12px;left:14px;
+  background:rgba(255,250,242,.90);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:20px;
+  padding:7px 12px;
+}
+@media(max-width:520px) {
+  .topbar {
+    grid-template-columns:40px minmax(0,1fr) auto;
+    gap:6px;
+    min-height:72px;
+    padding:6px 8px;
+    border-radius:23px;
+  }
+  .brand-copy strong {
+    font-size:clamp(19px,5.1vw,25px)!important;
+    letter-spacing:-.9px!important;
+  }
+  .brand-copy small {font-size:8px!important;margin-top:3px!important}
+  .brand-leaf {font-size:.58em;margin:0 .08em}
+  .header-actions {gap:5px}
+  .header-icon {width:38px;height:38px}
+  #homePage .hero-scene {
+    height:clamp(210px,59vw,285px);
+    aspect-ratio:1.75 / 1;
+    border-radius:23px;
+  }
+}
+@media(max-width:365px) {
+  .topbar {grid-template-columns:34px minmax(0,1fr) auto;gap:4px;padding:5px}
+  .brand-copy strong {font-size:18px!important;letter-spacing:-1px!important}
+  .brand-copy small {font-size:7px!important}
+  .header-icon {width:34px;height:34px}
+  .header-actions {gap:3px}
+}

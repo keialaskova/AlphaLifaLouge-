@@ -43,3 +43,16 @@ The Home and Settings pages now sit over a full-screen illustrated garden backdr
 - The Bubu and Dudu GIF in the Home hero uses `object-fit: contain` and a small inset scale so the complete square animation is visible rather than cropped/zoomed in.
 - The AlphaLifaLouge header mark and wordmark are larger and clearer.
 - Reduce mode slows the garden movement; Off mode and system reduced-motion preferences stop it.
+
+
+## v9 motion and branding update
+- Added animated flowing-current highlights over the river area of the garden background.
+- Added four drifting/falling leaf overlays with rotation.
+- Reworked the header logo into a floral alpha mark and the Alpha / Lifa / Louge wordmark into distinct colors and a larger type treatment.
+- River and leaf movement respects Reduce/Off and operating-system reduced-motion preferences.
+
+
+## v10 approved reference refinement
+- Header now centers the larger AlphaLifaLouge wordmark, with green leaf marks and the tagline underneath; menu remains left and notification/settings remain right.
+- Home hero GIF is now a wide animated banner rather than a small centered square. It fills the frame, with a softened version of the same animation behind it.
+- Phone sizing has a dedicated compact header and wide hero treatment.
