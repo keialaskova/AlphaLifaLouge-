@@ -341,3 +341,83 @@ body[data-motion="off"] .ambient-petal-layer { display:none; }
   #homePage .greeting-strip { padding:10px 9px; }
   #homePage .focus-panel { background:rgba(255,249,242,.95); }
 }
+
+
+/* v8: moving garden, zoomed-out full character GIF, stronger app identity. */
+.ambient-backdrop > img {
+  transform: scale(1.10);
+  transform-origin: 50% 50%;
+  animation: garden-pan 42s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes garden-pan {
+  0%   { transform:scale(1.10) translate3d(-1.1%, .2%, 0); }
+  50%  { transform:scale(1.16) translate3d(1.0%, -1.0%, 0); }
+  100% { transform:scale(1.12) translate3d(-.4%, 1.0%, 0); }
+}
+.ambient-wash {
+  animation: garden-light 24s ease-in-out infinite alternate;
+}
+@keyframes garden-light {
+  0% { opacity:.78; }
+  100% { opacity:1; }
+}
+#homePage .hero-scene {
+  background:rgba(255,247,238,.30);
+}
+#homePage .scene-art {
+  object-fit:contain;
+  object-position:center center;
+  padding:7px;
+  transform:scale(.94);
+  filter:drop-shadow(0 3px 8px rgba(75,45,37,.10));
+}
+#homePage .scene-backdrop {
+  display:block;
+  filter:blur(18px) saturate(.82);
+  opacity:.30;
+}
+.brand-mark {
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  font-size:25px;
+  box-shadow:0 4px 11px rgba(83,125,78,.24);
+}
+.brand-copy strong {
+  font-size:20px;
+  letter-spacing:-.55px;
+  line-height:1.08;
+}
+.brand-copy small {
+  font-size:10px;
+  margin-top:2px;
+}
+.topbar {
+  min-height:76px;
+}
+@media (min-width:600px) {
+  .app-shell { width:min(100%,1040px); }
+  .brand-copy strong { font-size:22px; }
+  .brand-copy small { font-size:11px; }
+  .brand-mark { width:46px;height:46px;font-size:27px; }
+}
+@media (min-width:900px) {
+  .app-shell { width:min(100%,1120px); }
+  .topbar { min-height:82px; }
+  #homePage .hero-scene { height:clamp(390px,42vw,500px); }
+}
+body[data-motion="reduce"] .ambient-backdrop > img {
+  animation-duration:100s;
+}
+body[data-motion="off"] .ambient-backdrop > img,
+body[data-motion="off"] .ambient-wash {
+  animation:none !important;
+  transform:none !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .ambient-backdrop > img,.ambient-wash,.ambient-petal-layer i {
+    animation:none !important;
+    transform:none !important;
+  }
+}

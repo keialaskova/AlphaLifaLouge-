@@ -36,3 +36,10 @@ Home and Settings are two separate pages in one app, not a side-by-side layout. 
 
 ## Continuous garden background refinement
 The Home and Settings pages now sit over a full-screen illustrated garden backdrop. The backdrop changes with the automatic morning, afternoon, and evening scene selection. The selected original Bubu and Dudu GIF remains animated in the large Home hero panel, so the characters stay prominent while the garden scenery continues behind the cards. Floating petals are subtle and respect Reduce/Off motion preferences.
+
+
+## v8 visual refinement
+- The full-page garden background now has a very slow, subtle pan/zoom movement, in addition to drifting petals.
+- The Bubu and Dudu GIF in the Home hero uses `object-fit: contain` and a small inset scale so the complete square animation is visible rather than cropped/zoomed in.
+- The AlphaLifaLouge header mark and wordmark are larger and clearer.
+- Reduce mode slows the garden movement; Off mode and system reduced-motion preferences stop it.
