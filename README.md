@@ -1,23 +1,26 @@
-# AlphaLifaLouge — Home & Settings Prototype
+# AlphaLifaLouge — Home & Settings Prototype (Design Refinement)
 
-This is the first standalone, from-scratch web prototype for AlphaLifaLouge.
+A fresh, standalone front-end prototype for the new AlphaLifaLouge project. This is not a modification of Learning Life or LifeLog source code.
 
-## Included
-- Responsive Home page layout
-- User's selected Morning, Afternoon, and Evening GIF scenes
-- Greeting, date, and live local time
-- Tasks, Habits, and Schedule summary cards
-- Today's Focus checklist with progress
-- Quick action entry points (prototype feedback only)
-- Settings page with Light, Blue Sky, Green Nature, and Night themes
-- Balanced, Reduce, and Off animation preferences
-- Automatic time-of-day scene setting and manual scene previews
-- Local-device preference persistence using localStorage
+## Design reference followed
+- Warm, friendly garden-inspired pastel interface.
+- Bubu and Dudu are the main visual focus on Home.
+- Header controls: menu, notifications, and Settings gear.
+- Bottom navigation: Home, Plan, Journal, More.
+- Settings is opened from the upper-right gear and has its own back button; it is not a bottom-navigation destination.
+- Home includes greeting/date, Tasks/Habits/Schedule summaries, Today's Focus, and three Quick Actions.
+- Settings includes Appearance, Animation, Time & Greeting, Notifications, Offline & Sync, Account & Privacy, and About.
+
+## Selected scene GIFs
+- `assets/morning.gif`
+- `assets/afternoon.gif`
+- `assets/evening.gif` (the selected evening scene)
+- Still frames are included for Reduced and Off animation modes.
 
 ## Run
-Open `index.html` in a modern browser. No build tools or server are required.
+Unzip and open `index.html` in a modern browser. No build step is required.
 
-## Prototype boundaries
-This is a front-end prototype. It does not yet connect to Supabase, create real tasks/records/work sessions, authenticate users, or synchronize across devices. Plan and Journal navigation items are visual placeholders for later stages.
+## Prototype limits
+This is a front-end visual prototype. Sample task/habit/schedule figures are illustrative design content. Task creation, Quick Record, Time In/Out persistence, account login, Supabase, cross-device synchronization, notifications, and offline data sync are not connected yet. The Plan, Journal, and More destinations show a prototype notice because this phase is focused on Home and Settings.
 
-The three GIF files in `assets/` are the selected scene assets supplied for the project.
+Appearance, motion preference, and automatic-scene preference are saved locally in the browser.
