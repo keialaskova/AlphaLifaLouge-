@@ -1,9 +1,9 @@
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const scenes = {
-  morning:{gif:'assets/morning.gif',still:'assets/morning-still.jpg',background:'assets/garden-morning.png',title:'A gentle morning'},
-  afternoon:{gif:'assets/afternoon.gif',still:'assets/afternoon-still.jpg',background:'assets/garden-afternoon.png',title:'A little afternoon pause'},
-  evening:{gif:'assets/evening.gif',still:'assets/evening-still.jpg',background:'assets/garden-evening.png',title:'A peaceful evening'}
+  morning:{gif:'assets/morning.gif',still:'assets/morning-still.jpg',background:'assets/garden-morning.gif',title:'A gentle morning'},
+  afternoon:{gif:'assets/afternoon.gif',still:'assets/afternoon-still.jpg',background:'assets/garden-afternoon.gif',title:'A little afternoon pause'},
+  evening:{gif:'assets/evening.gif',still:'assets/evening-still.jpg',background:'assets/garden-evening.gif',title:'A peaceful evening'}
 };
 let manualScenePreview = null;
 let workStarted = false;

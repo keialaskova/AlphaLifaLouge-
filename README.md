@@ -56,3 +56,11 @@ The Home and Settings pages now sit over a full-screen illustrated garden backdr
 - Header now centers the larger AlphaLifaLouge wordmark, with green leaf marks and the tagline underneath; menu remains left and notification/settings remain right.
 - Home hero GIF is now a wide animated banner rather than a small centered square. It fills the frame, with a softened version of the same animation behind it.
 - Phone sizing has a dedicated compact header and wide hero treatment.
+
+
+## v11 — user-selected animated garden backgrounds
+The continuous page background now uses the three animated garden GIFs supplied by the user:
+- Morning: bright blue-sky cherry-blossom garden (`garden-morning.gif`)
+- Afternoon: bright spring garden (`garden-afternoon.gif`)
+- Evening: sunset mountain garden (`garden-evening.gif`)
+The background image source switches with the existing automatic/manual time-of-day scene selection. The animated GIF itself supplies the water, blossom, and environmental motion; the existing subtle pan and petal effects remain layered above it.
