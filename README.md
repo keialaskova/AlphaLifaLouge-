@@ -60,3 +60,7 @@ The three full-page garden GIFs were upscaled to approximately 800px wide with l
 - Afternoon: Bubu and Dudu playing together.
 - Evening: Bubu and Dudu having tea.
 The user-provided character GIF files are stored with semantic filenames: `characters-reading.gif`, `characters-playing.gif`, and `characters-tea.gif`.
+
+
+## v15 — character GIF path fix
+Fixed a duplicated `assets/` prefix in the time-of-day character scene mapping. The helper already prepends `assets/`, so scene values now contain only filenames. This restores the hero character animation and the small focus illustration. The CSS and JavaScript query versions were bumped to refresh GitHub Pages browser caches.
