@@ -70,21 +70,21 @@ const dayScenes = {
     message: 'A fresh day is waiting for you. Make it lovely.',
     icon: '🌸',
     background: 'garden-morning.gif',
-    characters: 'characters-morning.gif'
+    characters: 'assets/characters-reading.gif'
   },
   afternoon: {
     greeting: 'Good afternoon! ♡',
     message: 'Pause, smile, and enjoy the little things.',
     icon: '☀️',
     background: 'garden-blossom.gif',
-    characters: 'characters-afternoon.gif'
+    characters: 'assets/characters-playing.gif'
   },
   evening: {
     greeting: 'Good evening! ♡',
     message: 'You did your best today. Rest, relax, and recharge.',
     icon: '🌙',
     background: 'garden-sunset.gif',
-    characters: 'characters-evening.gif'
+    characters: 'assets/characters-tea.gif'
   }
 };
 

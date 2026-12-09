@@ -46,3 +46,17 @@ This refresh changes the presentation to match the approved garden dashboard ref
 
 ## Asset quality
 The three full-page garden GIFs were upscaled to approximately 800px wide with light sharpening while retaining their animation frames. This reduces the softness caused by enlarging the original small portrait GIFs across a wide tablet/desktop background. All character GIFs are kept unchanged.
+
+
+## Approved Home visual update
+- Matched the supplied Home reference with a centered branded header, a wide transparent Bubu & Dudu animation, compact greeting/date strip, three pastel progress cards, focus checklist, quick-action cards, and rounded bottom navigation.
+- Replaced the three hero character GIFs with the user's newly supplied transparent animations: tea picnic (morning), reading together (afternoon), and beach-ball play (evening).
+- Kept the existing garden background GIFs and existing app data/interaction logic.
+- Preserved the `alphaLifaData` local-storage key and all existing Home, Plan, Journal, More, Settings, task, habit, schedule, record, and Time In behavior.
+
+
+## v14 — corrected character scene order
+- Morning: Bubu and Dudu reading together.
+- Afternoon: Bubu and Dudu playing together.
+- Evening: Bubu and Dudu having tea.
+The user-provided character GIF files are stored with semantic filenames: `characters-reading.gif`, `characters-playing.gif`, and `characters-tea.gif`.
