@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8dce8">
   <meta name="description" content="Alpha Lifa Lounge — a cozy space to plan, live, learn, and remember.">
   <title>Alpha Lifa Lounge</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div class="scene" aria-hidden="true"></div>
   <div class="scene-shade" aria-hidden="true"></div>
+
   <main class="app-shell">
     <header class="topbar glass">
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
@@ -27,26 +28,47 @@
       </div>
     </header>
 
-    <section class="hero-card glass" aria-label="Daily character scene">
-      <div class="hero-copy"><span class="tiny-label">YOUR LITTLE HAPPY PLACE</span><h1 id="heroTitle">A little moment for you</h1><p id="heroSubtitle">Take a breath, and enjoy today.</p></div>
-      <img id="characterArt" class="character-art" src="assets/characters-morning.gif" alt="Two cute friends enjoying a peaceful moment">
+    <!-- The animated character scene is the full hero banner; no separate intro card. -->
+    <section class="hero-card glass" aria-label="Bubu and Dudu's garden moment">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <img id="characterArt" class="character-art" src="assets/characters-evening.gif" alt="Bubu and Dudu enjoying tea together in the cherry blossom garden">
+      <span class="hero-sparkle sparkle-one" aria-hidden="true">✦</span>
+      <span class="hero-sparkle sparkle-two" aria-hidden="true">✿</span>
     </section>
 
     <section class="welcome-card glass">
-      <div class="welcome-icon" id="timeIcon">☀️</div>
-      <div class="welcome-copy"><h2 id="greeting">Good morning!</h2><p id="greetingMessage">A fresh day is waiting for you.</p></div>
-      <div class="date-pill"><span>▦</span><strong id="todayDate">Today</strong></div>
+      <div class="welcome-icon" id="timeIcon" aria-hidden="true">🌙</div>
+      <div class="welcome-copy">
+        <h1 id="greeting">Good evening! ♡</h1>
+        <p id="greetingMessage">You did your best today. Rest, relax, and recharge.</p>
+      </div>
+      <div class="date-pill"><span aria-hidden="true">▦</span><strong id="todayDate">Today</strong></div>
     </section>
 
     <section class="stats-grid" aria-label="Daily progress">
-      <article class="stat-card glass pink-stat"><div class="stat-head"><span class="stat-icon">▤</span><div><h3>Tasks</h3><strong id="taskCount">0 / 0</strong></div><span class="flower">✿</span></div><div class="progress-track"><span id="taskProgress"></span></div></article>
-      <article class="stat-card glass green-stat"><div class="stat-head"><span class="stat-icon">🌱</span><div><h3>Habits</h3><strong id="habitCount">0 / 0</strong></div><span class="flower">✿</span></div><div class="progress-track"><span id="habitProgress"></span></div></article>
-      <article class="stat-card glass purple-stat"><div class="stat-head"><span class="stat-icon">▦</span><div><h3>Schedule</h3><strong id="scheduleCount">0</strong></div><span class="flower">✿</span></div><div class="progress-track"><span id="scheduleProgress"></span></div></article>
+      <article class="stat-card glass pink-stat">
+        <div class="stat-head"><span class="stat-icon">▤</span><div><h2>Tasks</h2><strong id="taskCount">3 / 5</strong></div><span class="flower">✿</span></div>
+        <div class="progress-track"><span id="taskProgress"></span></div>
+      </article>
+      <article class="stat-card glass green-stat">
+        <div class="stat-head"><span class="stat-icon">🌱</span><div><h2>Habits</h2><strong id="habitCount">2 / 4</strong></div><span class="flower">✿</span></div>
+        <div class="progress-track"><span id="habitProgress"></span></div>
+      </article>
+      <article class="stat-card glass purple-stat">
+        <div class="stat-head"><span class="stat-icon">▦</span><div><h2>Schedule</h2><strong id="scheduleCount">1</strong></div><span class="flower">✿</span></div>
+        <div class="progress-track"><span id="scheduleProgress"></span></div>
+      </article>
     </section>
 
     <section class="focus-card glass panel">
-      <div class="section-heading"><div><span class="heading-icon">◎</span><h2>Today's Focus</h2></div><button class="text-btn" data-view="plan">View plan ↗</button></div>
-      <div class="focus-layout"><div class="focus-list" id="focusList"></div></div>
+      <div class="section-heading">
+        <div><span class="heading-icon">◎</span><h2>Today's Focus</h2></div>
+        <button class="text-btn" data-view="plan">View plan ↗</button>
+      </div>
+      <div class="focus-layout">
+        <div class="focus-list" id="focusList"></div>
+        <img class="focus-art" id="focusArt" src="assets/characters-evening.gif" alt="Bubu and Dudu sharing a little hug">
+      </div>
     </section>
 
     <section class="quick-card glass panel">
@@ -72,10 +94,30 @@
     <footer>Made for slow moments and lovely little goals <span>♡</span></footer>
   </main>
 
-  <dialog id="taskDialog" class="modal glass-modal"><form method="dialog" id="taskForm"><button class="modal-close" value="cancel" aria-label="Close">×</button><span class="modal-kicker">A LITTLE STEP AT A TIME</span><h2>Add a task</h2><label for="taskInput">What would you like to do?</label><input id="taskInput" maxlength="90" placeholder="e.g. Water the plants" required><div class="modal-actions"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveTaskBtn" value="default">Add task</button></div></form></dialog>
-  <dialog id="recordDialog" class="modal glass-modal"><form method="dialog" id="recordForm"><button class="modal-close" value="cancel" aria-label="Close">×</button><span class="modal-kicker">A MOMENT WORTH KEEPING</span><h2>Quick record</h2><label for="recordInput">What's on your mind?</label><textarea id="recordInput" rows="4" maxlength="500" placeholder="Write a little note about today..."></textarea><div class="modal-actions"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveRecordBtn" value="default">Save memory</button></div></form></dialog>
-  <dialog id="settingsDialog" class="modal glass-modal"><form method="dialog" id="settingsForm"><button class="modal-close" value="cancel" aria-label="Close">×</button><span class="modal-kicker">MAKE YOURSELF AT HOME</span><h2>Garden settings</h2><label for="backgroundSelect">Choose your garden background</label><select id="backgroundSelect"><option value="sunset">Sunset Garden</option><option value="morning">Morning Garden</option><option value="blossom">Blossom Paradise</option><option value="auto">Change with time of day</option></select><p class="setting-note">Automatic mode changes the garden and character scene with your local time.</p><div class="modal-actions"><button class="primary-btn" value="default">Done</button></div></form></dialog>
+  <dialog id="taskDialog" class="modal glass-modal">
+    <form method="dialog" id="taskForm">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button><span class="modal-kicker">A LITTLE STEP AT A TIME</span><h2>Add a task</h2>
+      <label for="taskInput">What would you like to do?</label><input id="taskInput" maxlength="90" placeholder="e.g. Water the plants" required>
+      <div class="modal-actions"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveTaskBtn" value="default">Add task</button></div>
+    </form>
+  </dialog>
+  <dialog id="recordDialog" class="modal glass-modal">
+    <form method="dialog" id="recordForm">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button><span class="modal-kicker">A MOMENT WORTH KEEPING</span><h2>Quick record</h2>
+      <label for="recordInput">What's on your mind?</label><textarea id="recordInput" rows="4" maxlength="500" placeholder="Write a little note about today..."></textarea>
+      <div class="modal-actions"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveRecordBtn" value="default">Save memory</button></div>
+    </form>
+  </dialog>
+  <dialog id="settingsDialog" class="modal glass-modal">
+    <form method="dialog" id="settingsForm">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button><span class="modal-kicker">MAKE YOURSELF AT HOME</span><h2>Garden settings</h2>
+      <label for="backgroundSelect">Choose your garden background</label>
+      <select id="backgroundSelect"><option value="auto">Change with time of day</option><option value="sunset">Sunset Garden</option><option value="morning">Morning Garden</option><option value="blossom">Blossom Paradise</option></select>
+      <p class="setting-note">Automatic mode changes the greeting, garden, and Bubu and Dudu scene with your local time.</p>
+      <div class="modal-actions"><button class="primary-btn" value="default">Done</button></div>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
