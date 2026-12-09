@@ -404,3 +404,302 @@ footer span { color: #ffd5e3; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* -----------------------------------------------------------
+   AlphaLifaLouge visual refresh — matched to approved artwork
+   Keeps existing HTML data hooks, IDs, dialogs and JavaScript.
+------------------------------------------------------------ */
+:root {
+  --ink: #4b2d20;
+  --muted: #826457;
+  --pink: #ed548c;
+  --green: #5b9f25;
+  --purple: #a45be2;
+  --cream: rgba(255, 248, 238, .93);
+  --line: rgba(255, 255, 255, .98);
+  --shadow: 0 10px 28px rgba(85, 43, 50, .17);
+}
+
+/* Show the animated garden clearly behind the whole interface. */
+.scene {
+  background-size: cover;
+  background-position: center center;
+  transform: scale(1.015);
+  will-change: background-position;
+  animation: garden-drift 48s ease-in-out infinite alternate;
+}
+.scene-shade {
+  background:
+    linear-gradient(180deg, rgba(255, 235, 237, .025), rgba(255, 246, 226, .075)),
+    linear-gradient(90deg, rgba(255, 243, 236, .025), transparent 18%, transparent 82%, rgba(255, 243, 236, .025));
+}
+@keyframes garden-drift {
+  0% { background-position: 48% 50%; }
+  50% { background-position: 52% 53%; }
+  100% { background-position: 50% 48%; }
+}
+
+.glass, .glass-modal {
+  border: 2px solid rgba(255,255,255,.98);
+  border-radius: 30px;
+  background: rgba(255, 248, 239, .91);
+  box-shadow: 0 8px 24px rgba(90, 54, 42, .15);
+  backdrop-filter: blur(7px) saturate(1.12);
+  -webkit-backdrop-filter: blur(7px) saturate(1.12);
+}
+
+/* Header: central wordmark, leaves, tagline, menu and utilities. */
+.topbar {
+  min-height: 90px;
+  padding: 10px 20px;
+  grid-template-columns: 64px minmax(0,1fr) 126px;
+  gap: 12px;
+  border-radius: 30px;
+  background: rgba(255, 248, 239, .94);
+}
+.icon-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 19px;
+  border: 1.5px solid rgba(143, 87, 56, .16);
+  font-size: 27px;
+}
+.top-actions { gap: 9px; }
+.brand-wrap { min-width:0; }
+.brand {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  font-family:"Baloo 2", Nunito, sans-serif;
+  font-size:clamp(32px,3vw,44px);
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-.9px;
+  white-space:nowrap;
+}
+.brand-leaf {
+  display:inline-block;
+  margin:0 7px;
+  color:#5b9f25;
+  font-size:.63em;
+  filter:drop-shadow(0 1px 1px rgba(75,83,39,.18));
+  transform:translateY(-1px);
+}
+.brand-pink { color:#ed548c; }
+.brand-green { color:#5b9f25; }
+.tagline {
+  margin-top:4px;
+  font-size:13px;
+  color:#694535;
+  font-weight:900;
+  letter-spacing:.35px;
+}
+
+/* Large, wide animated bear banner over the same garden environment. */
+.hero-card {
+  height: 385px;
+  border-radius: 34px;
+  border-width: 3px;
+  background-image:
+    linear-gradient(90deg, rgba(255, 238, 225, .07), rgba(255, 248, 235, .015), rgba(255, 229, 239, .07)),
+    var(--scene-image);
+  background-size: cover;
+  background-position: center 48%;
+  box-shadow: 0 10px 28px rgba(77, 47, 37, .19);
+}
+.hero-card::before {
+  background:linear-gradient(90deg,rgba(255,248,236,.06),transparent 16%,transparent 84%,rgba(255,248,236,.06));
+}
+.character-art {
+  height: 150%;
+  max-width: 72%;
+  -webkit-mask-image: radial-gradient(ellipse 78% 115% at center, #000 64%, rgba(0,0,0,.94) 84%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 115% at center, #000 64%, rgba(0,0,0,.94) 84%, transparent 100%);
+}
+.hero-sparkle { z-index:2; }
+
+/* Welcome strip and date badge. */
+.welcome-card {
+  min-height: 104px;
+  padding: 14px 23px;
+  gap: 17px;
+  border-radius: 28px;
+}
+.welcome-icon { min-width:58px; font-size:48px; }
+.welcome-copy h1 { font-size:35px; }
+.welcome-copy p { font-size:16px; }
+.date-pill {
+  padding:12px 18px;
+  font-size:15px;
+  border-width:1.5px;
+  box-shadow:0 3px 8px rgba(92,130,46,.08);
+}
+.date-pill span { font-size:22px; }
+
+/* Three colorful progress cards. */
+.stats-grid { gap:13px; }
+.stat-card {
+  min-height:132px;
+  padding:16px 19px 14px;
+  border-radius:26px;
+}
+.stat-head { gap:12px; }
+.stat-icon { font-size:36px; }
+.stat-head h2 { font-size:21px; }
+.stat-head strong { font-size:27px; }
+.flower { font-size:28px; }
+.progress-track { height:15px; margin-top:12px; }
+
+/* Today's Focus: wider checklist and visible character illustration. */
+.panel { padding:18px 22px; border-radius:28px; }
+.section-heading { margin-bottom:12px; }
+.section-heading h2 { font-size:27px; }
+.heading-icon { font-size:31px; }
+.text-btn { font-size:14px; }
+.focus-card { min-height:192px; }
+.focus-layout { min-height:130px; gap:14px; }
+.focus-list { gap:6px; }
+.focus-row {
+  min-height:34px;
+  gap:12px;
+  font-size:18px;
+  padding:3px 0 5px;
+}
+.focus-row input { width:27px;height:27px; }
+.focus-row input:checked::after { line-height:23px; }
+.focus-time { font-size:14px;padding:4px 10px; }
+.focus-art {
+  width:210px;
+  height:160px;
+}
+
+/* Quick actions with more prominent, touch-friendly cards. */
+.quick-card { padding-bottom:19px; }
+.quick-actions { gap:13px; }
+.quick-action {
+  min-height:128px;
+  padding:10px 8px;
+  border-radius:25px;
+}
+.quick-action > span { font-size:39px; }
+.quick-action b { font-size:22px; }
+.quick-action small { font-size:13px; }
+
+/* Clearer bottom navigation and no extra footer below the nav. */
+.bottom-nav {
+  padding:10px;
+  gap:8px;
+  border-radius:30px;
+  background:rgba(255,248,239,.96);
+}
+.nav-item { padding:8px 4px; border-radius:26px; }
+.nav-item span { font-size:36px; }
+.nav-item b { font-size:20px; }
+footer { display:none; }
+
+/* Tablet / desktop: expand the dashboard to match the wide reference layout. */
+@media (min-width: 701px) {
+  .app-shell {
+    width:min(1380px, calc(100% - 64px));
+    margin:12px auto 20px;
+    gap:14px;
+    min-height:calc(100svh - 24px);
+  }
+  .hero-card { height:385px; }
+  .focus-art { width:220px;height:170px; }
+  .bottom-nav {
+    position:sticky;
+    bottom:8px;
+    z-index:5;
+    margin-top:auto;
+  }
+}
+
+/* Keep phone layout portrait-friendly and avoid clipping the brand. */
+@media (max-width: 700px) {
+  .app-shell { width:calc(100% - 16px); gap:9px; }
+  .topbar {
+    min-height:68px;
+    grid-template-columns:42px minmax(0,1fr) 84px;
+    padding:7px 9px;
+    gap:5px;
+  }
+  .icon-btn { width:39px;height:39px;border-radius:14px;font-size:21px; }
+  .brand { font-size:clamp(20px,5.2vw,27px);letter-spacing:-.65px; }
+  .brand-leaf { margin:0 3px; font-size:.52em; }
+  .tagline { font-size:9px;letter-spacing:.1px;margin-top:2px; }
+  .hero-card { height:clamp(210px,56vw,290px);border-radius:23px; }
+  .character-art { height:140%;max-width:83%; }
+  .welcome-card { min-height:69px;padding:9px 11px;gap:8px; }
+  .welcome-icon { min-width:32px;font-size:29px; }
+  .welcome-copy h1 { font-size:22px; }
+  .welcome-copy p { max-width:190px;font-size:10px; }
+  .date-pill { gap:4px;padding:8px 9px;font-size:11px; }
+  .date-pill span { font-size:16px; }
+  .stats-grid { gap:6px; }
+  .stat-card { min-height:82px;padding:9px 8px;border-radius:18px; }
+  .stat-head { gap:5px; }
+  .stat-icon { font-size:22px; }
+  .stat-head h2 { font-size:13px; }
+  .stat-head strong { font-size:17px; }
+  .flower { font-size:16px; }
+  .progress-track { height:8px;margin-top:7px; }
+  .panel { padding:11px 12px;border-radius:20px; }
+  .section-heading { margin-bottom:9px; }
+  .section-heading h2 { font-size:19px; }
+  .heading-icon { font-size:21px; }
+  .focus-card { min-height:130px; }
+  .focus-layout { min-height:84px;gap:4px; }
+  .focus-row { min-height:24px;gap:7px;font-size:12px; }
+  .focus-row input { width:21px;height:21px; }
+  .focus-row input:checked::after { line-height:17px; }
+  .focus-time { padding:2px 6px;font-size:10px; }
+  .focus-art { width:100px;height:90px; }
+  .quick-card { padding-bottom:13px; }
+  .quick-actions { gap:6px; }
+  .quick-action { min-height:82px;border-radius:17px;padding:7px 4px; }
+  .quick-action > span { font-size:25px; }
+  .quick-action b { font-size:14px; }
+  .quick-action small { font-size:9px; }
+  .bottom-nav { padding:6px;border-radius:22px; }
+  .nav-item span { font-size:25px; }
+  .nav-item b { font-size:14px; }
+}
+@media (max-width: 370px) {
+  .brand { font-size:19px; }
+  .brand-leaf { margin:0 2px; }
+  .tagline { font-size:8px; }
+}
+
+/* Respect accessibility preferences even though the garden GIF remains animated. */
+@media (prefers-reduced-motion: reduce) {
+  .scene { animation:none!important; }
+  .quick-action { transition:none!important; }
+}
+
+
+/* Small ornamental details from the approved home reference. */
+.focus-card .section-heading > .text-btn { display:none; }
+.focus-card .section-heading::after {
+  content:"♡";
+  color:#f07898;
+  font-size:29px;
+  line-height:1;
+  font-weight:900;
+}
+.quick-action { position:relative; overflow:hidden; }
+.quick-action::after {
+  content:"✿";
+  position:absolute;
+  top:7px;
+  right:10px;
+  color:rgba(222,130,160,.78);
+  font-size:19px;
+  pointer-events:none;
+}
+@media (max-width:700px) {
+  .focus-card .section-heading::after { font-size:20px; }
+  .quick-action::after { font-size:13px;top:4px;right:6px; }
+}

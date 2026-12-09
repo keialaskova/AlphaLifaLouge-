@@ -347,7 +347,7 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'alpha-lifa-lounge-backup.json';
+  link.download = 'alpha-lifalouge-backup.json';
   link.click();
   URL.revokeObjectURL(url);
   showToast('Your backup is ready!');

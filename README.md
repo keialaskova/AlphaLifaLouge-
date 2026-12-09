@@ -1,4 +1,4 @@
-# Alpha Lifa Lounge
+# AlphaLifaLouge
 
 A cozy, responsive personal dashboard designed for GitHub Pages.
 
@@ -15,13 +15,13 @@ A cozy, responsive personal dashboard designed for GitHub Pages.
 ## Publish on GitHub Pages
 
 1. Extract this ZIP.
-2. Open your `AlphaLifaLounge` GitHub repository.
+2. Open your `AlphaLifaLouge` GitHub repository.
 3. Upload/replace `index.html`, `styles.css`, `app.js`, and the complete `assets` folder at the repository root.
 4. Commit the changes to the `main` branch.
 5. In **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/ (root)`, then save.
 6. Wait for GitHub Pages to finish deploying, then refresh the site.
 
-If the old version remains visible, refresh the page or clear the browser's cached copy. The CSS and JavaScript include a version query (`?v=3`) to help avoid stale files.
+If the old version remains visible, refresh the page or clear the browser's cached copy. The CSS and JavaScript include a version query (`?v=4`) to help avoid stale files.
 
 ## Local data
 
@@ -32,3 +32,17 @@ Tasks, habits, schedule items, journal entries, and Time In records are stored i
 - Morning: 5:00 AM–11:59 AM
 - Afternoon: 12:00 PM–5:59 PM
 - Evening: 6:00 PM–4:59 AM
+
+
+## AlphaLifaLouge visual refresh
+This refresh changes the presentation to match the approved garden dashboard reference while keeping the existing app's data and interactions intact:
+- Corrected the brand spelling to **AlphaLifaLouge**.
+- Widened and enlarged the tablet/desktop dashboard.
+- Kept the full-page animated garden background and time-based background selection.
+- Enlarged the hero bear scene and redesigned the header, welcome strip, stat cards, Today's Focus, Quick Actions and bottom navigation.
+- Preserved the existing task, habit, schedule, journal, Time In, export and garden-settings behavior.
+- Kept the phone layout responsive.
+
+
+## Asset quality
+The three full-page garden GIFs were upscaled to approximately 800px wide with light sharpening while retaining their animation frames. This reduces the softness caused by enlarging the original small portrait GIFs across a wide tablet/desktop background. All character GIFs are kept unchanged.
