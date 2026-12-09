@@ -1,140 +1,25 @@
-const $ = (s, root=document) => root.querySelector(s);
-const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-const scenes = {
-  morning:{gif:'assets/morning.gif',still:'assets/morning-still.jpg',background:'assets/garden-morning.gif',title:'A gentle morning'},
-  afternoon:{gif:'assets/afternoon.gif',still:'assets/afternoon-still.jpg',background:'assets/garden-afternoon.gif',title:'A little afternoon pause'},
-  evening:{gif:'assets/evening.gif',still:'assets/evening-still.jpg',background:'assets/garden-evening.gif',title:'A peaceful evening'}
-};
-let manualScenePreview = null;
-let workStarted = false;
-let toastTimer = null;
-
-function toast(message){
-  const el=$('#toast');
-  el.textContent=message;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('show'),2300);
-}
-function timeScene(){
-  const hour=new Date().getHours();
-  if(hour>=5 && hour<12) return 'morning';
-  if(hour>=12 && hour<17) return 'afternoon';
-  return 'evening';
-}
-function assetFor(key){
-  const item=scenes[key] || scenes.morning;
-  return document.body.dataset.motion==='balanced' ? item.gif : item.still;
-}
-function applyScene(key){
-  const scene=scenes[key] || scenes.morning;
-  const src=assetFor(key);
-  $('#sceneImage').src=src;
-  $('#sceneBackdrop').src=src;
-  $('#sceneTitle').textContent=scene.title;
-  $('#settingsBannerImage').src=src;
-  $('#ambientImage').src=scene.background;
-  $$('#manualScenes [data-preview]').forEach(b=>b.classList.toggle('active',b.dataset.preview===key));
-}
-function refreshTime(){
-  const now=new Date();
-  const hour=now.getHours();
-  const timeText=now.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-  const dateText=now.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
-  $('#dateLine').textContent=dateText;
-  let greeting='Good evening!', icon='☾', note='You did your best today. Rest, relax, and recharge.';
-  if(hour>=5 && hour<12){greeting='Good morning!';icon='☀';note='A fresh day is full of little possibilities.';}
-  else if(hour>=12 && hour<17){greeting='Good afternoon!';icon='☼';note='Take a little pause and enjoy your progress.';}
-  $('#greeting').innerHTML=`${greeting} <span>♡</span>`;
-  $('#greetingMessage').textContent=note;
-  $('#greetingIcon').textContent=icon;
-  if($('#autoScene').checked && !manualScenePreview) applyScene(timeScene());
-}
-function setPage(page){
-  const home=page==='home';
-  $('#homePage').classList.toggle('active',home);
-  $('#settingsPage').classList.toggle('active',!home);
-  $('#bottomNav').hidden=!home;
-  $$('.nav-item').forEach(b=>b.classList.toggle('active',home && b.dataset.page==='home'));
-  $('#menuPopover').hidden=true;
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-function savePreferences(){
-  const prefs={theme:document.body.dataset.theme,motion:document.body.dataset.motion,autoScene:$('#autoScene').checked};
-  try{localStorage.setItem('alphalifalouge-preferences',JSON.stringify(prefs));}catch(e){}
-}
-function setTheme(theme,save=true){
-  document.body.dataset.theme=theme;
-  $$('[data-theme-choice]').forEach(b=>b.classList.toggle('chosen',b.dataset.themeChoice===theme));
-  if(save)savePreferences();
-}
-function setMotion(motion,save=true){
-  document.body.dataset.motion=motion;
-  $$('[data-motion-choice]').forEach(b=>b.classList.toggle('chosen',b.dataset.motionChoice===motion));
-  const key=manualScenePreview || timeScene();
-  applyScene(key);
-  if(save)savePreferences();
-}
-function loadPreferences(){
-  try{
-    const prefs=JSON.parse(localStorage.getItem('alphalifalouge-preferences')||'{}');
-    if(prefs.theme)setTheme(prefs.theme,false);
-    if(prefs.motion)setMotion(prefs.motion,false);
-    if(typeof prefs.autoScene==='boolean')$('#autoScene').checked=prefs.autoScene;
-  }catch(e){}
-}
-function updateFocus(){
-  const boxes=$$('#focusList input');
-  const complete=boxes.filter(b=>b.checked).length;
-  $('#focusProgress').textContent=`${complete} of ${boxes.length} completed`;
-  $('#focusProgressBar').style.width=`${boxes.length ? complete/boxes.length*100 : 0}%`;
-}
-function previewScene(key){
-  manualScenePreview=key;
-  applyScene(key);
-  toast(`${scenes[key].title} preview`);
-}
-
-$('#openSettings').addEventListener('click',()=>setPage('settings'));
-$('#backHome').addEventListener('click',()=>setPage('home'));
-$('#menuButton').addEventListener('click',()=>{$('#menuPopover').hidden=!$('#menuPopover').hidden;});
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#menuButton')&&!e.target.closest('#menuPopover'))$('#menuPopover').hidden=true;
-});
-$$('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{
-  const label=b.dataset.menuPage;
-  if(label==='home')setPage('home');else toast(`${label[0].toUpperCase()+label.slice(1)} will be built in a later stage.`);
-}));
-$('#openNotifications').addEventListener('click',()=>toast('Notifications will be available when reminders are added.'));
-$$('.nav-item').forEach(b=>b.addEventListener('click',()=>{
-  const page=b.dataset.page;
-  if(page==='home')setPage('home');else toast(`${page[0].toUpperCase()+page.slice(1)} will be built in a later stage.`);
-}));
-$$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{
-  setTheme(b.dataset.themeChoice);
-  toast(`${b.querySelector('strong').textContent} theme applied`);
-}));
-$$('[data-motion-choice]').forEach(b=>b.addEventListener('click',()=>{
-  setMotion(b.dataset.motionChoice);
-  toast('Animation preference saved');
-}));
-$('#autoScene').addEventListener('change',()=>{
-  manualScenePreview=null;
-  if($('#autoScene').checked)applyScene(timeScene());
-  savePreferences();
-  toast($('#autoScene').checked?'Automatic time-of-day scenes enabled':'Automatic scenes paused');
-});
-$$('[data-preview]').forEach(b=>b.addEventListener('click',()=>previewScene(b.dataset.preview)));
-$('#focusList').addEventListener('change',updateFocus);
-$('#addTask').addEventListener('click',()=>toast('Task creation will be connected in a later build stage.'));
-$('#quickRecord').addEventListener('click',()=>toast('Quick Record will be connected in a later build stage.'));
-$('#timeIn').addEventListener('click',()=>{
-  workStarted=!workStarted;
-  $('#timeInLabel').textContent=workStarted?'Time Out':'Time In';
-  toast(workStarted?'Time In preview started.':'Time Out preview recorded.');
-});
-
-loadPreferences();
-refreshTime();
-updateFocus();
-setInterval(refreshTime,30000);
+const $ = (id) => document.getElementById(id);
+const ASSET = 'assets/';
+const defaultData = {tasks:[{id:1,text:'Finish daily tasks',done:false},{id:2,text:'Water the plants',done:false},{id:3,text:'Take a mindful break',done:false}],habits:[{id:1,text:'Drink enough water',done:false},{id:2,text:'Read for 15 minutes',done:false},{id:3,text:'Move your body',done:false},{id:4,text:'Write in my journal',done:false}],schedule:[{id:1,time:'4:00 PM',text:'Next scheduled activity'}],journal:[],timeIns:[]};
+let data; try{data=JSON.parse(localStorage.getItem('alphaLifaData'))||structuredClone(defaultData)}catch{data=structuredClone(defaultData)}
+let backgroundMode=localStorage.getItem('alphaLifaBackground')||'auto';
+let activeView='home'; let toastTimer;
+function save(){localStorage.setItem('alphaLifaData',JSON.stringify(data));renderStats();}
+function period(){const h=new Date().getHours();return h>=5&&h<12?'morning':h>=12&&h<18?'afternoon':'evening'}
+function setDayScene(){const p=period();const configs={morning:{greeting:'Good morning!',message:'A fresh day is waiting for you. Make it lovely.',icon:'🌸',title:'A fresh start, a happy heart',subtitle:'Take your time. You are right where you need to be.',bg:'garden-morning.gif',art:'characters-morning.gif'},afternoon:{greeting:'Good afternoon!',message:'Pause, smile, and enjoy the little things.',icon:'☀️',title:'A little sunshine break',subtitle:'You are doing lovely. Keep going at your own pace.',bg:'garden-blossom.gif',art:'characters-afternoon.gif'},evening:{greeting:'Good evening!',message:'You did your best today. Rest, relax, and recharge.',icon:'🌙',title:'Slow down and unwind',subtitle:'Let the day settle into a cozy little memory.',bg:'garden-sunset.gif',art:'characters-evening.gif'}};const c=configs[p];$('greeting').textContent=c.greeting;$('greetingMessage').textContent=c.message;$('timeIcon').textContent=c.icon;$('heroTitle').textContent=c.title;$('heroSubtitle').textContent=c.subtitle;$('characterArt').src=ASSET+c.art;$('focusArt').src=ASSET+c.art;document.querySelector('.scene').style.backgroundImage=`url('${ASSET+(backgroundMode==='auto'?c.bg:({sunset:'garden-sunset.gif',morning:'garden-morning.gif',blossom:'garden-blossom.gif'}[backgroundMode]||c.bg))}')`;const now=new Date();$('todayDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('timeInLabel').textContent=data.timeIns?.length?`Last: ${data.timeIns[data.timeIns.length-1]}`:'Start your day';}
+function renderStats(){const td=data.tasks.filter(x=>x.done).length,hd=data.habits.filter(x=>x.done).length; $('taskCount').textContent=`${td} / ${data.tasks.length}`;$('habitCount').textContent=`${hd} / ${data.habits.length}`;$('scheduleCount').textContent=data.schedule.length;$('taskProgress').style.width=(data.tasks.length?td/data.tasks.length*100:0)+'%';$('habitProgress').style.width=(data.habits.length?hd/data.habits.length*100:0)+'%';$('scheduleProgress').style.width=(data.schedule.length?Math.min(data.schedule.length/4*100,100):0)+'%';}
+function renderFocus(){const list=$('focusList');list.innerHTML='';const items=data.tasks.slice(0,3);if(!items.length){list.innerHTML='<div class="empty-state">Your focus list is clear. Add a task when you are ready. ♡</div>';return}items.forEach(t=>{const label=document.createElement('label');label.className='focus-row'+(t.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.addEventListener('change',()=>{t.done=cb.checked;save();renderFocus()});const span=document.createElement('span');span.textContent=t.text;label.append(cb,span);list.append(label)});}
+function renderAll(){setDayScene();renderStats();renderFocus();}
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
+function openPanel(view){activeView=view;const panel=$('contentPanel'),body=$('contentBody');panel.hidden=view==='home';document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='home')return;const cfg={plan:['▦','Your Plan'],journal:['▤','Journal'],more:['⊞','More']}[view];$('contentIcon').textContent=cfg[0];$('contentTitle').textContent=cfg[1];body.innerHTML='';if(view==='plan'){body.append(makeCollection('Tasks',data.tasks,'task'),makeCollection('Habits',data.habits,'habit'));const form=document.createElement('form');form.className='inline-form';form.innerHTML='<input name="time" placeholder="Time (e.g. 2:30 PM)" aria-label="Activity time" required><input name="activity" placeholder="Add an activity" aria-label="Activity" required><button class="primary-btn">Add</button>';form.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(form);data.schedule.push({id:Date.now(),time:f.get('time'),text:f.get('activity')});save();openPanel('plan');showToast('Activity added to your schedule!')});body.append(makeHeading('Schedule'),form,makeSchedule())}else if(view==='journal'){if(!data.journal.length)body.innerHTML='<div class="empty-state">Your memories will appear here. Use Quick Record to save a moment. ♡</div>';else{const wrap=document.createElement('div');wrap.className='content-list';[...data.journal].reverse().forEach(n=>{const el=document.createElement('article');el.className='content-item';el.innerHTML=`<div><small>${escapeHtml(n.date)}</small><div class="journal-note">${escapeHtml(n.text)}</div></div></article>`;wrap.append(el)});body.append(wrap)}}else{body.innerHTML='<div class="content-list"><article class="content-item"><div><b>Garden background</b><small>Choose a scene or let it change with time.</small></div><button id="moreSettings">Settings</button></article><article class="content-item"><div><b>Time in</b><small>Record when you start your day.</small></div><button id="moreTime">Time In</button></article><article class="content-item"><div><b>Your data</b><small>Saved privately in this browser on this device.</small></div><button id="exportData">Export</button></article></div>';$('moreSettings').onclick=()=>$('settingsDialog').showModal();$('moreTime').onclick=recordTimeIn;$('exportData').onclick=exportData}}
+function makeHeading(text){const h=document.createElement('h3');h.style.cssText='font-family:Baloo 2;margin:16px 0 5px';h.textContent=text;return h}
+function makeCollection(title,items,type){const wrap=document.createElement('section');wrap.append(makeHeading(title));const list=document.createElement('div');list.className='content-list';if(!items.length)list.innerHTML='<div class="empty-state">Nothing here yet.</div>';items.forEach(item=>{const row=document.createElement('div');row.className='content-item';const left=document.createElement('label');left.style.cssText='display:flex;align-items:center;gap:9px;flex:1';const cb=document.createElement('input');cb.type='checkbox';cb.checked=item.done;cb.addEventListener('change',()=>{item.done=cb.checked;save();openPanel('plan')});const txt=document.createElement('span');txt.textContent=item.text;if(item.done)txt.style.textDecoration='line-through';left.append(cb,txt);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{data[type==='task'?'tasks':'habits']=items.filter(x=>x.id!==item.id);save();openPanel('plan')};row.append(left,del);list.append(row)});wrap.append(list);const form=document.createElement('form');form.className='inline-form';form.innerHTML=`<input name="item" placeholder="Add ${type==='task'?'a task':'a habit'}" aria-label="New ${type}" required><button class="primary-btn">Add</button>`;form.addEventListener('submit',e=>{e.preventDefault();const input=new FormData(form).get('item').trim();if(!input)return;items.push({id:Date.now(),text:input,done:false});save();openPanel('plan')});wrap.append(form);return wrap}
+function makeSchedule(){const wrap=document.createElement('div');wrap.className='content-list';if(!data.schedule.length)wrap.innerHTML='<div class="empty-state">No activities planned yet.</div>';data.schedule.forEach(item=>{const row=document.createElement('div');row.className='content-item';row.innerHTML=`<div><b>${escapeHtml(item.time)}</b><div>${escapeHtml(item.text)}</div></div>`;const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{data.schedule=data.schedule.filter(x=>x.id!==item.id);save();openPanel('plan')};row.append(del);wrap.append(row)});return wrap}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function recordTimeIn(){const stamp=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});data.timeIns.push(stamp);save();setDayScene();showToast(`Time in saved at ${stamp}`)}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='alpha-lifa-lounge-backup.json';a.click();URL.revokeObjectURL(url);showToast('Your backup is ready!')}
+$('addTaskBtn').onclick=()=>$('taskDialog').showModal();$('quickRecordBtn').onclick=()=>$('recordDialog').showModal();$('timeInBtn').onclick=recordTimeIn;$('settingsBtn').onclick=()=>$('settingsDialog').showModal();$('notificationBtn').onclick=()=>showToast('You are all caught up. ♡');$('menuBtn').onclick=()=>openPanel(activeView==='more'?'home':'more');$('closePanel').onclick=()=>openPanel('home');document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.view)));
+$('taskForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;data.tasks.push({id:Date.now(),text,done:false});save();renderFocus();$('taskDialog').close();$('taskInput').value='';if(activeView==='plan')openPanel('plan');showToast('A new task has been added!')});
+$('recordForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const text=$('recordInput').value.trim();if(!text)return;data.journal.push({id:Date.now(),text,date:new Date().toLocaleString()});save();$('recordDialog').close();$('recordInput').value='';showToast('Memory saved in your journal. ♡');if(activeView==='journal')openPanel('journal')});
+$('settingsForm').addEventListener('submit',()=>{backgroundMode=$('backgroundSelect').value;localStorage.setItem('alphaLifaBackground',backgroundMode);setDayScene();showToast('Your garden has been updated!')});$('backgroundSelect').value=backgroundMode;
+$('todayDate').title=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});renderAll();setInterval(()=>{const before=$('greeting').textContent;setDayScene();if(before!==$('greeting').textContent)showToast('A new part of the day begins. ♡')},30000);
