@@ -74,3 +74,9 @@ This update targets the approved second screenshot rather than changing app beha
 - Enlarged the separate Today's Focus character illustration using the playing GIF.
 - Kept phone layout compact and vertical.
 - Preserved the existing `alphaLifaData` local-storage key, data model, views, dialogs, and action handlers.
+
+
+## v17 — grounded character placement
+- Added a soft garden-floor contact shadow beneath the hero animation and aligned the animated characters to the bottom of the hero region, so the picnic scene feels seated in the garden rather than floating.
+- Removed sticky overlap from the tablet bottom navigation so the Today's Focus content is not hidden behind it.
+- Kept the responsive phone navigation behavior and existing data/actions unchanged.
