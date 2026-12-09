@@ -64,3 +64,13 @@ The user-provided character GIF files are stored with semantic filenames: `chara
 
 ## v15 — character GIF path fix
 Fixed a duplicated `assets/` prefix in the time-of-day character scene mapping. The helper already prepends `assets/`, so scene values now contain only filenames. This restores the hero character animation and the small focus illustration. The CSS and JavaScript query versions were bumped to refresh GitHub Pages browser caches.
+
+
+## v16 — live-home visual correction
+This update targets the approved second screenshot rather than changing app behavior:
+- Expanded the centered tablet/desktop dashboard width and increased the proportions of the header, hero, greeting, progress cards, focus card, quick actions, and bottom navigation.
+- Removed the outlined/empty hero panel treatment; the transparent time-of-day bear animation now sits directly over the full-page garden background.
+- Kept all three character scenes mapped as morning reading, afternoon playing, evening tea.
+- Enlarged the separate Today's Focus character illustration using the playing GIF.
+- Kept phone layout compact and vertical.
+- Preserved the existing `alphaLifaData` local-storage key, data model, views, dialogs, and action handlers.

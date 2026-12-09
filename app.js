@@ -105,7 +105,7 @@ function setDayScene() {
   $('greetingMessage').textContent = scene.message;
   $('timeIcon').textContent = scene.icon;
   setImageIfChanged($('characterArt'), scene.characters);
-  setImageIfChanged($('focusArt'), scene.characters);
+  setImageIfChanged($('focusArt'), 'characters-playing.gif');
 
   const now = new Date();
   $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
