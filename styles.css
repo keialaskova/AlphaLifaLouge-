@@ -564,3 +564,85 @@ body[data-period="morning"] .hero-garden { filter: brightness(1.02) saturate(1.0
 body[data-period="afternoon"] .hero-garden { filter: brightness(1.05) saturate(1.08) drop-shadow(0 5px 5px rgba(40, 46, 24, .10)); }
 body[data-period="evening"] .hero-garden { filter: brightness(.82) saturate(.88) drop-shadow(0 5px 5px rgba(15, 20, 38, .18)); }
 .hero-garden { clip-path: inset(1px 0 0 0); }
+
+
+/* V10: remove the hard-edged connector strip. The animated transparent garden bed
+   and the bears now share one hero stage; the greeting gently overlaps its lower edge. */
+.hero-connector { display: none !important; }
+.hero-stage {
+  height: clamp(220px, 25vw, 310px);
+  margin: -2px 0 -30px;
+  overflow: visible;
+  isolation: isolate;
+}
+.hero-garden {
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 1050px);
+  height: 100%;
+  object-fit: fill;
+  object-position: center bottom;
+  clip-path: inset(2px 0 0 0);
+  filter: drop-shadow(0 5px 7px rgba(28, 42, 24, .13));
+}
+/* Soft contact shadow sits below the picnic mat, not around the whole sticker. */
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 5%;
+  width: min(48%, 560px);
+  height: 9%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(24, 31, 22, .34) 0%, rgba(24, 31, 22, .18) 48%, transparent 76%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+.character-art {
+  z-index: 4;
+  bottom: 10%;
+  width: min(68%, 780px);
+  height: 92%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 3px 4px rgba(55, 38, 25, .12));
+}
+.hero-stage[data-period="afternoon"] .character-art {
+  width: min(38%, 420px);
+  height: 94%;
+  bottom: 10%;
+}
+.hero-stage[data-period="morning"] .character-art,
+.hero-stage[data-period="evening"] .character-art {
+  width: min(68%, 780px);
+  height: 92%;
+  bottom: 10%;
+}
+.welcome-card {
+  position: relative;
+  z-index: 5;
+  margin-top: 0;
+  background: rgba(255, 247, 236, .94);
+  box-shadow: 0 7px 18px rgba(65, 42, 35, .14);
+}
+.welcome-card::before { display: none; }
+.hero-sparkle { opacity: .42; }
+@media (max-width: 700px) {
+  .hero-stage { height: 185px; margin: -2px 0 -24px; }
+  .hero-garden { width: 112%; max-width: none; height: 100%; }
+  .character-art { width: 84%; height: 92%; bottom: 10%; }
+  .hero-stage[data-period="afternoon"] .character-art { width: 46%; height: 94%; bottom: 10%; }
+  .hero-stage[data-period="morning"] .character-art,
+  .hero-stage[data-period="evening"] .character-art { width: 88%; height: 92%; bottom: 10%; }
+  .hero-stage::after { width: 56%; bottom: 5%; height: 8%; }
+}
+@media (max-width: 390px) {
+  .hero-stage { height: 160px; margin-bottom: -20px; }
+  .hero-garden { width: 122%; }
+  .character-art { width: 90%; bottom: 10%; }
+  .hero-stage[data-period="afternoon"] .character-art { width: 50%; }
+  .hero-stage::after { width: 62%; }
+}
