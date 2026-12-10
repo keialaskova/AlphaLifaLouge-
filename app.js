@@ -48,6 +48,8 @@ function loadData() {
 
 let data = loadData();
 let backgroundMode = localStorage.getItem('alphaLifaBackground') || 'auto';
+let themeMode = localStorage.getItem('alphaLifaTheme') || 'light';
+let motionMode = localStorage.getItem('alphaLifaMotion') || 'balanced';
 let activeView = 'home';
 let toastTimer;
 
@@ -65,55 +67,32 @@ function period() {
 }
 
 const dayScenes = {
-  morning: {
-    greeting: 'Good morning! ♡',
-    message: 'A fresh day is waiting for you. Make it lovely.',
-    icon: '🌸',
-    background: 'garden-home-landscape.png',
-    ground: 'garden-ground.png',
-    characters: 'characters-reading.gif'
-  },
-  afternoon: {
-    greeting: 'Good afternoon! ♡',
-    message: 'Pause, smile, and enjoy the little things.',
-    icon: '☀️',
-    background: 'garden-home-landscape.png',
-    ground: 'garden-platform-afternoon.gif',
-    characters: 'characters-playing.gif'
-  },
-  evening: {
-    greeting: 'Good evening! ♡',
-    message: 'You did your best today. Rest, relax, and recharge.',
-    icon: '🌙',
-    background: 'garden-home-landscape.png',
-    ground: 'garden-ground.png',
-    characters: 'characters-tea.gif'
-  }
+  morning: { greeting:'Good morning! ♡', message:'A fresh day is waiting for you. Make it lovely.', icon:'🌸', background:'garden-morning.gif', ground:'garden-ground.png', characters:'characters-tea.gif' },
+  afternoon: { greeting:'Good afternoon! ♡', message:'Pause, smile, and enjoy the little things.', icon:'☀️', background:'garden-blossom.gif', ground:'garden-ground-afternoon.gif', characters:'characters-reading.gif' },
+  evening: { greeting:'Good evening! ♡', message:'You did your best today. Rest, relax, and recharge.', icon:'🌙', background:'garden-sunset.gif', ground:'garden-ground.png', characters:'characters-tea.gif' }
 };
+function applyPreferences() {
+  document.documentElement.dataset.theme = themeMode;
+  document.documentElement.dataset.motion = motionMode;
+}
 
 function setImageIfChanged(element, path) {
   if (element && !element.getAttribute('src')?.endsWith(path)) element.src = ASSET + path;
 }
 
 function setDayScene() {
-  const scene = dayScenes[period()];
-  const backgroundFiles = {
-    sunset: 'garden-home-landscape.png',
-    morning: 'garden-home-landscape.png',
-    blossom: 'garden-home-landscape.png'
-  };
-  const background = backgroundMode === 'auto' ? scene.background : (backgroundFiles[backgroundMode] || scene.background);
-  document.documentElement.style.setProperty('--scene-image', `url("${ASSET + background}")`);
-  setImageIfChanged($('gardenGroundArt'), scene.ground || 'garden-ground.png');
+  const activePeriod = backgroundMode === 'auto' ? period() : backgroundMode;
+  const scene = dayScenes[activePeriod] || dayScenes.evening;
+  document.documentElement.style.setProperty('--scene-image', `url("${ASSET + scene.background}")`);
+  setImageIfChanged($('gardenGroundArt'), scene.ground);
   $('greeting').textContent = scene.greeting;
   $('greetingMessage').textContent = scene.message;
   $('timeIcon').textContent = scene.icon;
   setImageIfChanged($('characterArt'), scene.characters);
-  setImageIfChanged($('focusArt'), 'characters-playing.gif');
-
+  setImageIfChanged($('focusArt'), scene.characters);
   const now = new Date();
-  $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-  $('todayDate').title = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+  $('todayDate').title = now.toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
   $('timeInLabel').textContent = data.timeIns.length ? `Last: ${data.timeIns[data.timeIns.length - 1]}` : 'Start your day';
 }
 
@@ -399,11 +378,19 @@ $('recordForm').addEventListener('submit', (event) => {
 
 $('settingsForm').addEventListener('submit', () => {
   backgroundMode = $('backgroundSelect').value;
+  themeMode = $('themeSelect').value;
+  motionMode = $('motionSelect').value;
   localStorage.setItem('alphaLifaBackground', backgroundMode);
+  localStorage.setItem('alphaLifaTheme', themeMode);
+  localStorage.setItem('alphaLifaMotion', motionMode);
+  applyPreferences();
   setDayScene();
-  showToast('Your garden has been updated!');
+  showToast('Your settings have been saved!');
 });
 $('backgroundSelect').value = backgroundMode;
+$('themeSelect').value = themeMode;
+$('motionSelect').value = motionMode;
+applyPreferences();
 
 renderAll();
 setInterval(() => {

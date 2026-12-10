@@ -2013,3 +2013,22 @@ body[data-motion="off"] .garden-platform {
 @media (prefers-reduced-motion: reduce) {
   .scene, .scene::after, .hero-card .garden-platform { animation: none !important; }
 }
+
+/* v33 — approved home and settings refinement */
+:root { --scene-image:url("assets/garden-sunset.gif"); }
+.scene { background-image:var(--scene-image)!important; background-size:cover!important; background-position:center center!important; background-repeat:no-repeat!important; }
+.hero-card { background:transparent!important; border:0!important; box-shadow:none!important; overflow:visible!important; height:clamp(230px,30vw,330px)!important; }
+.hero-card .garden-platform { position:absolute!important; z-index:2!important; left:50%!important; bottom:0!important; width:min(96%,900px)!important; height:auto!important; max-height:66%!important; object-fit:contain!important; object-position:center bottom!important; transform:translateX(-50%)!important; mix-blend-mode:normal!important; -webkit-mask-image:none!important; mask-image:none!important; }
+.hero-card .character-art { z-index:3!important; left:50%!important; top:auto!important; bottom:9%!important; height:80%!important; max-width:64%!important; object-fit:contain!important; object-position:center bottom!important; transform:translateX(-50%)!important; mix-blend-mode:normal!important; -webkit-mask-image:none!important; mask-image:none!important; }
+
+#settingsDialog select { margin-bottom:7px; } .setting-note { line-height:1.5; }
+:root[data-theme="light"] { --ink:#482719; --muted:#76594c; --cream:rgba(255,247,236,.91); }
+:root[data-theme="sky"] { --ink:#25445c; --muted:#58758a; --cream:rgba(237,248,255,.93); --pink:#5ca8df; --green:#55a9a1; --purple:#8b8fe0; }
+:root[data-theme="nature"] { --ink:#344b2b; --muted:#657b58; --cream:rgba(242,249,229,.94); --pink:#d98ca6; --green:#5b9f25; --purple:#9b8bc9; }
+:root[data-theme="night"] { --ink:#f2e8f5; --muted:#c7b5d2; --cream:rgba(44,43,67,.91); --pink:#ed8db5; --green:#9ccf7b; --purple:#c2a2f0; --line:rgba(224,216,255,.42); --shadow:0 8px 24px rgba(8,8,25,.32); }
+:root[data-theme="night"] .welcome-card,:root[data-theme="night"] .panel,:root[data-theme="night"] .stat-card,:root[data-theme="night"] .bottom-nav,:root[data-theme="night"] .topbar { color:var(--ink); background:var(--cream)!important; }
+:root[data-theme="night"] .nav-item { color:#f2e8f5; }
+:root[data-motion="reduced"] .scene,:root[data-motion="reduced"] .scene::after,:root[data-motion="reduced"] .garden-platform { animation-duration:45s!important; }
+:root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after { animation:none!important; transition:none!important; }
+@media(max-width:700px) { .hero-card{height:clamp(190px,52vw,255px)!important}.hero-card .garden-platform{width:100%!important;max-height:65%!important}.hero-card .character-art{height:78%!important;max-width:70%!important} }
+@media(prefers-reduced-motion:reduce) { .scene,.scene::after,.garden-platform{animation:none!important} }

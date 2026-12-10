@@ -208,3 +208,14 @@ This update targets the approved second screenshot rather than changing app beha
 - Made Tasks, Habits, and Schedule overview cards clickable and keyboard accessible.
 - Added restrained drifting-petal and slow background movement effects, respecting reduced-motion preferences.
 - Preserved existing local data keys, task/habit/schedule interactions, journal, Time In, dialogs, export, and settings.
+
+
+## v33 homepage and settings refinement
+
+- Keeps the existing Home, Plan, Journal, and More navigation and existing task, habit, schedule, journal, Time In, and export behaviors.
+- Uses the bundled animated garden backgrounds for morning, afternoon, and evening.
+- Uses the tea character animation for the morning picnic, the reading/mug character animation in the afternoon, and the tea character animation with the sunset garden in the evening.
+- Adds Light, Blue Sky, Green Nature, and Night theme choices.
+- Adds Balanced, Reduce motion, and Off animation preferences.
+- Scene, theme, and motion preferences are stored in this browser's local storage; they are not account-synced.
+- The source was syntax-checked with Node.js. It has not been tested against a live Supabase account or on physical devices.
