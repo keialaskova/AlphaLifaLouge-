@@ -1658,3 +1658,37 @@ body[data-motion="off"] .garden-platform {
     transition: none !important;
   }
 }
+
+
+/* v29 — each time-of-day GIF is now a single seamless animated panorama.
+   Remove the blur/detail pseudo layers; they created the visible center panel. */
+.scene {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  background-image: var(--scene-image) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  background-position: center center !important;
+  background-color: #f7e1e7 !important;
+  overflow: hidden !important;
+}
+.scene::before,
+.scene::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+.scene-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 230, 238, .03),
+    rgba(255, 240, 226, .07)
+  ) !important;
+}
+@media (max-width: 700px) {
+  .scene {
+    background-size: cover !important;
+    background-position: center center !important;
+  }
+}

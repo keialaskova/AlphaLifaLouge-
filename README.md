@@ -173,3 +173,11 @@ This update targets the approved second screenshot rather than changing app beha
 - The effect uses the same time-of-day GIF for both layers, so the background motion remains synchronized.
 - Kept the phone layout more sharply centered with a softer edge transition.
 - Bumped CSS/JS cache query versions to v17.
+
+
+## v29 — one-piece animated garden backgrounds
+- Rebuilt the three time-of-day garden GIFs as landscape animated panoramas.
+- Each frame uses one softly enlarged garden fill and the full, correctly proportioned garden composition feathered into it; the transition is baked into the GIF so it cannot show a CSS rectangle edge.
+- Replaced the two-layer CSS blur/detail background with a single animated background image.
+- Kept scene filenames and scene selection logic unchanged, so morning/afternoon/evening switching remains automatic.
+- Updated CSS/JS cache query versions to v18.
