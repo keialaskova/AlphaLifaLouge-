@@ -92,11 +92,22 @@
     <nav class="bottom-nav glass" aria-label="Main navigation">
       <button class="nav-item active" data-view="home"><span>&#8962;</span><b>Home</b></button>
       <button class="nav-item" data-view="plan"><span>&#128197;</span><b>Plan</b></button>
+      <button class="nav-item" data-module="learning"><span>&#127891;</span><b>Learning</b></button>
+      <button class="nav-item" data-module="lifelog"><span>&#128221;</span><b>LifeLog</b></button>
       <button class="nav-item" data-view="journal"><span>&#128214;</span><b>Journal</b></button>
       <button class="nav-item" data-view="more"><span>&#8862;</span><b>More</b></button>
     </nav>
     <footer>Made for slow moments and lovely little goals <span>&#9825;</span></footer>
   </main>
+
+  <section class="module-shell" id="moduleShell" aria-label="Integrated app module" hidden>
+    <header class="module-topbar">
+      <button class="module-back" id="moduleBack" type="button" aria-label="Back to AlphaLifeLounge">&#8592; Home</button>
+      <strong id="moduleTitle">Learning Life</strong>
+      <span class="module-brand-mark">AL</span>
+    </header>
+    <iframe id="moduleFrame" title="App module" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  </section>
 
   <dialog id="taskDialog" class="modal">
     <form method="dialog" id="taskForm" class="glass-modal">

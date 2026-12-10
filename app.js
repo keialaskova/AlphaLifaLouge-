@@ -357,6 +357,40 @@ function exportData() {
   URL.revokeObjectURL(url); showToast('Your backup is ready!');
 }
 
+
+const moduleShell = $('moduleShell');
+const moduleFrame = $('moduleFrame');
+const moduleTitle = $('moduleTitle');
+let activeModule = '';
+function openModule(moduleName) {
+  const modules = {
+    learning: { title: 'Learning Life', url: 'modules/learning/index.html' },
+    lifelog: { title: 'LifeLog', url: 'modules/lifelog/index.html' }
+  };
+  const module = modules[moduleName];
+  if (!module) return;
+  activeModule = moduleName;
+  moduleTitle.textContent = module.title;
+  document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.module === moduleName));
+  $('appShell')?.setAttribute('aria-hidden', 'true');
+  moduleShell.hidden = false;
+  document.querySelector('.app-shell').style.visibility = 'hidden';
+  document.querySelector('.app-shell').style.pointerEvents = 'none';
+  if (moduleFrame.dataset.module !== moduleName) {
+    moduleFrame.src = module.url;
+    moduleFrame.dataset.module = moduleName;
+  }
+}
+function closeModule() {
+  moduleShell.hidden = true;
+  document.querySelector('.app-shell').style.visibility = '';
+  document.querySelector('.app-shell').style.pointerEvents = '';
+  document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
+  activeModule = '';
+}
+$('moduleBack').addEventListener('click', closeModule);
+document.querySelectorAll('[data-module]').forEach((button) => button.addEventListener('click', () => openModule(button.dataset.module)));
+
 $('addTaskBtn').onclick = () => $('taskDialog').showModal();
 $('quickRecordBtn').onclick = () => $('recordDialog').showModal();
 $('timeInBtn').onclick = recordTimeIn;
