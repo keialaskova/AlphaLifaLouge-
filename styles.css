@@ -69,6 +69,7 @@ body[data-period="evening"] .scene { filter: brightness(1.00) saturate(1.04) con
   background: linear-gradient(145deg, #fff4f8 0%, #f4a2bd 58%, #d96e9a 100%);
   box-shadow: 0 1px 4px rgba(98, 48, 76, .14);
   animation: petal-wobble var(--flutter) ease-in-out infinite alternate;
+  transform-origin: center;
 }
 .garden-particle.leaf i {
   width: calc(var(--size) * 1.1);
@@ -76,6 +77,7 @@ body[data-period="evening"] .scene { filter: brightness(1.00) saturate(1.04) con
   border-radius: 90% 8% 90% 8%;
   background: linear-gradient(145deg, #d9f2a4 0%, #83bd55 58%, #4d8c3d 100%);
   box-shadow: 0 1px 4px rgba(35, 76, 34, .16);
+  animation-name: leaf-tumble;
 }
 body[data-period="evening"] .garden-particle:not(.leaf) i {
   background: linear-gradient(145deg, #fff3f8 0%, #e9a3c9 60%, #b875b8 100%);
@@ -94,15 +96,19 @@ body[data-period="evening"] .garden-particle:not(.leaf) i {
   will-change: transform, opacity;
 }
 @keyframes petal-fall {
-  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
   8% { opacity: var(--opacity); }
-  50% { transform: translate3d(var(--drift-mid), 48vh, 0) rotate(270deg); }
+  50% { transform: translate3d(var(--drift-mid), 52vh, 0) rotate(190deg); }
   92% { opacity: var(--opacity); }
-  100% { transform: translate3d(var(--drift-end), 112vh, 0) rotate(var(--spin)); opacity: 0; }
+  100% { transform: translate3d(var(--drift-end), 124vh, 0) rotate(var(--spin)); opacity: 0; }
 }
 @keyframes petal-wobble {
-  from { transform: translateX(-7px) rotate(-28deg); }
-  to { transform: translateX(8px) rotate(34deg); }
+  from { transform: translateX(-4px) rotate(-20deg); }
+  to { transform: translateX(5px) rotate(25deg); }
+}
+@keyframes leaf-tumble {
+  from { transform: translateX(-5px) rotate(-42deg); }
+  to { transform: translateX(7px) rotate(58deg); }
 }
 @keyframes firefly-float {
   0% { transform: translate3d(0, 0, 0) scale(.65); opacity: .18; }
@@ -157,7 +163,7 @@ body[data-period="evening"] .garden-particle:not(.leaf) i {
 .notification-btn { position: relative; }
 .notification-btn i { position: absolute; width: 12px; height: 12px; top: 8px; right: 8px; border-radius: 50%; background: #f04b83; border: 1px solid white; }
 
-/* The hero is a clear window onto the same page-wide garden. Transparent art layers sit on top. */
+/* The hero is a grounded garden vignette: a lower crop of the same scene sits behind transparent character art. */
 .hero-card {
   position: relative;
   isolation: isolate;
@@ -169,22 +175,40 @@ body[data-period="evening"] .garden-particle:not(.leaf) i {
   padding: 0;
   border-radius: 30px;
   border: 2px solid rgba(255,255,255,.82);
-  background: transparent;
+  background-color: rgba(37, 53, 39, .08);
+  background-image: var(--scene-image);
+  background-size: cover;
+  background-position: center 84%;
+  background-repeat: no-repeat;
   box-shadow: 0 7px 20px rgba(85, 43, 50, .10);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-/* The hero shares the single fixed page background; no second cropped scene is painted here. */
+/* A lower crop puts visible grass and garden path behind the picnic, avoiding the floating-on-sky effect. */
 .hero-light {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,247,236,.025));
+  background: linear-gradient(180deg, rgba(255,255,255,.015) 0%, rgba(255,247,236,0) 58%, rgba(34,66,30,.10) 100%);
+  pointer-events: none;
+}
+.hero-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 3%;
+  width: min(62%, 650px);
+  height: 13%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(35, 48, 24, .30) 0%, rgba(35, 48, 24, .15) 42%, transparent 74%);
+  filter: blur(9px);
   pointer-events: none;
 }
 .character-art {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   left: 50%;
   bottom: -2%;
   transform: translateX(-50%);
@@ -200,7 +224,7 @@ body[data-period="evening"] .garden-particle:not(.leaf) i {
   height: 118%;
   bottom: -7%;
 }
-.hero-sparkle { position: absolute; z-index: 3; color: #fff4b6; text-shadow: 0 1px 7px #b97b38; pointer-events: none; }
+.hero-sparkle { position: absolute; z-index: 4; color: #fff4b6; text-shadow: 0 1px 7px #b97b38; pointer-events: none; }
 .sparkle-one { left: 14%; top: 20%; font-size: 25px; }
 .sparkle-two { right: 13%; bottom: 18%; font-size: 23px; color: #ffd3e2; }
 
@@ -237,8 +261,9 @@ body[data-period="evening"] .garden-particle:not(.leaf) i {
 .heading-icon.bolt { color: #e8a51b; font-size: 29px; }
 .text-btn { border: 0; background: transparent; color: #94604b; font-weight: 900; cursor: pointer; }
 .focus-card { min-height: 198px; }
-.focus-layout { display: flex; min-height: 140px; align-items: center; gap: 10px; }
-.focus-list { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.focus-layout { position: relative; display: flex; min-height: 140px; align-items: stretch; gap: 10px; }
+.focus-layout::after { content: ""; position: absolute; z-index: 0; right: 12px; bottom: 3px; width: 220px; height: 17px; border-radius: 50%; background: radial-gradient(ellipse, rgba(58, 69, 35, .20) 0%, rgba(58, 69, 35, .08) 45%, transparent 74%); filter: blur(6px); pointer-events: none; }
+.focus-list { position: relative; z-index: 1; flex: 1; min-width: 0; display: grid; gap: 3px; }
 .focus-row { display: flex; min-height: 36px; align-items: center; gap: 9px; padding: 2px 0 3px; border-bottom: 1px solid rgba(157,120,80,.12); font-size: 18px; font-weight: 800; }
 .focus-row:last-child { border-bottom: 0; }
 .focus-row input { appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border: 2px solid #a36a27; border-radius: 7px; background: #fffdf7; cursor: pointer; }
@@ -247,7 +272,7 @@ body[data-period="evening"] .garden-particle:not(.leaf) i {
 .focus-row.done .focus-text { color: #8b796d; text-decoration: line-through; }
 .focus-text { min-width: 0; }
 .focus-time { margin-left: 4px; padding: 2px 8px; border-radius: 20px; background: #ffe1e9; color: #a33c5c; font-size: 14px; font-weight: 900; white-space: nowrap; }
-.focus-art { flex: none; width: 250px; height: 155px; object-fit: contain; object-position: center; filter: drop-shadow(0 3px 5px rgba(78,45,31,.08)); }
+.focus-art { position: relative; z-index: 1; flex: none; align-self: flex-end; width: 250px; height: 155px; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 5px 5px rgba(62,53,32,.18)); }
 .focus-card[data-period="afternoon"] .focus-art { width: 180px; height: 155px; }
 
 .quick-card { padding-bottom: 18px; }
@@ -307,7 +332,7 @@ footer span { color: #f8a7c1; }
   .brand { font-size: clamp(20px, 5vw, 26px); }
   .leaf { margin: 0 2px; }
   .tagline { font-size: 8px; }
-  .hero-card { height: 165px; border-radius: 21px; }
+  .hero-card { height: 165px; border-radius: 21px; background-position: center 88%; }
   .character-art { width: 84%; height: 112%; }
   .hero-card[data-period="afternoon"] .character-art { max-width: 48%; height: 120%; }
   .sparkle-one { left: 7%; top: 14%; font-size: 20px; }
@@ -332,13 +357,14 @@ footer span { color: #f8a7c1; }
   .heading-icon { font-size: 19px; }
   .heading-icon.bolt { font-size: 23px; }
   .focus-card { min-height: 118px; }
-  .focus-layout { min-height: 77px; gap: 2px; }
+  .focus-layout { min-height: 77px; gap: 2px; align-items: stretch; }
+  .focus-layout::after { right: 1px; bottom: 1px; width: 82px; height: 9px; filter: blur(4px); }
   .focus-list { gap: 2px; }
   .focus-row { min-height: 22px; gap: 6px; font-size: 11px; }
   .focus-row input { width: 18px; height: 18px; border-radius: 5px; }
   .focus-row input:checked::after { line-height: 14px; }
   .focus-time { padding: 2px 5px; font-size: 9px; }
-  .focus-art { width: 91px; height: 78px; }
+  .focus-art { width: 91px; height: 78px; align-self: flex-end; object-position: center bottom; }
   .focus-card[data-period="afternoon"] .focus-art { width: 75px; height: 78px; }
   .quick-card { padding-bottom: 9px; }
   .quick-actions { gap: 5px; }

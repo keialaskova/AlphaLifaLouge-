@@ -1,4 +1,4 @@
-# Alpha Lifa Lounge - V6
+# Alpha Lifa Lounge - V7
 
 A standalone responsive website for GitHub Pages.
 
@@ -19,7 +19,7 @@ A standalone responsive website for GitHub Pages.
 3. Upload the contents of the `alpha-lifa-lounge` folder to the repository root, replacing the previous `index.html`, `styles.css`, `app.js`, and `assets` folder.
 4. Commit the changes.
 5. Open **Settings -> Pages** and confirm **Deploy from a branch**, `main`, and `/ (root)`.
-6. Wait for deployment, then refresh the site. CSS and JavaScript use `?v=6` to avoid stale browser cache.
+6. Wait for deployment, then refresh the site. CSS and JavaScript use `?v=7` to avoid stale browser cache.
 
 ## Notes
 
@@ -28,3 +28,11 @@ A standalone responsive website for GitHub Pages.
 - Use **More -> Export** to download a JSON backup.
 - Automatic day periods use the device's local time: morning 5:00 AM-11:59 AM, afternoon 12:00 PM-5:59 PM, evening 6:00 PM-4:59 AM.
 - Keep the `assets` folder beside `index.html`.
+
+
+## V7 grounding and motion refinement
+- The hero banner uses a lower crop of the same time-synced garden, putting visible grass and path behind Bubu and Dudu rather than open sky.
+- Added a soft contact shadow under the hero picnic characters.
+- Anchored the small Today’s Focus character art to the bottom of its panel and added a subtle ground shadow.
+- Petals and leaves now travel more clearly downward with less sideways wandering; leaves tumble gently.
+- Reduced evening firefly drift so only fireflies have a subtle hovering motion.

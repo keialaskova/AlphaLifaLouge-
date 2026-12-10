@@ -97,7 +97,7 @@ function renderGardenAtmosphere(currentPeriod) {
   const counts = {
     morning: { petals: 12, leaves: 5, fireflies: 0 },
     afternoon: { petals: 9, leaves: 7, fireflies: 0 },
-    evening: { petals: 9, leaves: 3, fireflies: 8 }
+    evening: { petals: 7, leaves: 3, fireflies: 6 }
   }[currentPeriod];
 
   function addFallingParticle(kind, index) {
@@ -108,13 +108,13 @@ function renderGardenAtmosphere(currentPeriod) {
     const size = kind === 'leaf' ? randomBetween(8, 13) : randomBetween(6, 11);
     particle.style.setProperty('--left', `${randomBetween(0, 100).toFixed(2)}%`);
     particle.style.setProperty('--size', `${size.toFixed(1)}px`);
-    particle.style.setProperty('--duration', `${randomBetween(kind === 'leaf' ? 22 : 18, kind === 'leaf' ? 34 : 29).toFixed(1)}s`);
+    particle.style.setProperty('--duration', `${randomBetween(kind === 'leaf' ? 17 : 13, kind === 'leaf' ? 25 : 19).toFixed(1)}s`);
     particle.style.setProperty('--flutter', `${randomBetween(3.8, 6.8).toFixed(1)}s`);
     particle.style.setProperty('--delay', `-${randomBetween(0, 26).toFixed(1)}s`);
-    particle.style.setProperty('--drift-mid', `${randomBetween(-75, 75).toFixed(0)}px`);
-    particle.style.setProperty('--drift-end', `${randomBetween(-150, 150).toFixed(0)}px`);
-    particle.style.setProperty('--spin', `${randomBetween(420, 900).toFixed(0)}deg`);
-    particle.style.setProperty('--opacity', randomBetween(.34, .72).toFixed(2));
+    particle.style.setProperty('--drift-mid', `${randomBetween(kind === 'leaf' ? -58 : -38, kind === 'leaf' ? 58 : 38).toFixed(0)}px`);
+    particle.style.setProperty('--drift-end', `${randomBetween(kind === 'leaf' ? -92 : -68, kind === 'leaf' ? 92 : 68).toFixed(0)}px`);
+    particle.style.setProperty('--spin', `${randomBetween(kind === 'leaf' ? 520 : 260, kind === 'leaf' ? 980 : 560).toFixed(0)}deg`);
+    particle.style.setProperty('--opacity', randomBetween(.28, .54).toFixed(2));
     particle.dataset.particle = `${kind}-${index}`;
     host.append(particle);
   }
@@ -129,8 +129,8 @@ function renderGardenAtmosphere(currentPeriod) {
     light.style.setProperty('--top', `${randomBetween(20, 88).toFixed(2)}%`);
     light.style.setProperty('--duration', `${randomBetween(5, 10).toFixed(1)}s`);
     light.style.setProperty('--delay', `-${randomBetween(0, 8).toFixed(1)}s`);
-    light.style.setProperty('--drift-end', `${randomBetween(-22, 22).toFixed(0)}px`);
-    light.style.setProperty('--drift-y', `${randomBetween(-18, 18).toFixed(0)}px`);
+    light.style.setProperty('--drift-end', `${randomBetween(-14, 14).toFixed(0)}px`);
+    light.style.setProperty('--drift-y', `${randomBetween(-10, 10).toFixed(0)}px`);
     host.append(light);
   }
 }
