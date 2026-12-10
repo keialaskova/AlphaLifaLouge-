@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '16.0.0';
+const APP_VERSION = '17.0.0';
 
 const defaultData = {
   tasks: [
@@ -592,6 +592,133 @@ function renderCalendar(host) {
   host.append(root);
 }
 
+
+let taskViewFilter = 'all';
+let taskSearchTerm = '';
+
+function renderTasksPage(host) {
+  const tasks = Array.isArray(data.tasks) ? data.tasks : [];
+  const completed = tasks.filter(task => task.done).length;
+  const pending = tasks.length - completed;
+  const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+
+  const overview = document.createElement('section');
+  overview.className = 'tasks-overview';
+  const overviewTop = document.createElement('div');
+  overviewTop.className = 'tasks-overview-top';
+  const overviewCopy = document.createElement('div');
+  const eyebrow = document.createElement('span'); eyebrow.className = 'tasks-eyebrow'; eyebrow.textContent = 'A LITTLE PROGRESS ADDS UP';
+  const heading = document.createElement('h3'); heading.textContent = 'Your task progress';
+  const sub = document.createElement('p'); sub.textContent = `${completed} completed · ${pending} left to do`;
+  overviewCopy.append(eyebrow, heading, sub);
+  const percent = document.createElement('strong'); percent.className = 'tasks-percent'; percent.textContent = `${progress}%`;
+  overviewTop.append(overviewCopy, percent);
+  const track = document.createElement('div'); track.className = 'tasks-progress-track';
+  const fill = document.createElement('span'); fill.style.width = `${progress}%`; track.append(fill);
+  const stats = document.createElement('div'); stats.className = 'tasks-mini-stats';
+  [['All tasks', tasks.length], ['To do', pending], ['Completed', completed]].forEach(([label, value]) => {
+    const item = document.createElement('div'); item.className = 'tasks-mini-stat';
+    const number = document.createElement('b'); number.textContent = String(value);
+    const caption = document.createElement('small'); caption.textContent = label;
+    item.append(number, caption); stats.append(item);
+  });
+  overview.append(overviewTop, track, stats);
+
+  const addCard = document.createElement('section'); addCard.className = 'tasks-add-card';
+  const addHeading = document.createElement('div'); addHeading.className = 'tasks-section-heading';
+  const addTitle = document.createElement('h3'); addTitle.textContent = 'Add a task';
+  const addHint = document.createElement('span'); addHint.textContent = 'Make it small and doable';
+  addHeading.append(addTitle, addHint);
+  const form = document.createElement('form'); form.className = 'tasks-add-form';
+  form.innerHTML = `
+    <input name="taskTitle" maxlength="100" placeholder="What would you like to accomplish?" aria-label="Task name" required>
+    <div class="tasks-form-row">
+      <label>Due date<input name="dueDate" type="date"></label>
+      <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+      <label>Category<select name="category"><option value="Personal">Personal</option><option value="Work">Work</option><option value="Study">Study</option><option value="Health">Health</option><option value="Home">Home</option><option value="Other">Other</option></select></label>
+      <button class="primary-btn" type="submit">＋ Add task</button>
+    </div>`;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const values = new FormData(form);
+    const text = String(values.get('taskTitle') || '').trim();
+    if (!text) return;
+    data.tasks.push({
+      id: Date.now(),
+      text,
+      done: false,
+      dueDate: String(values.get('dueDate') || ''),
+      priority: String(values.get('priority') || 'normal'),
+      category: String(values.get('category') || 'Personal'),
+      createdAt: new Date().toISOString()
+    });
+    save(); renderFocus(); openPanel('tasks'); showToast('Task added. One step at a time! ♡');
+  });
+  addCard.append(addHeading, form);
+
+  const listSection = document.createElement('section'); listSection.className = 'tasks-list-section';
+  const listHead = document.createElement('div'); listHead.className = 'tasks-section-heading';
+  const listTitle = document.createElement('h3'); listTitle.textContent = 'Your list';
+  const search = document.createElement('input'); search.className = 'tasks-search'; search.type = 'search'; search.placeholder = 'Search tasks...'; search.value = taskSearchTerm; search.setAttribute('aria-label','Search tasks');
+  search.addEventListener('input', () => { taskSearchTerm = search.value; renderTaskList(listHost); });
+  listHead.append(listTitle, search);
+
+  const filters = document.createElement('div'); filters.className = 'tasks-filter-tabs';
+  [['all','All'],['open','To do'],['completed','Completed']].forEach(([value,label]) => {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+    button.classList.toggle('active', taskViewFilter === value);
+    button.addEventListener('click', () => { taskViewFilter = value; openPanel('tasks'); });
+    filters.append(button);
+  });
+  const listHost = document.createElement('div'); listHost.className = 'tasks-list';
+  function renderTaskList(target) {
+    target.replaceChildren();
+    const term = taskSearchTerm.toLocaleLowerCase();
+    const filtered = tasks.filter(task => {
+      const statusMatch = taskViewFilter === 'all' || (taskViewFilter === 'open' && !task.done) || (taskViewFilter === 'completed' && task.done);
+      const searchMatch = !term || `${task.text} ${task.category || ''}`.toLocaleLowerCase().includes(term);
+      return statusMatch && searchMatch;
+    }).sort((a,b) => {
+      if (Boolean(a.done) !== Boolean(b.done)) return Number(Boolean(a.done)) - Number(Boolean(b.done));
+      const order = { high: 0, normal: 1, low: 2 };
+      return (order[a.priority || 'normal'] ?? 1) - (order[b.priority || 'normal'] ?? 1);
+    });
+    if (!filtered.length) {
+      const empty = document.createElement('div'); empty.className = 'tasks-empty-state';
+      empty.textContent = tasks.length ? 'No tasks match this view. Try another filter. ♡' : 'Your list is clear. Add your first little task above. 🌷';
+      target.append(empty); return;
+    }
+    filtered.forEach(task => {
+      const card = document.createElement('article'); card.className = `task-card${task.done ? ' is-complete' : ''}`;
+      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = Boolean(task.done); check.setAttribute('aria-label',`Mark ${task.text} ${task.done ? 'incomplete' : 'complete'}`);
+      check.addEventListener('change', () => { task.done = check.checked; save(); renderFocus(); openPanel('tasks'); });
+      const copy = document.createElement('div'); copy.className = 'task-card-copy';
+      const name = document.createElement('b'); name.textContent = task.text;
+      const meta = document.createElement('div'); meta.className = 'task-card-meta';
+      const category = document.createElement('span'); category.className = 'task-category'; category.textContent = task.category || 'Personal';
+      const priority = document.createElement('span'); priority.className = `task-priority ${task.priority || 'normal'}`; priority.textContent = `${(task.priority || 'normal').toUpperCase()} PRIORITY`;
+      meta.append(category, priority);
+      if (task.dueDate) { const due = document.createElement('span'); due.className = 'task-due-date'; due.textContent = `Due ${new Date(`${task.dueDate}T12:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`; meta.append(due); }
+      copy.append(name, meta);
+      const actions = document.createElement('div'); actions.className = 'task-card-actions';
+      const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.addEventListener('click', () => {
+        const updated = prompt('Edit task name', task.text);
+        if (updated === null) return;
+        const clean = updated.trim(); if (!clean) return;
+        task.text = clean; save(); openPanel('tasks');
+      });
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label',`Delete ${task.text}`);
+      remove.addEventListener('click', () => { if (!confirm(`Delete "${task.text}"?`)) return; data.tasks = data.tasks.filter(item => item.id !== task.id); save(); renderFocus(); openPanel('tasks'); });
+      actions.append(edit, remove);
+      card.append(check, copy, actions); target.append(card);
+    });
+  }
+  renderTaskList(listHost);
+  listSection.append(listHead, filters, listHost);
+
+  host.append(overview, addCard, listSection);
+}
+
 function renderNotes(host) {
   const list=document.createElement('div'); list.className='content-list';
   if(!data.notes.length) list.innerHTML='<div class="empty-state">Your notes will appear here. Add a thought or reminder below. ♡</div>';
@@ -641,7 +768,7 @@ function renderIndividualPage(host, key) {
   renderPageHero(host,key);
   const body=document.createElement('div');body.className='page-feature-body';
   if(key==='calendar') renderCalendar(body);
-  else if(key==='tasks') body.append(makeCollection('Your tasks',data.tasks,'task'));
+  else if(key==='tasks') renderTasksPage(body);
   else if(key==='habits') body.append(makeCollection('Your habits',data.habits,'habit'));
   else if(key==='schedules') {
     const form=document.createElement('form');form.className='inline-form';
