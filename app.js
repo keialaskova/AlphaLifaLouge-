@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '17.0.0';
+const APP_VERSION = '30.0.0';
 
 const defaultData = {
   tasks: [
@@ -22,11 +22,23 @@ const defaultData = {
   ],
   schedule: [{ id: 1, time: '4:00 PM', text: 'Next scheduled activity', done: false }],
   journal: [],
+  bibleVersion: 'WEB',
+  bibleReadings: [],
   notes: [],
   calendarEntries: [],
   calendarTodos: [],
   calendarNotes: '',
-  timeIns: []
+  timeIns: [],
+  wallets: [
+    { id: 'cash', name: 'Cash', balance: 0 },
+    { id: 'gcash', name: 'GCash', balance: 0 },
+    { id: 'maribank', name: 'MariBank', balance: 0 }
+  ],
+  transactions: [],
+  savingsGoals: [],
+  debts: [],
+  debtCategories: ['Shopee', 'Credit card', 'Loan', 'Personal', 'Other'],
+  lifeGoals: []
 };
 
 function cloneDefaults() { return JSON.parse(JSON.stringify(defaultData)); }
@@ -44,11 +56,19 @@ function loadData() {
       habits: Array.isArray(parsed.habits) ? parsed.habits : defaults.habits,
       schedule: Array.isArray(parsed.schedule) ? parsed.schedule : defaults.schedule,
       journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+      bibleVersion: typeof parsed.bibleVersion === 'string' ? parsed.bibleVersion : 'WEB',
+      bibleReadings: Array.isArray(parsed.bibleReadings) ? parsed.bibleReadings : [],
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       calendarEntries: Array.isArray(parsed.calendarEntries) ? parsed.calendarEntries : [],
       calendarTodos: Array.isArray(parsed.calendarTodos) ? parsed.calendarTodos : [],
       calendarNotes: typeof parsed.calendarNotes === 'string' ? parsed.calendarNotes : '',
-      timeIns: Array.isArray(parsed.timeIns) ? parsed.timeIns : []
+      timeIns: Array.isArray(parsed.timeIns) ? parsed.timeIns : [],
+      wallets: Array.isArray(parsed.wallets) ? parsed.wallets : defaults.wallets,
+      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+      savingsGoals: Array.isArray(parsed.savingsGoals) ? parsed.savingsGoals : [],
+      debts: Array.isArray(parsed.debts) ? parsed.debts : [],
+      debtCategories: Array.isArray(parsed.debtCategories) ? parsed.debtCategories : defaults.debtCategories,
+      lifeGoals: Array.isArray(parsed.lifeGoals) ? parsed.lifeGoals : []
     };
   } catch { return cloneDefaults(); }
 }
@@ -373,7 +393,9 @@ const pageCatalog = {
   goals: { title: 'Goals', icon: '★', sticker: '09-goals.png', description: 'Turn bigger dreams into clear milestones.' },
   notes: { title: 'Notes', icon: '✎', sticker: '10-notes.png', description: 'Keep quick thoughts, ideas, and reminders.' },
   journalPage: { title: 'Journal', icon: '▧', sticker: '11-journal.png', description: 'Save memories and reflect on your day.' },
-  bible: { title: 'Bible', icon: '✝', sticker: '12-bible.png', description: 'Make space for Bible reading and devotional notes.' }
+  bible: { title: 'Bible', icon: '✝', sticker: '12-bible.png', description: 'Make space for Bible reading and devotional notes.' },
+  reports: { title: 'Reports', icon: '▥', sticker: '13-reports.png', description: 'Review your money, routines, and progress.' },
+  levelUp: { title: 'Level Up', icon: '✦', sticker: '14-level-up.png', description: 'Celebrate the progress you have made across your daily life.' }
 };
 const pageGroups = {
   plan: [
@@ -387,7 +409,7 @@ const pageGroups = {
   more: [
     ['money', 'Wallets, income, and expenses'], ['savings', 'Savings goals'],
     ['debt', 'Installments and due dates'], ['health', 'Wellness and personal care'],
-    ['goals', 'Milestones and progress']
+    ['goals', 'Milestones and progress'], ['reports', 'Your activity and money summaries'], ['levelUp', 'Progress, points, and achievements']
   ]
 };
 function makePageCard(key, subtitle) {
@@ -596,6 +618,110 @@ function renderCalendar(host) {
 let taskViewFilter = 'all';
 let taskSearchTerm = '';
 
+
+function timeToMinutes(value) {
+  if (!value) return 0;
+  const text = String(value).trim();
+  const match = text.match(/^(\d{1,2}):(\d{2})$/);
+  if (match) return Number(match[1]) * 60 + Number(match[2]);
+  const ampm = text.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
+  if (ampm) {
+    let hour = Number(ampm[1]) % 12;
+    if (ampm[3].toUpperCase() === 'PM') hour += 12;
+    return hour * 60 + Number(ampm[2] || 0);
+  }
+  return 0;
+}
+function prettyTime(value) {
+  if (!value) return 'Time not set';
+  const match = String(value).match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return value;
+  return new Date(2000,0,1,Number(match[1]),Number(match[2])).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+}
+function schedulePeriod(value) {
+  const mins=timeToMinutes(value);
+  if (mins < 12*60) return 'morning';
+  if (mins < 18*60) return 'afternoon';
+  return 'evening';
+}
+function renderSchedulesPage(host) {
+  const items=Array.isArray(data.schedule)?data.schedule:[];
+  const today=new Date();
+  const dateLabel=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const intro=document.createElement('section'); intro.className='schedule-day-intro';
+  const copy=document.createElement('div');
+  const eyebrow=document.createElement('span'); eyebrow.className='schedule-eyebrow'; eyebrow.textContent='YOUR DAY, AT YOUR PACE';
+  const heading=document.createElement('h3'); heading.textContent='Daily timeline';
+  const subtitle=document.createElement('p'); subtitle.textContent=dateLabel;
+  copy.append(eyebrow,heading,subtitle);
+  const count=document.createElement('div'); count.className='schedule-count';
+  const countNum=document.createElement('b'); countNum.textContent=String(items.length);
+  const countLabel=document.createElement('small'); countLabel.textContent='planned activities';
+  count.append(countNum,countLabel); intro.append(copy,count);
+
+  const formCard=document.createElement('section'); formCard.className='schedule-form-card';
+  const formTitle=document.createElement('h3'); formTitle.textContent='Plan an activity';
+  const form=document.createElement('form'); form.className='schedule-add-form';
+  form.innerHTML=`
+    <label>Activity<input name="activity" maxlength="100" placeholder="e.g. Breakfast, study time..." required></label>
+    <div class="schedule-form-row">
+      <label>Start time<input name="start" type="time" required></label>
+      <label>End time<input name="end" type="time"></label>
+      <label>Category<select name="category"><option>Personal</option><option>Work</option><option>Study</option><option>Meals</option><option>Health</option><option>Rest</option><option>Other</option></select></label>
+      <button class="primary-btn" type="submit">＋ Add to timeline</button>
+    </div>`;
+  form.addEventListener('submit',event=>{
+    event.preventDefault();const values=new FormData(form);
+    const start=String(values.get('start')||'');
+    const end=String(values.get('end')||'');
+    if(end && timeToMinutes(end)<=timeToMinutes(start)){showToast('End time must be later than start time.');return;}
+    data.schedule.push({id:Date.now(),time:start,text:String(values.get('activity')||'').trim(),startTime:start,endTime:end,category:String(values.get('category')||'Personal'),done:false});
+    save();openPanel('schedules');showToast('Added to your daily timeline. ♡');
+  });
+  formCard.append(formTitle,form);
+
+  const timeline=document.createElement('section');timeline.className='schedule-timeline';
+  const periods=[
+    {key:'morning',title:'Morning',range:'5:00 AM – 11:59 AM',symbol:'☀',note:'A gentle start to your day'},
+    {key:'afternoon',title:'Afternoon',range:'12:00 PM – 5:59 PM',symbol:'☁',note:'Make room for what matters'},
+    {key:'evening',title:'Evening',range:'6:00 PM – 4:59 AM',symbol:'☾',note:'Slow down and unwind'}
+  ];
+  periods.forEach(period=>{
+    const group=document.createElement('section');group.className=`schedule-period ${period.key}`;
+    const head=document.createElement('div');head.className='schedule-period-heading';
+    const icon=document.createElement('span');icon.className='schedule-period-icon';icon.textContent=period.symbol;
+    const titles=document.createElement('div');
+    const title=document.createElement('h4');title.textContent=period.title;
+    const note=document.createElement('small');note.textContent=period.note;
+    titles.append(title,note);
+    const range=document.createElement('span');range.className='schedule-period-range';range.textContent=period.range;
+    head.append(icon,titles,range);group.append(head);
+    const list=document.createElement('div');list.className='schedule-period-list';
+    const matches=items.filter(item=>schedulePeriod(item.startTime||item.time)===period.key)
+      .sort((a,b)=>timeToMinutes(a.startTime||a.time)-timeToMinutes(b.startTime||b.time));
+    if(!matches.length){const empty=document.createElement('p');empty.className='schedule-empty';empty.textContent='Nothing planned here yet.';list.append(empty);}
+    matches.forEach(item=>{
+      const card=document.createElement('article');card.className=`schedule-activity${item.done?' is-done':''}`;
+      const rail=document.createElement('div');rail.className='schedule-time-rail';
+      const start=document.createElement('b');start.textContent=prettyTime(item.startTime||item.time);
+      const end=document.createElement('small');end.textContent=item.endTime?`to ${prettyTime(item.endTime)}`:'';
+      rail.append(start,end);
+      const detail=document.createElement('div');detail.className='schedule-activity-detail';
+      const name=document.createElement('b');name.textContent=item.text;
+      const category=document.createElement('span');category.className='schedule-category';category.textContent=item.category||'Personal';
+      detail.append(name,category);
+      const actions=document.createElement('div');actions.className='schedule-activity-actions';
+      const done=document.createElement('button');done.type='button';done.textContent=item.done?'Undo':'Done';done.setAttribute('aria-label',`${item.done?'Undo':'Complete'} ${item.text}`);
+      done.addEventListener('click',()=>{item.done=!item.done;save();openPanel('schedules');});
+      const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',`Remove ${item.text}`);
+      remove.addEventListener('click',()=>{if(!confirm(`Remove "${item.text}" from your schedule?`))return;data.schedule=data.schedule.filter(entry=>entry.id!==item.id);save();openPanel('schedules');});
+      actions.append(done,remove);card.append(rail,detail,actions);list.append(card);
+    });
+    group.append(list);timeline.append(group);
+  });
+  host.append(intro,formCard,timeline);
+}
+
 function renderTasksPage(host) {
   const tasks = Array.isArray(data.tasks) ? data.tasks : [];
   const completed = tasks.filter(task => task.done).length;
@@ -719,36 +845,789 @@ function renderTasksPage(host) {
   host.append(overview, addCard, listSection);
 }
 
+
 function renderNotes(host) {
-  const list=document.createElement('div'); list.className='content-list';
-  if(!data.notes.length) list.innerHTML='<div class="empty-state">Your notes will appear here. Add a thought or reminder below. ♡</div>';
-  data.notes.slice().reverse().forEach(note=>{
-    const row=document.createElement('article');row.className='content-item';
-    const text=document.createElement('div');text.className='journal-note';text.textContent=note.text;
-    const date=document.createElement('small');date.textContent=note.date;
-    row.append(text,date);list.append(row);
-  });
-  const form=document.createElement('form');form.className='inline-form';
-  form.innerHTML='<input name="note" maxlength="500" placeholder="Write a quick note..." required><button class="primary-btn">Save note</button>';
+  if(!Array.isArray(data.notes))data.notes=[];
+  const notes=data.notes;
+  const section=document.createElement('section');section.className='notes-welcome';
+  const intro=document.createElement('div');
+  const eyebrow=document.createElement('span');eyebrow.textContent='COLLECT YOUR THOUGHTS';
+  const title=document.createElement('h3');title.textContent='A little space for your ideas';
+  const desc=document.createElement('p');desc.textContent='Save thoughts, plans, and reminders in one calm place.';
+  intro.append(eyebrow,title,desc);
+  const icon=document.createElement('div');icon.className='notes-welcome-icon';icon.textContent='✎';
+  section.append(intro,icon);
+
+  const composer=document.createElement('section');composer.className='notes-composer';
+  const composerTitle=document.createElement('h3');composerTitle.textContent='Write a note';
+  const form=document.createElement('form');form.className='notes-form';
+  form.innerHTML=`
+    <input name="title" maxlength="90" placeholder="Note title (optional)" aria-label="Note title">
+    <textarea name="body" rows="4" maxlength="3000" placeholder="Write your thoughts here..." aria-label="Note content" required></textarea>
+    <div class="notes-form-bottom">
+      <select name="category" aria-label="Note category"><option>Personal</option><option>Ideas</option><option>Reminder</option><option>Work</option><option>Study</option><option>Other</option></select>
+      <button class="primary-btn" type="submit">＋ Save note</button>
+    </div>`;
   form.addEventListener('submit',e=>{
-    e.preventDefault();const value=String(new FormData(form).get('note')||'').trim();if(!value)return;
-    data.notes.push({id:Date.now(),text:value,date:new Date().toLocaleString()});save();openPanel('notes');showToast('Note saved. ♡');
+    e.preventDefault();const fd=new FormData(form);const body=String(fd.get('body')||'').trim();if(!body)return;
+    notes.push({id:`note-${Date.now()}`,title:String(fd.get('title')||'').trim(),text:body,category:String(fd.get('category')||'Personal'),date:new Date().toLocaleString(),createdAt:Date.now(),pinned:false});
+    save();openPanel('notes');showToast('Your note has been saved. ♡');
   });
-  host.append(list,form);
-}
-function renderJournalPage(host) {
-  if(!data.journal.length) host.innerHTML='<div class="empty-state">Your memories will appear here. Use Quick Record to save a moment. ♡</div>';
-  else {
-    const list=document.createElement('div');list.className='content-list';
-    [...data.journal].reverse().forEach(note=>{
-      const row=document.createElement('article');row.className='content-item';
-      const copy=document.createElement('div');const date=document.createElement('small');date.textContent=note.date;
-      const text=document.createElement('div');text.className='journal-note';text.textContent=note.text;
-      copy.append(date,text);row.append(copy);list.append(row);
+  composer.append(composerTitle,form);
+
+  const listSection=document.createElement('section');listSection.className='notes-list-section';
+  const head=document.createElement('div');head.className='notes-list-head';
+  const listTitle=document.createElement('h3');listTitle.textContent='Your notes';
+  const count=document.createElement('small');count.textContent=`${notes.length} ${notes.length===1?'note':'notes'}`;
+  head.append(listTitle,count);
+  const tools=document.createElement('div');tools.className='notes-tools';
+  const search=document.createElement('input');search.type='search';search.placeholder='Search your notes...';search.setAttribute('aria-label','Search notes');
+  const filter=document.createElement('select');filter.setAttribute('aria-label','Filter notes');
+  [['all','All categories'],['Personal','Personal'],['Ideas','Ideas'],['Reminder','Reminder'],['Work','Work'],['Study','Study'],['Other','Other']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;filter.append(o);});
+  tools.append(search,filter);
+  const list=document.createElement('div');list.className='notes-card-list';
+  function draw(){
+    list.replaceChildren();
+    const query=search.value.trim().toLowerCase();
+    const shown=notes.filter(n=>{
+      const text=`${n.title||''} ${n.text||''} ${n.category||'Personal'}`.toLowerCase();
+      return (filter.value==='all'||(n.category||'Personal')===filter.value)&&(!query||text.includes(query));
+    }).slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+    if(!shown.length){const empty=document.createElement('div');empty.className='notes-empty';empty.textContent=notes.length?'No notes match your search.':'Your notebook is empty. Save your first thought above. 🌷';list.append(empty);return;}
+    shown.forEach(note=>{
+      const card=document.createElement('article');card.className=`note-card${note.pinned?' is-pinned':''}`;
+      const top=document.createElement('div');top.className='note-card-top';
+      const titleBox=document.createElement('div');titleBox.className='note-card-title';
+      const name=document.createElement('b');name.textContent=note.title||'Untitled note';
+      const meta=document.createElement('small');meta.textContent=`${note.category||'Personal'} · ${note.date||''}`;
+      titleBox.append(name,meta);
+      const pin=document.createElement('button');pin.type='button';pin.className='note-pin';pin.textContent=note.pinned?'★':'☆';pin.setAttribute('aria-label',note.pinned?'Unpin note':'Pin note');
+      pin.addEventListener('click',()=>{note.pinned=!note.pinned;save();draw();});
+      top.append(titleBox,pin);
+      const body=document.createElement('p');body.className='note-card-body';body.textContent=note.text||'';
+      const actions=document.createElement('div');actions.className='note-card-actions';
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
+      edit.addEventListener('click',()=>{
+        const nextTitle=prompt('Note title',note.title||'');if(nextTitle===null)return;
+        const nextBody=prompt('Note content',note.text||'');if(nextBody===null)return;
+        if(!nextBody.trim()){showToast('Note content cannot be empty.');return;}
+        note.title=nextTitle.trim();note.text=nextBody.trim();note.updatedAt=new Date().toLocaleString();save();draw();showToast('Note updated.');
+      });
+      const remove=document.createElement('button');remove.type='button';remove.className='note-delete';remove.textContent='Delete';
+      remove.addEventListener('click',()=>{if(!confirm('Delete this note?'))return;data.notes=data.notes.filter(n=>n.id!==note.id);save();openPanel('notes');});
+      actions.append(edit,remove);card.append(top,body,actions);list.append(card);
     });
-    host.append(list);
   }
+  search.addEventListener('input',draw);filter.addEventListener('change',draw);draw();
+  listSection.append(head,tools,list);
+  host.append(section,composer,listSection);
 }
+
+function renderJournalPage(host) {
+  if (!Array.isArray(data.journal)) data.journal = [];
+  const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const moods = [{value:'calm',label:'Calm',icon:'🌿'},{value:'happy',label:'Happy',icon:'☀️'},{value:'grateful',label:'Grateful',icon:'♡'},{value:'tired',label:'Tired',icon:'🌙'},{value:'thoughtful',label:'Thoughtful',icon:'☁️'}];
+  const section=document.createElement('section');section.className='journal-page';
+  const welcome=document.createElement('div');welcome.className='journal-welcome';
+  const intro=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='A LITTLE SPACE FOR YOU';
+  const heading=document.createElement('h3');heading.textContent='Dear Journal';
+  const desc=document.createElement('p');desc.textContent='Keep your dated memories and reflections in one gentle place.';
+  intro.append(eyebrow,heading,desc);const deco=document.createElement('div');deco.className='journal-deco';deco.textContent='📖';welcome.append(intro,deco);
+  const stats=document.createElement('div');stats.className='journal-stats';
+  const total=document.createElement('div');total.className='journal-stat';const totalN=document.createElement('b');totalN.textContent=String(data.journal.length);const totalL=document.createElement('small');totalL.textContent='All entries';total.append(totalN,totalL);
+  const monthCount=data.journal.filter(e=>(e.date||'').slice(0,7)===today().slice(0,7)).length;
+  const month=document.createElement('div');month.className='journal-stat';const monthN=document.createElement('b');monthN.textContent=String(monthCount);const monthL=document.createElement('small');monthL.textContent='This month';month.append(monthN,monthL);stats.append(total,month);
+  const composer=document.createElement('div');composer.className='journal-composer';
+  const formTitle=document.createElement('h3');formTitle.textContent='Write a new entry';
+  const form=document.createElement('form');form.className='journal-form';
+  const title=document.createElement('input');title.placeholder='A title for today (optional)';title.maxLength=100;
+  const row=document.createElement('div');row.className='journal-form-row';
+  const date=document.createElement('input');date.type='date';date.value=today();date.required=true;
+  const mood=document.createElement('select');moods.forEach(m=>{const o=document.createElement('option');o.value=m.value;o.textContent=`${m.icon} ${m.label}`;mood.append(o);});row.append(date,mood);
+  const body=document.createElement('textarea');body.placeholder='What would you like to remember about this day?';body.rows=5;body.required=true;
+  const submit=document.createElement('button');submit.type='submit';submit.className='primary-btn';submit.textContent='Save journal entry';
+  form.append(title,row,body,submit);composer.append(formTitle,form);
+  const listSection=document.createElement('div');listSection.className='journal-list-section';
+  const listHead=document.createElement('div');listHead.className='journal-list-head';const listTitle=document.createElement('h3');listTitle.textContent='Your memories';const count=document.createElement('small');count.textContent=`${data.journal.length} entries`;listHead.append(listTitle,count);
+  const tools=document.createElement('div');tools.className='journal-tools';const search=document.createElement('input');search.placeholder='Search your journal…';const monthFilter=document.createElement('input');monthFilter.type='month';tools.append(search,monthFilter);
+  const list=document.createElement('div');list.className='journal-entry-list';
+  form.addEventListener('submit',e=>{e.preventDefault();const content=body.value.trim();if(!content){showToast('Write a little before saving.');return;}data.journal.push({id:`j-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,title:title.value.trim(),text:content,date:date.value||today(),mood:mood.value,createdAt:Date.now()});save();showToast('Journal entry saved.');openPanel('journalPage');});
+  function draw(){
+    list.replaceChildren();const q=search.value.trim().toLowerCase();
+    const entries=data.journal.filter(e=>(!monthFilter.value||(e.date||'').slice(0,7)===monthFilter.value)&&(!q||`${e.title||''} ${e.text||''} ${e.mood||''}`.toLowerCase().includes(q))).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+    count.textContent=`${entries.length} ${entries.length===1?'entry':'entries'}`;
+    if(!entries.length){const empty=document.createElement('div');empty.className='journal-empty';empty.textContent=data.journal.length?'No entries match your search.':'Your journal is waiting for its first memory. Start with a small moment from today. ♡';list.append(empty);return;}
+    entries.forEach(entry=>{const card=document.createElement('article');card.className='journal-entry-card';const top=document.createElement('div');top.className='journal-entry-top';const meta=document.createElement('small');const moodInfo=moods.find(m=>m.value===entry.mood);meta.textContent=`${entry.date||'Date not set'}${moodInfo?` · ${moodInfo.icon} ${moodInfo.label}`:''}`;const h=document.createElement('h4');h.textContent=entry.title||'A moment to remember';top.append(meta,h);const content=document.createElement('p');content.textContent=entry.text||'';const actions=document.createElement('div');actions.className='journal-entry-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>{const nextTitle=prompt('Entry title',entry.title||'');if(nextTitle===null)return;const nextText=prompt('Entry text',entry.text||'');if(nextText===null)return;if(!nextText.trim()){showToast('Entry text cannot be empty.');return;}const nextDate=prompt('Date (YYYY-MM-DD)',entry.date||today());if(nextDate===null)return;entry.title=nextTitle.trim();entry.text=nextText.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(nextDate))entry.date=nextDate;save();draw();showToast('Journal entry updated.');});const del=document.createElement('button');del.type='button';del.className='journal-delete';del.textContent='Delete';del.addEventListener('click',()=>{if(!confirm('Delete this journal entry?'))return;data.journal=data.journal.filter(e=>e.id!==entry.id);save();openPanel('journalPage');});actions.append(edit,del);card.append(top,content,actions);list.append(card);});
+  }
+  search.addEventListener('input',draw);monthFilter.addEventListener('change',draw);draw();
+  listSection.append(listHead,tools,list);section.append(welcome,stats,composer,listSection);host.append(section);
+}
+
+
+function renderBiblePage(host) {
+  if (!Array.isArray(data.bibleReadings)) data.bibleReadings = [];
+  const today = new Date();
+  const key = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const plan = [
+    ['Psalm 23','Trust and comfort'],['Proverbs 3:1–12','Wisdom for daily choices'],['Matthew 5:1–12','The Beatitudes'],
+    ['Luke 15:11–32','The welcoming father'],['John 15:1–17','Remain in love'],['Romans 8:18–39','Hope and assurance'],
+    ['1 Corinthians 13','Love in action'],['Philippians 4:4–9','Peace and good thoughts'],['Isaiah 40:27–31','Strength for the weary'],
+    ['Micah 6:6–8','Act justly, love mercy'],['Matthew 6:5–15','Prayer and forgiveness'],['Psalm 46','God is our refuge'],
+    ['James 1:2–8','Wisdom through challenges'],['Colossians 3:12–17','Living with kindness']
+  ];
+  const dayNumber=Math.floor(new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime()/86400000);
+  const reading=plan[((dayNumber%plan.length)+plan.length)%plan.length];
+  const record=data.bibleReadings.find(r=>r.date===key) || {date:key,reference:reading[0],note:'',done:false};
+  const section=document.createElement('section');section.className='bible-page';
+  const welcome=document.createElement('div');welcome.className='bible-welcome';
+  const intro=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='A MOMENT IN THE WORD';
+  const heading=document.createElement('h3');heading.textContent='Daily Bible Reading';
+  const desc=document.createElement('p');desc.textContent='Take a quiet moment to read, reflect, and write what stood out to you.';
+  intro.append(eyebrow,heading,desc);const deco=document.createElement('div');deco.className='bible-deco';deco.textContent='✝';welcome.append(intro,deco);
+  const settings=document.createElement('div');settings.className='bible-settings';
+  const versionLabel=document.createElement('label');versionLabel.textContent='Preferred Bible version';
+  const version=document.createElement('select');version.setAttribute('aria-label','Preferred Bible version');
+  [['WEB','World English Bible'],['KJV','King James Version'],['ASV','American Standard Version'],['NIV','New International Version'],['NLT','New Living Translation'],['ESV','English Standard Version']].forEach(([v,label])=>{const o=document.createElement('option');o.value=v;o.textContent=label;version.append(o);});
+  version.value=['WEB','KJV','ASV','NIV','NLT','ESV'].includes(data.bibleVersion)?data.bibleVersion:'WEB';
+  version.addEventListener('change',()=>{data.bibleVersion=version.value;save();showToast('Bible version preference saved.');});
+  versionLabel.append(version);settings.append(versionLabel);
+  const daily=document.createElement('article');daily.className='bible-daily-card';
+  const dateText=document.createElement('small');dateText.textContent=today.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+  const passage=document.createElement('h3');passage.textContent=reading[0];
+  const theme=document.createElement('p');theme.textContent=reading[1];
+  const instruction=document.createElement('p');instruction.className='bible-instruction';instruction.textContent=`Read ${reading[0]} in your selected ${version.value} Bible, then record a thought below.`;
+  const doneLabel=document.createElement('label');doneLabel.className='bible-done-label';const done=document.createElement('input');done.type='checkbox';done.checked=!!record.done;const doneText=document.createElement('span');doneText.textContent='I finished today’s reading';doneLabel.append(done,doneText);
+  const noteTitle=document.createElement('h4');noteTitle.textContent='My reflection';
+  const note=document.createElement('textarea');note.rows=5;note.maxLength=3000;note.placeholder='What did you learn? Is there a thought or verse you want to remember?';note.value=record.note||'';
+  const saveBtn=document.createElement('button');saveBtn.type='button';saveBtn.className='primary-btn';saveBtn.textContent='Save today’s reflection';
+  function persist(){let item=data.bibleReadings.find(r=>r.date===key);if(!item){item={date:key,reference:reading[0],note:'',done:false};data.bibleReadings.push(item);}item.reference=reading[0];item.note=note.value.trim();item.done=done.checked;save();}
+  done.addEventListener('change',()=>{persist();showToast(done.checked?'Reading marked complete.':'Reading marked as not finished.');});
+  saveBtn.addEventListener('click',()=>{persist();showToast('Your reflection has been saved.');drawHistory();});
+  daily.append(dateText,passage,theme,instruction,doneLabel,noteTitle,note,saveBtn);
+  const history=document.createElement('section');history.className='bible-history';const histHead=document.createElement('div');histHead.className='bible-history-head';const histTitle=document.createElement('h3');histTitle.textContent='Reading history';const histCount=document.createElement('small');histHead.append(histTitle,histCount);const histList=document.createElement('div');histList.className='bible-history-list';
+  function drawHistory(){histList.replaceChildren();const entries=data.bibleReadings.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));histCount.textContent=`${entries.filter(e=>e.done).length} completed`;
+    if(!entries.length){const empty=document.createElement('p');empty.className='bible-empty';empty.textContent='Your completed readings and reflections will appear here.';histList.append(empty);return;}
+    entries.forEach(entry=>{const card=document.createElement('article');card.className='bible-history-card';const ref=document.createElement('b');ref.textContent=entry.reference||'Bible reading';const meta=document.createElement('small');meta.textContent=`${entry.date} · ${entry.done?'Completed':'Not completed'}`;card.append(ref,meta);if(entry.note){const reflection=document.createElement('p');reflection.textContent=entry.note;card.append(reflection);}histList.append(card);});
+  }
+  drawHistory();history.append(histHead,histList);
+  const reminder=document.createElement('p');reminder.className='bible-reminder';reminder.textContent='The app stores your preferred version and reading notes. Open your Bible app or printed Bible to read the full passage; scripture text is not downloaded in this version.';
+  section.append(welcome,settings,daily,history,reminder);host.append(section);
+}
+
+
+
+function renderLevelUpPage(host) {
+  const section=document.createElement('section');section.className='levelup-page';
+  const intro=document.createElement('p');intro.className='levelup-intro';intro.textContent='Every small step counts. Your points are calculated from the records you have saved in AlphaLifaLouge.';
+  const tasks=(data.tasks||[]).filter(t=>t.done).length;
+  const habitChecks=(data.habits||[]).reduce((n,h)=>n+(Array.isArray(h.completedDates)?h.completedDates.length:(h.done?1:0)),0);
+  const journal=(data.journal||[]).length;
+  const bible=(data.bibleReadings||[]).filter(r=>r.done).length;
+  const goals=(data.lifeGoals||[]).reduce((n,g)=>n+(Array.isArray(g.milestones)?g.milestones.filter(m=>m.done).length:0)+(g.done?1:0),0);
+  const notes=(data.notes||[]).length;
+  const points=tasks*10+habitChecks*5+journal*15+bible*10+goals*20+notes*2;
+  const level=Math.floor(points/100)+1;
+  const currentLevelPoints=points%100;
+  const remaining=100-currentLevelPoints;
+  const card=document.createElement('div');card.className='levelup-main-card';
+  const emblem=document.createElement('div');emblem.className='levelup-emblem';emblem.textContent='✦';
+  const eyebrow=document.createElement('small');eyebrow.textContent='YOUR CURRENT LEVEL';
+  const levelNum=document.createElement('strong');levelNum.textContent=`Level ${level}`;
+  const score=document.createElement('b');score.textContent=`${points.toLocaleString()} points`;
+  const bar=document.createElement('div');bar.className='levelup-progress';bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(currentLevelPoints));
+  const fill=document.createElement('span');fill.style.width=`${currentLevelPoints}%`;bar.append(fill);
+  const next=document.createElement('small');next.textContent=`${remaining} points to Level ${level+1}`;
+  card.append(emblem,eyebrow,levelNum,score,bar,next);
+  const stats=document.createElement('div');stats.className='levelup-stats';
+  const metric=(label,value,detail)=>{const box=document.createElement('article');box.className='levelup-stat';const l=document.createElement('small');l.textContent=label;const v=document.createElement('b');v.textContent=String(value);const d=document.createElement('span');d.textContent=detail;box.append(l,v,d);return box;};
+  stats.append(metric('Tasks completed',tasks,'10 points each'),metric('Habit check-ins',habitChecks,'5 points each'),metric('Journal entries',journal,'15 points each'),metric('Bible readings',bible,'10 points each'),metric('Goal milestones',goals,'20 points each'),metric('Notes created',notes,'2 points each'));
+  const achievementTitle=document.createElement('h3');achievementTitle.textContent='Achievements';
+  const achievements=[
+    ['First Steps','Complete your first task',tasks>=1],
+    ['A Little Routine','Log 7 habit check-ins',habitChecks>=7],
+    ['Thoughtful Moments','Write 3 journal entries',journal>=3],
+    ['Daily Reading','Complete 5 Bible readings',bible>=5],
+    ['Goal Gardener','Complete 3 goal milestones',goals>=3],
+    ['Growing Collection','Create 10 notes',notes>=10]
+  ];
+  const grid=document.createElement('div');grid.className='levelup-achievements';
+  achievements.forEach(([name,desc,unlocked])=>{const item=document.createElement('article');item.className=`levelup-achievement${unlocked?' unlocked':''}`;const icon=document.createElement('span');icon.textContent=unlocked?'✧':'◇';const title=document.createElement('b');title.textContent=name;const text=document.createElement('small');text.textContent=desc;const status=document.createElement('em');status.textContent=unlocked?'Unlocked':'Not yet';item.append(icon,title,text,status);grid.append(item);});
+  const rules=document.createElement('p');rules.className='levelup-note';rules.textContent='Points are a friendly progress indicator, not a grade. They are recalculated from your saved records. Editing or deleting records may change your points. This page does not award points for money amounts or compare you with other people.';
+  section.append(intro,card,stats,achievementTitle,grid,rules);host.append(section);
+}
+
+function renderReportsPage(host) {
+  const section=document.createElement('section');section.className='reports-page';
+  const intro=document.createElement('p');intro.className='reports-intro';intro.textContent='A simple overview of the records saved in this app. Choose a period to review your activity.';
+  const controls=document.createElement('div');controls.className='reports-controls';
+  const period=document.createElement('select');period.setAttribute('aria-label','Report period');
+  [['week','This week'],['month','This month'],['all','All time']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;period.append(option);});
+  controls.append(period);
+  const summary=document.createElement('div');summary.className='reports-summary';
+  const moneyGrid=document.createElement('div');moneyGrid.className='reports-money-grid';
+  const activity=document.createElement('div');activity.className='reports-activity-grid';
+  const details=document.createElement('section');details.className='reports-details';
+  const money=value=>`₱${Number(value||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  function dateKey(date){const d=new Date(date);return Number.isNaN(d.getTime())?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+  function inPeriod(date,mode){
+    if(mode==='all')return true;
+    const d=new Date(`${date||''}T12:00:00`);if(Number.isNaN(d.getTime()))return false;
+    const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    if(mode==='month')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+    const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);
+    const end=new Date(start);end.setDate(end.getDate()+7);
+    return d>=start&&d<end;
+  }
+  function metric(label,value,note){const card=document.createElement('article');card.className='reports-metric';const name=document.createElement('small');name.textContent=label;const val=document.createElement('strong');val.textContent=value;const sub=document.createElement('span');sub.textContent=note;card.append(name,val,sub);return card;}
+  function draw(){
+    const mode=period.value;
+    const tx=(data.transactions||[]).filter(t=>inPeriod(t.date,mode));
+    const income=tx.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount||0),0);
+    const expenses=tx.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount||0),0);
+    const transfers=tx.filter(t=>t.type==='transfer').length;
+    const completedHabits=(data.habits||[]).reduce((sum,h)=>sum+(Array.isArray(h.completedDates)?h.completedDates.filter(d=>inPeriod(d,mode)).length:(h.done?1:0)),0);
+    const totalTasks=(data.tasks||[]).length,doneTasks=(data.tasks||[]).filter(t=>t.done).length;
+    const completedReadings=(data.bibleReadings||[]).filter(r=>r.done&&inPeriod(r.date,mode)).length;
+    const journalEntries=(data.journal||[]).filter(e=>inPeriod(e.date,mode)).length;
+    summary.replaceChildren(metric('Money in',money(income),'Recorded income'),metric('Money out',money(expenses),'Recorded expenses'),metric('Net movement',money(income-expenses),'Income minus expenses'));
+    moneyGrid.replaceChildren(metric('Wallet balance',money((data.wallets||[]).reduce((sum,w)=>sum+Number(w.balance||0),0)),'Current total across wallets'),metric('Transfers',String(transfers),'Wallet moves; not income or expense'));
+    activity.replaceChildren(metric('Tasks completed',`${doneTasks} / ${totalTasks}`,'Current task list status'),metric('Habit check-ins',String(completedHabits),'Saved habit completion dates'),metric('Bible readings',String(completedReadings),'Completed reading records'),metric('Journal entries',String(journalEntries),'Entries dated in this period'));
+    details.replaceChildren();
+    const heading=document.createElement('h3');heading.textContent='Recent money activity';
+    const list=document.createElement('div');list.className='reports-transaction-list';
+    if(!tx.length){const empty=document.createElement('p');empty.className='reports-empty';empty.textContent='No money transactions recorded for this period.';list.append(empty);}
+    tx.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8).forEach(t=>{const row=document.createElement('div');row.className='reports-transaction-row';const label=document.createElement('span');label.textContent=`${t.description||t.category||'Transaction'} · ${t.date||'No date'}`;const amount=document.createElement('b');amount.textContent=`${t.type==='income'?'+':t.type==='expense'?'−':''}${money(t.amount)}`;row.append(label,amount);list.append(row);});
+    details.append(heading,list);
+  }
+  period.addEventListener('change',draw);draw();
+  const note=document.createElement('p');note.className='reports-note';note.textContent='Reports summarize data currently stored on this device. Task totals show current completion status because task completion dates are not recorded yet. Savings contributions and debt payments are not included in money movement.';
+  section.append(intro,controls,summary,moneyGrid,activity,details,note);host.append(section);
+}
+
+function renderMoneyPage(host) {
+  if (!Array.isArray(data.wallets)) data.wallets = cloneDefaults().wallets;
+  if (!Array.isArray(data.transactions)) data.transactions = [];
+  const wallets = data.wallets;
+  const transactions = data.transactions;
+  const money = value => `₱${Number(value||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const walletById = id => wallets.find(w=>w.id===id);
+  const sum = wallets.reduce((total,w)=>total+Number(w.balance||0),0);
+  const today = new Date().toISOString().slice(0,10);
+  const totalIncome = transactions.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount||0),0);
+  const totalExpense = transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount||0),0);
+
+  const overview=document.createElement('section');overview.className='money-overview';
+  const overviewHead=document.createElement('div');overviewHead.className='money-overview-head';
+  const label=document.createElement('span');label.textContent='TOTAL WALLET BALANCE';
+  const total=document.createElement('strong');total.textContent=money(sum);
+  overviewHead.append(label,total);
+  const stats=document.createElement('div');stats.className='money-mini-stats';
+  [[`Income`,totalIncome,'income'],['Expenses',totalExpense,'expense']].forEach(([name,value,kind])=>{
+    const item=document.createElement('div');item.className=`money-mini-stat ${kind}`;
+    const k=document.createElement('small');k.textContent=name;
+    const v=document.createElement('b');v.textContent=money(value);
+    item.append(k,v);stats.append(item);
+  });
+  overview.append(overviewHead,stats);
+
+  const walletSection=document.createElement('section');walletSection.className='money-section';
+  const walletHead=document.createElement('div');walletHead.className='money-section-head';
+  const walletTitle=document.createElement('h3');walletTitle.textContent='My wallets';
+  const addWallet=document.createElement('button');addWallet.type='button';addWallet.className='money-text-btn';addWallet.textContent='+ Add wallet';
+  walletHead.append(walletTitle,addWallet);
+  const walletGrid=document.createElement('div');walletGrid.className='money-wallet-grid';
+  const walletIcons={cash:'👛',gcash:'💙',maribank:'🏦'};
+  function drawWallets(){
+    walletGrid.replaceChildren();
+    wallets.forEach(wallet=>{
+      const card=document.createElement('article');card.className='money-wallet-card';
+      const top=document.createElement('div');top.className='money-wallet-top';
+      const icon=document.createElement('span');icon.className='money-wallet-icon';icon.textContent=walletIcons[wallet.id]||'💰';
+      const name=document.createElement('b');name.textContent=wallet.name;
+      top.append(icon,name);
+      const balance=document.createElement('strong');balance.textContent=money(wallet.balance);
+      const edit=document.createElement('button');edit.type='button';edit.className='money-text-btn';edit.textContent='Rename';
+      edit.addEventListener('click',()=>{const next=prompt('Wallet name',wallet.name);if(next===null)return;const clean=next.trim();if(!clean)return;wallet.name=clean;save();openPanel('money');});
+      card.append(top,balance,edit);walletGrid.append(card);
+    });
+  }
+  addWallet.addEventListener('click',()=>{
+    const name=prompt('Name your wallet (for example, Bank or Savings wallet)');if(name===null)return;
+    const clean=name.trim();if(!clean)return;
+    if(wallets.some(w=>w.name.toLowerCase()===clean.toLowerCase())){showToast('A wallet with that name already exists.');return;}
+    wallets.push({id:`wallet-${Date.now()}`,name:clean,balance:0});save();openPanel('money');
+  });
+  drawWallets();walletSection.append(walletHead,walletGrid);
+
+  const formSection=document.createElement('section');formSection.className='money-section money-entry-section';
+  const formTitle=document.createElement('h3');formTitle.textContent='Add a transaction';
+  const form=document.createElement('form');form.className='money-form';
+  form.innerHTML=`
+    <div class="money-type-switch" role="group" aria-label="Transaction type">
+      <label><input type="radio" name="type" value="expense" checked><span>Expense</span></label>
+      <label><input type="radio" name="type" value="income"><span>Income</span></label>
+      <label><input type="radio" name="type" value="transfer"><span>Transfer</span></label>
+    </div>
+    <label class="money-field"><span>Amount (₱)</span><input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+    <label class="money-field"><span>Description</span><input name="description" maxlength="90" placeholder="What was this for?" required></label>
+    <div class="money-form-row">
+      <label class="money-field"><span>Wallet</span><select name="wallet"></select></label>
+      <label class="money-field money-to-field" hidden><span>Send to</span><select name="toWallet"></select></label>
+      <label class="money-field money-category-field"><span>Category</span><select name="category"><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Health</option><option>Salary</option><option>Other</option></select></label>
+    </div>
+    <label class="money-field"><span>Date</span><input name="date" type="date" value="${today}" required></label>
+    <button class="primary-btn money-submit" type="submit">Save transaction</button>`;
+  const walletSelect=form.elements.wallet, toSelect=form.elements.toWallet;
+  wallets.forEach(w=>{const a=document.createElement('option');a.value=w.id;a.textContent=w.name;walletSelect.append(a);const b=document.createElement('option');b.value=w.id;b.textContent=w.name;toSelect.append(b);});
+  const typeInputs=[...form.querySelectorAll('input[name="type"]')];
+  const syncType=()=>{
+    const type=form.querySelector('input[name="type"]:checked').value;
+    form.querySelector('.money-to-field').hidden=type!=='transfer';
+    form.querySelector('.money-category-field').hidden=type==='transfer';
+    form.querySelector('.money-submit').textContent=type==='transfer'?'Transfer money':'Save transaction';
+  };
+  typeInputs.forEach(input=>input.addEventListener('change',syncType));
+  syncType();
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const fd=new FormData(form),type=String(fd.get('type')),amount=Number(fd.get('amount'));
+    const from=walletById(String(fd.get('wallet'))),to=walletById(String(fd.get('toWallet')));
+    if(!Number.isFinite(amount)||amount<=0){showToast('Enter an amount greater than zero.');return;}
+    if(!from){showToast('Choose a wallet.');return;}
+    if(type==='transfer'){
+      if(!to||to.id===from.id){showToast('Choose two different wallets.');return;}
+      if(Number(from.balance)<amount){showToast('Not enough balance in the selected wallet.');return;}
+      from.balance=Number(from.balance)-amount;to.balance=Number(to.balance)+amount;
+    }else if(type==='expense'){
+      if(Number(from.balance)<amount){showToast('Not enough balance in the selected wallet.');return;}
+      from.balance=Number(from.balance)-amount;
+    }else from.balance=Number(from.balance)+amount;
+    transactions.unshift({id:`tx-${Date.now()}`,type,amount,description:String(fd.get('description')).trim(),walletId:from.id,toWalletId:type==='transfer'?to.id:null,category:type==='transfer'?'Transfer':String(fd.get('category')),date:String(fd.get('date')),createdAt:Date.now()});
+    save();openPanel('money');showToast(type==='transfer'?'Wallet transfer recorded.':'Transaction saved. ♡');
+  });
+  formSection.append(formTitle,form);
+
+  const history=document.createElement('section');history.className='money-section';
+  const historyHead=document.createElement('div');historyHead.className='money-section-head';
+  const historyTitle=document.createElement('h3');historyTitle.textContent='Recent transactions';
+  const filter=document.createElement('select');filter.className='money-filter';filter.setAttribute('aria-label','Filter transactions');
+  [['all','All'],['income','Income'],['expense','Expenses'],['transfer','Transfers']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;filter.append(o);});
+  historyHead.append(historyTitle,filter);
+  const list=document.createElement('div');list.className='money-transaction-list';
+  function drawHistory(){
+    list.replaceChildren();
+    const shown=transactions.filter(t=>filter.value==='all'||t.type===filter.value).slice(0,50);
+    if(!shown.length){const empty=document.createElement('div');empty.className='money-empty';empty.textContent='No transactions yet. Your activity will appear here.';list.append(empty);return;}
+    shown.forEach(tx=>{
+      const row=document.createElement('article');row.className='money-transaction';
+      const icon=document.createElement('span');icon.className=`money-tx-icon ${tx.type}`;icon.textContent=tx.type==='income'?'＋':tx.type==='expense'?'−':'↗';
+      const details=document.createElement('div');details.className='money-tx-details';
+      const desc=document.createElement('b');desc.textContent=tx.description||tx.category||'Transaction';
+      const meta=document.createElement('small');
+      const from=walletById(tx.walletId),to=walletById(tx.toWalletId);
+      meta.textContent=tx.type==='transfer'?`${from?.name||'Wallet'} → ${to?.name||'Wallet'} · ${tx.date}`:`${tx.category||tx.type} · ${from?.name||'Wallet'} · ${tx.date}`;
+      details.append(desc,meta);
+      const amountLabel=document.createElement('strong');amountLabel.className=tx.type;
+      amountLabel.textContent=`${tx.type==='income'?'+':tx.type==='expense'?'−':''}${money(tx.amount)}`;
+      const remove=document.createElement('button');remove.type='button';remove.className='money-delete';remove.textContent='×';remove.setAttribute('aria-label','Delete transaction');
+      remove.addEventListener('click',()=>{
+        if(!confirm('Delete this transaction and reverse its wallet balance change?'))return;
+        const wallet=walletById(tx.walletId),dest=walletById(tx.toWalletId);
+        if(tx.type==='income'&&wallet)wallet.balance=Number(wallet.balance)-Number(tx.amount);
+        if(tx.type==='expense'&&wallet)wallet.balance=Number(wallet.balance)+Number(tx.amount);
+        if(tx.type==='transfer'&&wallet&&dest){wallet.balance=Number(wallet.balance)+Number(tx.amount);dest.balance=Number(dest.balance)-Number(tx.amount);}
+        data.transactions=data.transactions.filter(item=>item.id!==tx.id);save();openPanel('money');
+      });
+      row.append(icon,details,amountLabel,remove);list.append(row);
+    });
+  }
+  filter.addEventListener('change',drawHistory);drawHistory();history.append(historyHead,list);
+  host.append(overview,walletSection,formSection,history);
+}
+
+
+function renderSavingsPage(host) {
+  if (!Array.isArray(data.savingsGoals)) data.savingsGoals=[];
+  const goals=data.savingsGoals;
+  const money=value=>`₱${Number(value||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const totalSaved=goals.reduce((sum,g)=>sum+Number(g.saved||0),0);
+  const totalTarget=goals.reduce((sum,g)=>sum+Number(g.target||0),0);
+  const completed=goals.filter(g=>Number(g.target)>0&&Number(g.saved)>=Number(g.target)).length;
+  const summary=document.createElement('section');summary.className='savings-summary';
+  const eyebrow=document.createElement('span');eyebrow.textContent='LITTLE BY LITTLE, IT ADDS UP';
+  const title=document.createElement('h3');title.textContent='Your savings garden';
+  const amount=document.createElement('strong');amount.textContent=money(totalSaved);
+  const caption=document.createElement('small');caption.textContent=`Saved across ${goals.length} ${goals.length===1?'goal':'goals'}`;
+  const stats=document.createElement('div');stats.className='savings-summary-stats';
+  [[`Target total`,money(totalTarget)],['Goals reached',String(completed)]].forEach(([k,v])=>{
+    const item=document.createElement('div');const label=document.createElement('small');label.textContent=k;const value=document.createElement('b');value.textContent=v;item.append(label,value);stats.append(item);
+  });
+  summary.append(eyebrow,title,amount,caption,stats);
+
+  const addSection=document.createElement('section');addSection.className='savings-section';
+  const addTitle=document.createElement('h3');addTitle.textContent='Create a savings goal';
+  const form=document.createElement('form');form.className='savings-form';
+  form.innerHTML=`
+    <label><span>Goal name</span><input name="name" maxlength="80" placeholder="e.g. Emergency fund" required></label>
+    <div class="savings-form-row">
+      <label><span>Target amount (₱)</span><input name="target" type="number" min="1" step="0.01" placeholder="5000" required></label>
+      <label><span>Target date (optional)</span><input name="date" type="date"></label>
+    </div>
+    <button class="primary-btn" type="submit">＋ Create goal</button>`;
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const fd=new FormData(form);const name=String(fd.get('name')||'').trim();const target=Number(fd.get('target'));
+    if(!name||!Number.isFinite(target)||target<=0){showToast('Enter a goal name and a target greater than zero.');return;}
+    goals.unshift({id:`saving-${Date.now()}`,name,target,saved:0,targetDate:String(fd.get('date')||''),createdAt:Date.now(),history:[]});
+    save();openPanel('savings');showToast('Your savings goal has been created. 🌱');
+  });
+  addSection.append(addTitle,form);
+
+  const section=document.createElement('section');section.className='savings-section';
+  const head=document.createElement('div');head.className='savings-section-head';
+  const listTitle=document.createElement('h3');listTitle.textContent='Your goals';
+  const count=document.createElement('span');count.textContent=`${goals.length} ${goals.length===1?'goal':'goals'}`;
+  head.append(listTitle,count);
+  const list=document.createElement('div');list.className='savings-goal-list';
+  if(!goals.length){const empty=document.createElement('div');empty.className='savings-empty';empty.textContent='No savings goals yet. Start with something small that matters to you. 🌷';list.append(empty);}
+  goals.forEach(goal=>{
+    if(!Array.isArray(goal.history))goal.history=[];
+    const saved=Number(goal.saved||0),target=Number(goal.target||0),percent=target>0?Math.min(100,Math.round(saved/target*100)):0;
+    const card=document.createElement('article');card.className='savings-goal-card';
+    const top=document.createElement('div');top.className='savings-goal-top';
+    const name=document.createElement('b');name.textContent=goal.name;
+    const pct=document.createElement('strong');pct.textContent=`${percent}%`;
+    top.append(name,pct);
+    const track=document.createElement('div');track.className='savings-track';
+    const fill=document.createElement('span');fill.style.width=`${percent}%`;track.append(fill);
+    const amounts=document.createElement('div');amounts.className='savings-amounts';
+    const current=document.createElement('b');current.textContent=money(saved);
+    const targetText=document.createElement('small');targetText.textContent=`of ${money(target)}`;
+    amounts.append(current,targetText);
+    const remain=document.createElement('small');remain.className='savings-remaining';
+    remain.textContent=percent>=100?'Goal reached! 🎉':`${money(Math.max(0,target-saved))} to go`;
+    if(goal.targetDate){const date=document.createElement('small');date.className='savings-date';date.textContent=`Target date: ${goal.targetDate}`;}
+    const actions=document.createElement('div');actions.className='savings-actions';
+    const add=document.createElement('button');add.type='button';add.className='primary-btn';add.textContent='+ Add savings';
+    add.addEventListener('click',()=>{
+      const raw=prompt(`Add an amount to "${goal.name}" (₱)`);if(raw===null)return;
+      const value=Number(raw);if(!Number.isFinite(value)||value<=0){showToast('Enter a valid amount greater than zero.');return;}
+      goal.saved=Number(goal.saved||0)+value;goal.history.push({id:`contrib-${Date.now()}`,amount:value,date:new Date().toISOString().slice(0,10)});
+      save();openPanel('savings');showToast('Savings contribution added. ♡');
+    });
+    const historyBtn=document.createElement('button');historyBtn.type='button';historyBtn.textContent='History';
+    historyBtn.addEventListener('click',()=>{
+      const lines=goal.history.length?goal.history.slice().reverse().map(item=>`${item.date}  +${money(item.amount)}`).join('\n'):'No contributions recorded yet.';
+      alert(`${goal.name}\n\n${lines}`);
+    });
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
+    edit.addEventListener('click',()=>{
+      const newName=prompt('Goal name',goal.name);if(newName===null)return;
+      const clean=newName.trim();if(!clean)return;
+      const newTarget=prompt('Target amount (₱)',String(goal.target));if(newTarget===null)return;
+      const value=Number(newTarget);if(!Number.isFinite(value)||value<=0){showToast('Enter a valid target amount.');return;}
+      goal.name=clean;goal.target=value;save();openPanel('savings');
+    });
+    const remove=document.createElement('button');remove.type='button';remove.className='savings-remove';remove.textContent='×';remove.setAttribute('aria-label',`Delete ${goal.name}`);
+    remove.addEventListener('click',()=>{if(!confirm(`Delete "${goal.name}" and its contribution history?`))return;data.savingsGoals=data.savingsGoals.filter(item=>item.id!==goal.id);save();openPanel('savings');});
+    actions.append(add,historyBtn,edit,remove);
+    card.append(top,track,amounts,remain,actions);list.append(card);
+  });
+  section.append(head,list);
+  host.append(summary,addSection,section);
+}
+
+
+function renderDebtPage(host) {
+  if(!Array.isArray(data.debts))data.debts=[];
+  if(!Array.isArray(data.debtCategories))data.debtCategories=['Shopee','Credit card','Loan','Personal','Other'];
+  const debts=data.debts,categories=data.debtCategories;
+  const money=v=>`₱${Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const remaining=d=>Math.max(0,Number(d.total||0)-Number(d.paid||0));
+  const totalRemaining=debts.reduce((s,d)=>s+remaining(d),0);
+  const totalPaid=debts.reduce((s,d)=>s+Number(d.paid||0),0);
+  const active=debts.filter(d=>remaining(d)>0).length;
+  const summary=document.createElement('section');summary.className='debt-summary';
+  const eyebrow=document.createElement('span');eyebrow.textContent='ONE PAYMENT AT A TIME';
+  const heading=document.createElement('h3');heading.textContent='Your debt overview';
+  const amount=document.createElement('strong');amount.textContent=money(totalRemaining);
+  const caption=document.createElement('small');caption.textContent='Total remaining balance';
+  const stats=document.createElement('div');stats.className='debt-summary-stats';
+  [[`Total paid`,money(totalPaid)],['Active debts',String(active)]].forEach(([k,v])=>{const item=document.createElement('div');const l=document.createElement('small');l.textContent=k;const b=document.createElement('b');b.textContent=v;item.append(l,b);stats.append(item);});
+  summary.append(eyebrow,heading,amount,caption,stats);
+
+  const addSection=document.createElement('section');addSection.className='debt-section';
+  const addTitle=document.createElement('h3');addTitle.textContent='Add a debt';
+  const form=document.createElement('form');form.className='debt-form';
+  const options=categories.map(c=>`<option>${String(c).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</option>`).join('');
+  form.innerHTML=`
+    <label><span>Debt name</span><input name="name" maxlength="80" placeholder="e.g. Online purchase" required></label>
+    <div class="debt-form-row">
+      <label><span>Category</span><select name="category">${options}</select></label>
+      <label><span>Total amount (₱)</span><input name="total" type="number" min="0.01" step="0.01" placeholder="3000" required></label>
+    </div>
+    <div class="debt-form-row">
+      <label><span>Installments</span><select name="installments">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} ${i===0?'payment':'payments'}</option>`).join('')}</select></label>
+      <label><span>First due date</span><input name="dueDate" type="date" required></label>
+    </div>
+    <button class="primary-btn" type="submit">＋ Add debt</button>`;
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const fd=new FormData(form),name=String(fd.get('name')||'').trim(),total=Number(fd.get('total')),installments=Number(fd.get('installments')),dueDate=String(fd.get('dueDate')||'');
+    if(!name||!Number.isFinite(total)||total<=0||!dueDate){showToast('Complete the debt details with a valid amount and due date.');return;}
+    debts.unshift({id:`debt-${Date.now()}`,name,category:String(fd.get('category')),total,paid:0,installments,dueDate,payments:[],createdAt:Date.now()});
+    save();openPanel('debt');showToast('Debt added to your tracker.');
+  });
+  addSection.append(addTitle,form);
+
+  const categoryTools=document.createElement('div');categoryTools.className='debt-category-tools';
+  const categoryLabel=document.createElement('span');categoryLabel.textContent='Categories';
+  const categoryList=document.createElement('div');categoryList.className='debt-category-chips';
+  categories.forEach(c=>{const chip=document.createElement('span');chip.textContent=c;categoryList.append(chip);});
+  const addCategory=document.createElement('button');addCategory.type='button';addCategory.textContent='+ Add category';
+  addCategory.addEventListener('click',()=>{const raw=prompt('New debt category');if(raw===null)return;const name=raw.trim();if(!name)return;if(categories.some(c=>c.toLowerCase()===name.toLowerCase())){showToast('That category already exists.');return;}categories.push(name);save();openPanel('debt');});
+  categoryTools.append(categoryLabel,categoryList,addCategory);
+
+  const listSection=document.createElement('section');listSection.className='debt-section';
+  const listHead=document.createElement('div');listHead.className='debt-section-head';
+  const listTitle=document.createElement('h3');listTitle.textContent='Debt list';
+  const filter=document.createElement('select');filter.className='debt-filter';filter.setAttribute('aria-label','Filter debts');
+  [['all','All debts'],['active','Unpaid'],['paid','Paid']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;filter.append(o);});
+  listHead.append(listTitle,filter);
+  const list=document.createElement('div');list.className='debt-list';
+  function datePlusMonths(dateString,months){
+    const parts=dateString.split('-').map(Number);if(parts.length!==3)return dateString;
+    const d=new Date(parts[0],parts[1]-1,1);d.setMonth(d.getMonth()+months);
+    const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(parts[2],last));
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function draw(){
+    list.replaceChildren();
+    const shown=debts.filter(d=>filter.value==='all'||(filter.value==='active'?remaining(d)>0:remaining(d)<=0));
+    if(!shown.length){const empty=document.createElement('div');empty.className='debt-empty';empty.textContent='No debts in this view. Add a debt to start tracking payments.';list.append(empty);return;}
+    shown.forEach(debt=>{
+      if(!Array.isArray(debt.payments))debt.payments=[];
+      const total=Number(debt.total||0),paid=Number(debt.paid||0),left=remaining(debt),count=Math.max(1,Math.min(12,Number(debt.installments||1)));
+      const installment=total/count,paidCount=Math.min(count,Math.floor((paid+0.000001)/installment));
+      const nextDue=left>0?datePlusMonths(debt.dueDate||new Date().toISOString().slice(0,10),paidCount):'';
+      const percent=total>0?Math.min(100,Math.round(paid/total*100)):0;
+      const card=document.createElement('article');card.className='debt-card';
+      const top=document.createElement('div');top.className='debt-card-top';
+      const titleBox=document.createElement('div');titleBox.className='debt-card-title';
+      const name=document.createElement('b');name.textContent=debt.name;
+      const meta=document.createElement('small');meta.textContent=`${debt.category||'Other'} · ${count} installments`;
+      titleBox.append(name,meta);
+      const status=document.createElement('span');status.className=`debt-status ${left<=0?'paid':'unpaid'}`;status.textContent=left<=0?'Paid':'Unpaid';
+      top.append(titleBox,status);
+      const amounts=document.createElement('div');amounts.className='debt-amounts';
+      const leftAmount=document.createElement('strong');leftAmount.textContent=money(left);
+      const totalText=document.createElement('small');totalText.textContent=`remaining of ${money(total)}`;
+      amounts.append(leftAmount,totalText);
+      const track=document.createElement('div');track.className='debt-track';const fill=document.createElement('span');fill.style.width=`${percent}%`;track.append(fill);
+      const progress=document.createElement('div');progress.className='debt-progress-label';
+      const paidLabel=document.createElement('span');paidLabel.textContent=`Paid ${money(paid)} (${percent}%)`;
+      const planLabel=document.createElement('span');planLabel.textContent=`${paidCount}/${count} installments`;
+      progress.append(paidLabel,planLabel);
+      const due=document.createElement('small');due.className='debt-next-due';due.textContent=left<=0?'All installments completed':`Next due: ${nextDue} · Planned payment: ${money(installment)}`;
+      const actions=document.createElement('div');actions.className='debt-actions';
+      const pay=document.createElement('button');pay.type='button';pay.className='primary-btn';pay.textContent=left<=0?'Paid in full':'+ Record payment';pay.disabled=left<=0;
+      pay.addEventListener('click',()=>{
+        const raw=prompt(`Remaining: ${money(left)}\nEnter payment amount (₱)`);
+        if(raw===null)return;const value=Number(raw);
+        if(!Number.isFinite(value)||value<=0||value>left){showToast(`Enter an amount between ₱0.01 and ${money(left)}.`);return;}
+        debt.paid=paid+value;debt.payments.push({id:`payment-${Date.now()}`,amount:value,date:new Date().toISOString().slice(0,10)});
+        save();openPanel('debt');showToast('Payment recorded.');
+      });
+      const history=document.createElement('button');history.type='button';history.textContent='Payment history';
+      history.addEventListener('click',()=>{
+        const rows=debt.payments.length?debt.payments.slice().reverse().map(p=>`${p.date}  ${money(p.amount)}`).join('\n'):'No payments recorded yet.';
+        alert(`${debt.name}\n\n${rows}`);
+      });
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
+      edit.addEventListener('click',()=>{
+        const newName=prompt('Debt name',debt.name);if(newName===null)return;const clean=newName.trim();if(!clean)return;
+        const newTotal=prompt('Total debt amount (₱)',String(debt.total));if(newTotal===null)return;
+        const value=Number(newTotal);if(!Number.isFinite(value)||value<paid){showToast(`Total amount cannot be less than payments already made (${money(paid)}).`);return;}
+        debt.name=clean;debt.total=value;save();openPanel('debt');
+      });
+      const remove=document.createElement('button');remove.type='button';remove.className='debt-remove';remove.textContent='×';remove.setAttribute('aria-label',`Delete ${debt.name}`);
+      remove.addEventListener('click',()=>{if(!confirm(`Delete "${debt.name}" and its payment history?`))return;data.debts=data.debts.filter(d=>d.id!==debt.id);save();openPanel('debt');});
+      actions.append(pay,history,edit,remove);
+      card.append(top,amounts,track,progress,due,actions);list.append(card);
+    });
+  }
+  filter.addEventListener('change',draw);draw();
+  listSection.append(listHead,list);
+  host.append(summary,addSection,categoryTools,listSection);
+}
+
+
+function renderHealthPage(host) {
+  const tasks=Array.isArray(data.tasks)?data.tasks:[];
+  const habits=Array.isArray(data.habits)?data.habits:[];
+  const today=new Date();
+  const todayKey=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const isHealth=item=>String(item.category||'').toLowerCase()==='health';
+  const healthTasks=tasks.filter(isHealth);
+  const healthHabits=habits.filter(isHealth);
+  healthHabits.forEach(h=>{if(!Array.isArray(h.completedDates))h.completedDates=h.done?[todayKey]:[];});
+  const doneTasks=healthTasks.filter(t=>t.done).length;
+  const doneHabits=healthHabits.filter(h=>h.completedDates.includes(todayKey)).length;
+  const total=healthTasks.length+healthHabits.length;
+  const completed=doneTasks+doneHabits;
+  const percent=total?Math.round(completed/total*100):0;
+
+  const hero=document.createElement('section');hero.className='health-welcome';
+  const copy=document.createElement('div');
+  const eyebrow=document.createElement('span');eyebrow.textContent='CARE FOR YOUR EVERYDAY';
+  const title=document.createElement('h3');title.textContent='Your wellbeing garden';
+  const desc=document.createElement('p');desc.textContent='A gentle place to see health-related tasks and routines together.';
+  copy.append(eyebrow,title,desc);
+  const icon=document.createElement('div');icon.className='health-hero-icon';icon.textContent='🌿';
+  hero.append(copy,icon);
+
+  const overview=document.createElement('section');overview.className='health-overview';
+  const top=document.createElement('div');top.className='health-overview-top';
+  const label=document.createElement('b');label.textContent="Today's progress";
+  const pct=document.createElement('strong');pct.textContent=`${percent}%`;
+  top.append(label,pct);
+  const track=document.createElement('div');track.className='health-track';const fill=document.createElement('span');fill.style.width=`${percent}%`;track.append(fill);
+  const stats=document.createElement('div');stats.className='health-stats';
+  [[healthTasks.length,'Health tasks'],[healthHabits.length,'Health habits'],[completed,'Completed']].forEach(([n,l])=>{const box=document.createElement('div');const b=document.createElement('b');b.textContent=String(n);const small=document.createElement('small');small.textContent=l;box.append(b,small);stats.append(box);});
+  overview.append(top,track,stats);
+
+  const guide=document.createElement('section');guide.className='health-guideline';
+  const guideTitle=document.createElement('b');guideTitle.textContent='What belongs here?';
+  const guideText=document.createElement('p');guideText.textContent='Choose Health as the category when a task or habit supports your physical wellbeing or personal care. Examples: brush your teeth, shower, drink water, take a planned walk, or attend an appointment. Use Tasks for one-time actions and Habits for routines you repeat.';
+  guide.append(guideTitle,guideText);
+
+  function section(titleText,items,type){
+    const section=document.createElement('section');section.className='health-list-section';
+    const head=document.createElement('div');head.className='health-list-head';
+    const h=document.createElement('h3');h.textContent=titleText;
+    const count=document.createElement('small');count.textContent=String(items.length);
+    head.append(h,count);
+    const list=document.createElement('div');list.className='health-item-list';
+    if(!items.length){const empty=document.createElement('p');empty.className='health-empty';empty.textContent=`No health ${type==='task'?'tasks':'habits'} yet. Add one from the ${type==='task'?'Tasks':'Habits'} page and choose Health as its category.`;list.append(empty);}
+    items.forEach(item=>{
+      const done=type==='task'?!!item.done:item.completedDates.includes(todayKey);
+      const row=document.createElement('article');row.className=`health-item${done?' is-done':''}`;
+      const check=document.createElement('button');check.type='button';check.className='health-item-check';check.textContent=done?'✓':'○';check.setAttribute('aria-label',done?'Mark incomplete':'Mark complete');
+      check.addEventListener('click',()=>{
+        if(type==='task')item.done=!item.done;
+        else {const dates=new Set(item.completedDates||[]);if(dates.has(todayKey))dates.delete(todayKey);else dates.add(todayKey);item.completedDates=[...dates].sort();item.done=dates.has(todayKey);}
+        save();openPanel('health');
+      });
+      const details=document.createElement('div');details.className='health-item-details';
+      const name=document.createElement('b');name.textContent=item.text||item.title||'Untitled';
+      const meta=document.createElement('small');meta.textContent=type==='task'?`Task${item.dueDate?' · Due '+item.dueDate:''}`:'Daily routine';
+      details.append(name,meta);row.append(check,details);list.append(row);
+    });
+    section.append(head,list);return section;
+  }
+  const shortcuts=document.createElement('div');shortcuts.className='health-shortcuts';
+  [['tasks','＋ Add health task'],['habits','＋ Add health habit']].forEach(([key,text])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',()=>openPanel(key));shortcuts.append(b);});
+  host.append(hero,overview,guide,shortcuts,section('Health tasks',healthTasks,'task'),section('Health habits',healthHabits,'habit'));
+}
+
+
+function renderGoalsPage(host) {
+  if(!Array.isArray(data.lifeGoals))data.lifeGoals=[];
+  const goals=data.lifeGoals;
+  const total=goals.length;
+  const completed=goals.filter(g=>g.status==='completed').length;
+  const active=total-completed;
+  const avg=total?Math.round(goals.reduce((s,g)=>s+goalProgress(g),0)/total):0;
+  function goalProgress(g){
+    const ms=Array.isArray(g.milestones)?g.milestones:[];
+    if(!ms.length)return g.status==='completed'?100:0;
+    return Math.round(ms.filter(m=>m.done).length/ms.length*100);
+  }
+  const summary=document.createElement('section');summary.className='goals-summary';
+  const copy=document.createElement('div');
+  const eyebrow=document.createElement('span');eyebrow.textContent='DREAM IT · PLAN IT · GROW';
+  const title=document.createElement('h3');title.textContent='Your goals, one step at a time';
+  const sub=document.createElement('p');sub.textContent=`${active} active · ${completed} completed`;
+  copy.append(eyebrow,title,sub);
+  const ring=document.createElement('div');ring.className='goals-summary-ring';ring.textContent=`${avg}%`;
+  summary.append(copy,ring);
+
+  const addSection=document.createElement('section');addSection.className='goals-section goals-create';
+  const addTitle=document.createElement('h3');addTitle.textContent='Create a goal';
+  const form=document.createElement('form');form.className='goals-form';
+  form.innerHTML=`
+    <label><span>Goal title</span><input name="title" maxlength="90" placeholder="e.g. Learn a new skill" required></label>
+    <div class="goals-form-row">
+      <label><span>Area</span><select name="area"><option>Personal</option><option>Study</option><option>Work</option><option>Health</option><option>Money</option><option>Creative</option><option>Other</option></select></label>
+      <label><span>Target date (optional)</span><input name="date" type="date"></label>
+    </div>
+    <label><span>Why is this important? (optional)</span><input name="reason" maxlength="160" placeholder="Write a short reason to remind yourself"></label>
+    <button class="primary-btn" type="submit">＋ Create goal</button>`;
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const fd=new FormData(form);const title=String(fd.get('title')||'').trim();if(!title)return;
+    goals.unshift({id:`goal-${Date.now()}`,title,area:String(fd.get('area')||'Personal'),targetDate:String(fd.get('date')||''),reason:String(fd.get('reason')||'').trim(),status:'active',milestones:[],createdAt:Date.now()});
+    save();openPanel('goals');showToast('Your new goal is ready. 🌱');
+  });
+  addSection.append(addTitle,form);
+
+  const listSection=document.createElement('section');listSection.className='goals-section';
+  const head=document.createElement('div');head.className='goals-section-head';
+  const listTitle=document.createElement('h3');listTitle.textContent='Your goal board';
+  const filter=document.createElement('select');filter.className='goals-filter';filter.setAttribute('aria-label','Filter goals');
+  [['all','All goals'],['active','In progress'],['completed','Completed']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;filter.append(o);});
+  head.append(listTitle,filter);
+  const list=document.createElement('div');list.className='goals-list';
+  function draw(){
+    list.replaceChildren();
+    const shown=goals.filter(g=>filter.value==='all'||g.status===filter.value);
+    if(!shown.length){const empty=document.createElement('div');empty.className='goals-empty';empty.textContent='No goals in this view yet. Add a goal and break it into small steps. 🌷';list.append(empty);return;}
+    shown.forEach(goal=>{
+      if(!Array.isArray(goal.milestones))goal.milestones=[];
+      const progress=goalProgress(goal);
+      const card=document.createElement('article');card.className=`goal-card${goal.status==='completed'?' is-completed':''}`;
+      const top=document.createElement('div');top.className='goal-card-top';
+      const info=document.createElement('div');info.className='goal-card-info';
+      const name=document.createElement('b');name.textContent=goal.title;
+      const meta=document.createElement('small');meta.textContent=`${goal.area||'Personal'}${goal.targetDate?' · Target '+goal.targetDate:''}`;
+      info.append(name,meta);
+      const percent=document.createElement('strong');percent.textContent=`${progress}%`;
+      top.append(info,percent);
+      const track=document.createElement('div');track.className='goal-track';const fill=document.createElement('span');fill.style.width=`${progress}%`;track.append(fill);
+      const why=document.createElement('p');why.className='goal-reason';why.textContent=goal.reason||'Keep taking small steps toward this goal.';
+      const milestoneHead=document.createElement('div');milestoneHead.className='goal-milestone-head';
+      const milestoneTitle=document.createElement('b');milestoneTitle.textContent='Milestones';
+      const addMilestone=document.createElement('button');addMilestone.type='button';addMilestone.textContent='+ Add step';
+      addMilestone.addEventListener('click',()=>{const raw=prompt('Milestone or next step');if(raw===null)return;const text=raw.trim();if(!text)return;goal.milestones.push({id:`ms-${Date.now()}`,text,done:false});goal.status='active';save();openPanel('goals');});
+      milestoneHead.append(milestoneTitle,addMilestone);
+      const milestoneList=document.createElement('div');milestoneList.className='goal-milestones';
+      if(!goal.milestones.length){const hint=document.createElement('small');hint.className='goal-no-milestones';hint.textContent='Break this goal into smaller steps.';milestoneList.append(hint);}
+      goal.milestones.forEach(ms=>{
+        const row=document.createElement('div');row.className='goal-milestone';
+        const check=document.createElement('input');check.type='checkbox';check.checked=!!ms.done;check.setAttribute('aria-label',`Complete ${ms.text}`);
+        check.addEventListener('change',()=>{ms.done=check.checked;goal.status=goal.milestones.length&&goal.milestones.every(m=>m.done)?'completed':'active';save();openPanel('goals');});
+        const text=document.createElement('span');text.textContent=ms.text;text.className=ms.done?'done':'';
+        const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',`Remove milestone ${ms.text}`);
+        remove.addEventListener('click',()=>{goal.milestones=goal.milestones.filter(m=>m.id!==ms.id);if(goal.status==='completed')goal.status='active';save();openPanel('goals');});
+        row.append(check,text,remove);milestoneList.append(row);
+      });
+      const actions=document.createElement('div');actions.className='goal-actions';
+      const complete=document.createElement('button');complete.type='button';complete.textContent=goal.status==='completed'?'Reopen goal':'Mark goal complete';
+      complete.addEventListener('click',()=>{goal.status=goal.status==='completed'?'active':'completed';save();openPanel('goals');});
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
+      edit.addEventListener('click',()=>{
+        const next=prompt('Goal title',goal.title);if(next===null)return;const clean=next.trim();if(!clean)return;
+        const date=prompt('Target date (YYYY-MM-DD, leave blank to clear)',goal.targetDate||'');if(date===null)return;
+        goal.title=clean;goal.targetDate=date.trim();save();openPanel('goals');
+      });
+      const remove=document.createElement('button');remove.type='button';remove.className='goal-remove';remove.textContent='×';remove.setAttribute('aria-label',`Delete ${goal.title}`);
+      remove.addEventListener('click',()=>{if(!confirm(`Delete "${goal.title}" and its milestones?`))return;data.lifeGoals=data.lifeGoals.filter(g=>g.id!==goal.id);save();openPanel('goals');});
+      actions.append(complete,edit,remove);
+      card.append(top,track,why,milestoneHead,milestoneList,actions);list.append(card);
+    });
+  }
+  filter.addEventListener('change',draw);draw();
+  listSection.append(head,list);
+  host.append(summary,addSection,listSection);
+}
+
 function renderFeaturePlaceholder(host, key) {
   const descriptions = {
     money: 'Wallet management, income and expense recording, and transaction history will be built in the Money milestone.',
@@ -764,23 +1643,119 @@ function renderFeaturePlaceholder(host, key) {
   status.textContent='Page design and its dedicated Bubu & Dudu sticker are connected. Feature controls are the next development step.';
   host.append(note,status);
 }
+
+function renderHabitsPage(host) {
+  const habits = Array.isArray(data.habits) ? data.habits : (data.habits = []);
+  const today = new Date();
+  const dateKey = (date) => {
+    const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,'0'), d = String(date.getDate()).padStart(2,'0');
+    return `${y}-${m}-${d}`;
+  };
+  const todayKey = dateKey(today);
+  const weekDays = Array.from({length:7},(_,i)=> {
+    const day = new Date(today); day.setDate(today.getDate()-6+i);
+    return { key: dateKey(day), label: day.toLocaleDateString(undefined,{weekday:'short'}), date: day.getDate() };
+  });
+  habits.forEach(habit => {
+    if (!Array.isArray(habit.completedDates)) habit.completedDates = habit.done ? [todayKey] : [];
+  });
+  const completedToday = habits.filter(h => h.completedDates.includes(todayKey)).length;
+  const percent = habits.length ? Math.round(completedToday/habits.length*100) : 0;
+
+  const intro = document.createElement('section'); intro.className='habits-welcome';
+  const copy = document.createElement('div');
+  const eyebrow = document.createElement('span'); eyebrow.className='habits-eyebrow'; eyebrow.textContent='SMALL STEPS, GENTLE GROWTH';
+  const heading = document.createElement('h3'); heading.textContent='Grow at your own pace';
+  const sub = document.createElement('p'); sub.textContent=`${completedToday} of ${habits.length} habits completed today`;
+  copy.append(eyebrow,heading,sub);
+  const plant = document.createElement('div'); plant.className='habits-plant'; plant.setAttribute('aria-hidden','true');
+  plant.textContent = percent===100 && habits.length ? '🌳' : percent>=50 ? '🌿' : percent>0 ? '🌱' : '🪴';
+  intro.append(copy,plant);
+
+  const progress = document.createElement('section'); progress.className='habits-progress-card';
+  const progressHead=document.createElement('div');progressHead.className='habits-progress-head';
+  const progressLabel=document.createElement('b');progressLabel.textContent="Today's garden";
+  const progressPct=document.createElement('strong');progressPct.textContent=`${percent}%`;
+  progressHead.append(progressLabel,progressPct);
+  const track=document.createElement('div');track.className='habits-progress-track';
+  const fill=document.createElement('span');fill.style.width=`${percent}%`;track.append(fill);
+  const week=document.createElement('div');week.className='habits-week';
+  weekDays.forEach(day=>{
+    const cell=document.createElement('div');cell.className='habits-week-day';
+    const mark=document.createElement('span');mark.className='habits-week-mark';
+    const count=habits.filter(h=>h.completedDates.includes(day.key)).length;
+    mark.classList.toggle('has-progress',count>0);
+    mark.classList.toggle('is-full',habits.length>0 && count===habits.length);
+    mark.textContent=count===0?'·':count===habits.length?'✓':String(count);
+    const label=document.createElement('small');label.textContent=day.label;
+    const date=document.createElement('small');date.textContent=String(day.date);
+    cell.append(mark,label,date);week.append(cell);
+  });
+  progress.append(progressHead,track,week);
+
+  const addCard=document.createElement('section');addCard.className='habits-add-card';
+  const addTitle=document.createElement('h3');addTitle.textContent='Plant a new habit';
+  const form=document.createElement('form');form.className='habits-add-form';
+  form.innerHTML='<input name="habitName" maxlength="90" placeholder="e.g. Read for 10 minutes" aria-label="Habit name" required><select name="category" aria-label="Habit category"><option>Personal</option><option>Health</option><option>Study</option><option>Work</option><option>Home</option><option>Mindfulness</option></select><button class="primary-btn" type="submit">＋ Add habit</button>';
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const values=new FormData(form);const text=String(values.get('habitName')||'').trim();if(!text)return;
+    habits.push({id:Date.now(),text,category:String(values.get('category')||'Personal'),done:false,completedDates:[]});
+    save();openPanel('habits');showToast('A new habit has been planted. 🌱');
+  });
+  addCard.append(addTitle,form);
+
+  const listSection=document.createElement('section');listSection.className='habits-list-section';
+  const listHeading=document.createElement('div');listHeading.className='habits-list-heading';
+  const listTitle=document.createElement('h3');listTitle.textContent='Your growing habits';
+  const count=document.createElement('span');count.textContent=`${habits.length} ${habits.length===1?'habit':'habits'}`;
+  listHeading.append(listTitle,count);
+  const list=document.createElement('div');list.className='habits-list';
+  if(!habits.length){const empty=document.createElement('div');empty.className='habits-empty';empty.textContent='Your garden is ready. Add one small routine to begin. 🌷';list.append(empty);}
+  habits.forEach(habit=>{
+    const done=habit.completedDates.includes(todayKey);
+    const card=document.createElement('article');card.className=`habit-card${done?' is-done':''}`;
+    const toggle=document.createElement('button');toggle.type='button';toggle.className='habit-check';toggle.textContent=done?'✓':'○';toggle.setAttribute('aria-label',`${done?'Unmark':'Complete'} ${habit.text}`);
+    toggle.addEventListener('click',()=>{
+      const dates=new Set(habit.completedDates||[]);
+      if(dates.has(todayKey))dates.delete(todayKey);else dates.add(todayKey);
+      habit.completedDates=[...dates].sort();habit.done=dates.has(todayKey);save();openPanel('habits');
+    });
+    const detail=document.createElement('div');detail.className='habit-card-detail';
+    const name=document.createElement('b');name.textContent=habit.text;
+    const meta=document.createElement('small');meta.textContent=habit.category||'Personal';
+    const streak=document.createElement('small');
+    let streakCount=0;let cursor=new Date(today);
+    while(habit.completedDates.includes(dateKey(cursor))){streakCount++;cursor.setDate(cursor.getDate()-1);}
+    streak.textContent=`${streakCount} day${streakCount===1?'':'s'} in a row`;
+    detail.append(name,meta,streak);
+    const actions=document.createElement('div');actions.className='habit-actions';
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>{
+      const updated=prompt('Edit habit name',habit.text);if(updated===null)return;const clean=updated.trim();if(!clean)return;habit.text=clean;save();openPanel('habits');
+    });
+    const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',`Delete ${habit.text}`);
+    remove.addEventListener('click',()=>{if(!confirm(`Remove "${habit.text}"?`))return;data.habits=data.habits.filter(item=>item.id!==habit.id);save();openPanel('habits');});
+    actions.append(edit,remove);card.append(toggle,detail,actions);list.append(card);
+  });
+  listSection.append(listHeading,list);
+  host.append(intro,progress,addCard,listSection);
+}
+
 function renderIndividualPage(host, key) {
   renderPageHero(host,key);
   const body=document.createElement('div');body.className='page-feature-body';
-  if(key==='calendar') renderCalendar(body);
+  if(key==='money') renderMoneyPage(body);
+  else if(key==='savings') renderSavingsPage(body);
+  else if(key==='debt') renderDebtPage(body);
+  else if(key==='health') renderHealthPage(body);
+  else if(key==='goals') renderGoalsPage(body);
+  else if(key==='calendar') renderCalendar(body);
   else if(key==='tasks') renderTasksPage(body);
-  else if(key==='habits') body.append(makeCollection('Your habits',data.habits,'habit'));
-  else if(key==='schedules') {
-    const form=document.createElement('form');form.className='inline-form';
-    form.innerHTML='<input name="time" placeholder="Time (e.g. 2:30 PM)" aria-label="Activity time" required><input name="activity" placeholder="Add an activity" aria-label="Activity" required><button class="primary-btn">Add</button>';
-    form.addEventListener('submit',e=>{
-      e.preventDefault();const values=new FormData(form);
-      data.schedule.push({id:Date.now(),time:String(values.get('time')).trim(),text:String(values.get('activity')).trim(),done:false});
-      save();openPanel('schedules');showToast('Activity added to your schedule!');
-    });
-    body.append(form,makeSchedule());
-  } else if(key==='notes') renderNotes(body);
+  else if(key==='habits') renderHabitsPage(body);
+  else if(key==='schedules') renderSchedulesPage(body); else if(key==='notes') renderNotes(body);
   else if(key==='journalPage') renderJournalPage(body);
+  else if(key==='bible') renderBiblePage(body);
+  else if(key==='reports') renderReportsPage(body);
+  else if(key==='levelUp') renderLevelUpPage(body);
   else renderFeaturePlaceholder(body,key);
   host.append(body);
 }
@@ -797,7 +1772,7 @@ function openPanel(view) {
     const navView = button.dataset.view;
     const activeGroup = ['calendar','tasks','schedules','habits'].includes(view) ? 'plan'
       : ['notes','journalPage','bible'].includes(view) ? 'journal'
-      : ['money','savings','debt','health','goals','settings'].includes(view) ? 'more' : view;
+      : ['money','savings','debt','health','goals','reports','levelUp','settings'].includes(view) ? 'more' : view;
     button.classList.toggle('active', navView === activeGroup);
   });
   if (isHome) return;
@@ -890,8 +1865,42 @@ function renderSettings(host) {
   const statusTitle = document.createElement('strong'); statusTitle.textContent = 'On-device storage';
   const statusText = document.createElement('p'); statusText.textContent = 'Tasks, habits, schedules, and journal entries are saved in this browser on this device. Cloud sync and account sign-in are not included in this build yet.';
   storage.append(statusTitle, statusText);
-  const exportButton = document.createElement('button'); exportButton.className = 'primary-btn settings-export'; exportButton.type = 'button'; exportButton.textContent = 'Export data backup'; exportButton.addEventListener('click', exportData);
-  dataGroup.append(storage, exportButton); host.append(dataGroup);
+  const exportButton = document.createElement('button'); exportButton.className = 'primary-btn settings-export'; exportButton.type = 'button'; exportButton.textContent = 'Download backup'; exportButton.addEventListener('click', exportData);
+  const importLabel = document.createElement('label'); importLabel.className = 'settings-import-label'; importLabel.textContent = 'Restore from backup file';
+  const importInput = document.createElement('input'); importInput.type = 'file'; importInput.accept = '.json,application/json'; importInput.setAttribute('aria-label','Choose AlphaLifaLouge backup JSON file');
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files && importInput.files[0]; if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const restored = parsed && parsed.format === 'AlphaLifaLouge-backup' ? parsed.data : parsed;
+      if (!restored || typeof restored !== 'object' || Array.isArray(restored) ||
+          !['tasks','habits','schedule','journal','notes','wallets','transactions','calendarEntries','lifeGoals'].some(key => Array.isArray(restored[key]))) {
+        throw new Error('This file does not look like an AlphaLifaLouge backup.');
+      }
+      if (!confirm('Restore this backup? Current app data on this device will be replaced.')) { importInput.value=''; return; }
+      const defaults=cloneDefaults();
+      data={...defaults,...restored};
+      if (parsed.format === 'AlphaLifaLouge-backup' && parsed.preferences && typeof parsed.preferences === 'object') {
+        preferences={...defaultPreferences,...parsed.preferences};
+        savePreferences();
+      }
+      save(); renderAll(); setDayScene(); openPanel('settings'); showToast('Backup restored successfully.');
+    } catch(error) { alert(error.message || 'Could not restore this backup.'); }
+    importInput.value='';
+  });
+  importLabel.append(importInput);
+  const restoreHelp=document.createElement('p');restoreHelp.className='settings-help';restoreHelp.textContent='Restoring replaces the data currently stored in this browser. Choose a backup JSON file you previously exported.';
+  const danger=document.createElement('section');danger.className='settings-danger';
+  const dangerTitle=document.createElement('h3');dangerTitle.textContent='Reset app data';
+  const dangerText=document.createElement('p');dangerText.textContent='Permanently clears this app’s saved records from this browser and returns the app data to its starter state. This does not delete a downloaded backup.';
+  const resetButton=document.createElement('button');resetButton.type='button';resetButton.className='settings-reset';resetButton.textContent='Reset all app data';
+  resetButton.addEventListener('click',()=>{
+    const confirmation=prompt('Type RESET to clear all AlphaLifaLouge records stored in this browser.');
+    if(confirmation!=='RESET'){if(confirmation!==null)showToast('Reset cancelled.');return;}
+    data=cloneDefaults();save();renderAll();openPanel('settings');showToast('App data has been reset.');
+  });
+  danger.append(dangerTitle,dangerText,resetButton);
+  dataGroup.append(storage, exportButton, importLabel, restoreHelp, danger); host.append(dataGroup);
 
   const about = makeSettingsGroup('About AlphaLifaLouge', 'A small home for planning, living, learning, and remembering.');
   const version = document.createElement('div'); version.className = 'version-row';
@@ -920,9 +1929,10 @@ function recordTimeIn() {
   data.timeIns.push(stamp); save(); setDayScene(); showToast(`Time in saved at ${stamp}`);
 }
 function exportData() {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const backup = { format: 'AlphaLifaLouge-backup', version: APP_VERSION, exportedAt: new Date().toISOString(), preferences, data };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement('a'); link.href = url; link.download = 'alpha-lifa-lounge-backup.json'; link.click();
+  const link = document.createElement('a'); link.href = url; link.download = `alpha-lifa-lounge-backup-${new Date().toISOString().slice(0,10)}.json`; link.click();
   URL.revokeObjectURL(url); showToast('Your backup is ready!');
 }
 

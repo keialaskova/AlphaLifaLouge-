@@ -1,6 +1,14 @@
-AlphaLifaLouge V14
+# AlphaLifaLouge V30
 
-Homepage: restored to the approved V12 structure and artwork, with only the approved AlphaLifaLouge branding and cache version updated.
-Settings: dedicated in-app Settings page with Automatic/Manual scene mode, Light/Blue Sky/Green Nature/Night palettes, and Balanced/Reduced/Off decorative animation settings.
+## V30 Settings improvements
+- Updated backup export to include app records and appearance preferences in a dated JSON file.
+- Added restore from a previously exported JSON backup. Restore asks for confirmation before replacing current browser data.
+- Added a reset control that requires typing RESET before clearing app records from this browser.
+- Reset preserves appearance preferences and does not delete downloaded backup files.
+- Existing appearance controls remain: automatic/manual garden scene, color theme, and animation intensity.
 
-Deploy this folder as the website root. Do not omit the assets directory.
+## Storage and safety notes
+- App records are stored locally in this browser/device. No cloud sync or account-based recovery is implemented.
+- Export a backup before resetting or changing devices.
+- Restoring replaces current local app data.
+- Full browser/device QA has not been performed.

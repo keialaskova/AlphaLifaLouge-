@@ -1020,3 +1020,430 @@ body[data-color-theme="night"] .tasks-add-form input,body[data-color-theme="nigh
   .tasks-section-heading { align-items:flex-start; flex-direction:column; }
   .tasks-search { max-width:none; }
 }
+
+
+/* V18 Schedules: calm three-part daily timeline, distinct from task checklists. */
+.schedule-day-intro,.schedule-form-card,.schedule-period {
+  border:1px solid rgba(255,255,255,.9); border-radius:19px;
+  background:rgba(255,255,255,.82); box-shadow:0 4px 13px rgba(115,77,94,.055);
+}
+.schedule-day-intro {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;
+  background:linear-gradient(110deg,rgba(255,240,226,.94),rgba(255,233,240,.88));
+}
+.schedule-eyebrow { color:#b18470;font-size:9px;font-weight:900;letter-spacing:1.3px; }
+.schedule-day-intro h3 { margin:2px 0 1px;color:#68505a;font:800 24px "Baloo 2",Nunito,sans-serif; }
+.schedule-day-intro p { margin:0;color:#a38a88;font-size:11px;font-weight:800; }
+.schedule-count { display:grid;justify-items:center;min-width:78px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.72); }
+.schedule-count b { color:#bd8b70;font:800 23px "Baloo 2",Nunito,sans-serif; }
+.schedule-count small { color:#a48b83;font-size:9px;font-weight:900;text-align:center; }
+.schedule-form-card { padding:15px; }
+.schedule-form-card h3 { margin:0 0 12px;color:#6d5260;font:800 18px "Baloo 2",Nunito,sans-serif; }
+.schedule-add-form { display:grid;gap:9px; }
+.schedule-add-form label { display:grid;gap:4px;min-width:0;color:#987e88;font-size:10px;font-weight:900; }
+.schedule-add-form input,.schedule-add-form select {
+  width:100%;min-width:0;padding:10px 11px;border:1px solid #ecd9df;border-radius:11px;
+  background:#fffdfb;color:#684e5b;font:700 12px Nunito,sans-serif;
+}
+.schedule-form-row { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end; }
+.schedule-form-row .primary-btn { min-height:38px;white-space:nowrap; }
+.schedule-timeline { display:grid;gap:12px; }
+.schedule-period { overflow:hidden;padding:0 14px 12px; }
+.schedule-period-heading { display:flex;align-items:center;gap:10px;margin:0 -14px 4px;padding:12px 14px;background:linear-gradient(90deg,#fff0e5,#fff8f3); }
+.schedule-period.afternoon .schedule-period-heading { background:linear-gradient(90deg,#edf5fb,#f7fbff); }
+.schedule-period.evening .schedule-period-heading { background:linear-gradient(90deg,#f0eafa,#faf7ff); }
+.schedule-period-icon { display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:13px;background:rgba(255,255,255,.8);color:#c18e69;font-size:21px; }
+.schedule-period.afternoon .schedule-period-icon { color:#7899b5; }
+.schedule-period.evening .schedule-period-icon { color:#9b83b8; }
+.schedule-period-heading h4 { margin:0;color:#705969;font:800 17px "Baloo 2",Nunito,sans-serif; }
+.schedule-period-heading small { color:#aa9198;font-size:10px;font-weight:800; }
+.schedule-period-range { margin-left:auto;color:#a78c91;font-size:9px;font-weight:900;white-space:nowrap; }
+.schedule-period-list { display:grid;gap:7px;padding-top:6px; }
+.schedule-activity { display:flex;align-items:center;gap:12px;padding:10px 9px;border:1px solid #f0e6e9;border-radius:13px;background:rgba(255,255,255,.68); }
+.schedule-time-rail { display:grid;gap:2px;min-width:76px;padding-right:10px;border-right:2px solid #efd6df; }
+.schedule-time-rail b { color:#806276;font-size:12px;font-weight:900; }
+.schedule-time-rail small { color:#b39aa5;font-size:9px;font-weight:800; }
+.schedule-activity-detail { display:grid;gap:5px;flex:1;min-width:0; }
+.schedule-activity-detail > b { color:#705565;font-size:12px;overflow-wrap:anywhere; }
+.schedule-category { width:max-content;max-width:100%;padding:3px 7px;border-radius:99px;background:#f8eef2;color:#a0788c;font-size:9px;font-weight:900; }
+.schedule-activity-actions { display:flex;align-items:center;gap:4px; }
+.schedule-activity-actions button { padding:6px 8px;border:0;border-radius:8px;background:#f8eef2;color:#a16f88;font-size:10px;font-weight:900;cursor:pointer; }
+.schedule-activity-actions button:last-child { padding:4px 7px;background:transparent;font-size:18px; }
+.schedule-activity.is-done { opacity:.62; }
+.schedule-activity.is-done .schedule-activity-detail > b { text-decoration:line-through; }
+.schedule-empty { margin:0;padding:12px 5px;color:#b39da7;font-size:11px;font-weight:800; }
+body[data-color-theme="blue"] .schedule-day-intro,body[data-color-theme="blue"] .schedule-form-card,body[data-color-theme="blue"] .schedule-period { background:rgba(246,250,255,.91); }
+body[data-color-theme="green"] .schedule-day-intro,body[data-color-theme="green"] .schedule-form-card,body[data-color-theme="green"] .schedule-period { background:rgba(247,251,242,.91); }
+body[data-color-theme="night"] .schedule-day-intro,body[data-color-theme="night"] .schedule-form-card,body[data-color-theme="night"] .schedule-period,body[data-color-theme="night"] .schedule-activity { background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24); }
+body[data-color-theme="night"] .schedule-day-intro h3,body[data-color-theme="night"] .schedule-form-card h3,body[data-color-theme="night"] .schedule-period-heading h4,body[data-color-theme="night"] .schedule-time-rail b,body[data-color-theme="night"] .schedule-activity-detail > b { color:var(--ink); }
+body[data-color-theme="night"] .schedule-add-form input,body[data-color-theme="night"] .schedule-add-form select { background:rgba(255,255,255,.07);color:var(--ink); }
+@media(max-width:650px) {
+ .schedule-form-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .schedule-form-row .primary-btn { grid-column:1/-1; }
+ .schedule-day-intro { padding:14px; }
+ .schedule-period-range { font-size:8px; }
+ .schedule-activity { gap:8px;padding:9px 6px; }
+ .schedule-time-rail { min-width:66px;padding-right:7px; }
+ .schedule-activity-actions button { padding:6px; }
+}
+
+
+/* V19 Habits: a gentle habit garden with weekly consistency markers. */
+.habits-welcome,.habits-progress-card,.habits-add-card,.habits-list-section {
+  border:1px solid rgba(255,255,255,.9);border-radius:20px;background:rgba(255,255,255,.84);
+  box-shadow:0 4px 14px rgba(115,77,94,.055);
+}
+.habits-welcome {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;background:linear-gradient(115deg,rgba(239,248,226,.96),rgba(255,241,235,.92));}
+.habits-eyebrow {color:#8a9e78;font-size:9px;font-weight:900;letter-spacing:1.2px;}
+.habits-welcome h3 {margin:3px 0;color:#5f7559;font:800 23px "Baloo 2",Nunito,sans-serif;}
+.habits-welcome p {margin:0;color:#8b9a82;font-size:11px;font-weight:800;}
+.habits-plant {display:grid;place-items:center;flex:none;width:72px;height:72px;border-radius:23px;background:rgba(255,255,255,.68);font-size:39px;animation:habitFloat 3.5s ease-in-out infinite;}
+@keyframes habitFloat {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.habits-progress-card,.habits-add-card,.habits-list-section {padding:15px;}
+.habits-progress-head,.habits-list-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.habits-progress-head b,.habits-list-heading h3,.habits-add-card h3 {margin:0;color:#6d8062;font:800 17px "Baloo 2",Nunito,sans-serif;}
+.habits-progress-head strong {color:#91a77d;font:800 22px "Baloo 2",Nunito,sans-serif;}
+.habits-progress-track {height:9px;margin:10px 0 13px;overflow:hidden;border-radius:99px;background:#edf1e7;}
+.habits-progress-track span {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a8c58f,#d2dca4);transition:width .35s ease;}
+.habits-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;}
+.habits-week-day {display:grid;justify-items:center;gap:4px;padding:7px 2px;border-radius:12px;background:#f8faf4;}
+.habits-week-day small {color:#9ba58e;font-size:9px;font-weight:800;}
+.habits-week-mark {display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#edf0e9;color:#a5ad9d;font-size:11px;font-weight:900;}
+.habits-week-mark.has-progress {background:#e4efd9;color:#789567;}
+.habits-week-mark.is-full {background:#a9c795;color:white;}
+.habits-add-card h3 {margin-bottom:11px;}
+.habits-add-form {display:grid;grid-template-columns:minmax(0,1fr) 135px auto;gap:8px;}
+.habits-add-form input,.habits-add-form select {min-width:0;width:100%;padding:11px;border:1px solid #e2eadb;border-radius:11px;background:#fcfdf9;color:#63735d;font:700 11px Nunito,sans-serif;}
+.habits-add-form .primary-btn {white-space:nowrap;}
+.habits-list-heading {margin-bottom:10px;}
+.habits-list-heading span {color:#9baa8e;font-size:10px;font-weight:900;}
+.habits-list {display:grid;gap:8px;}
+.habit-card {display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #e9eee3;border-radius:15px;background:rgba(251,253,248,.9);}
+.habit-card.is-done {background:#f4f8ef;}
+.habit-check {display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #dce8d3;border-radius:12px;background:#fff;color:#8aa878;font-size:18px;font-weight:900;cursor:pointer;}
+.habit-card.is-done .habit-check {background:#a8c694;color:white;border-color:#a8c694;}
+.habit-card-detail {display:grid;gap:3px;flex:1;min-width:0;}
+.habit-card-detail b {color:#687a60;font-size:12px;overflow-wrap:anywhere;}
+.habit-card-detail small {color:#9baa91;font-size:9px;font-weight:800;}
+.habit-card-detail small:last-child {color:#b29b87;}
+.habit-card.is-done .habit-card-detail b {text-decoration:line-through;opacity:.7;}
+.habit-actions {display:flex;align-items:center;gap:4px;}
+.habit-actions button {padding:6px 8px;border:0;border-radius:8px;background:#edf4e7;color:#7d956e;font-size:10px;font-weight:900;cursor:pointer;}
+.habit-actions button:last-child {background:transparent;color:#b78b9b;font-size:18px;}
+.habits-empty {padding:23px 12px;border:1px dashed #dce8d3;border-radius:14px;color:#9aaa91;text-align:center;font-size:11px;font-weight:800;}
+body[data-color-theme="blue"] .habits-welcome,body[data-color-theme="blue"] .habits-progress-card,body[data-color-theme="blue"] .habits-add-card,body[data-color-theme="blue"] .habits-list-section {background:rgba(246,250,255,.92);}
+body[data-color-theme="green"] .habits-welcome,body[data-color-theme="green"] .habits-progress-card,body[data-color-theme="green"] .habits-add-card,body[data-color-theme="green"] .habits-list-section {background:rgba(247,251,242,.93);}
+body[data-color-theme="night"] .habits-welcome,body[data-color-theme="night"] .habits-progress-card,body[data-color-theme="night"] .habits-add-card,body[data-color-theme="night"] .habits-list-section,body[data-color-theme="night"] .habit-card {background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24);}
+body[data-color-theme="night"] .habits-welcome h3,body[data-color-theme="night"] .habits-progress-head b,body[data-color-theme="night"] .habits-list-heading h3,body[data-color-theme="night"] .habit-card-detail b {color:var(--ink);}
+body[data-color-theme="night"] .habits-add-form input,body[data-color-theme="night"] .habits-add-form select {background:rgba(255,255,255,.07);color:var(--ink);}
+body[data-animation="off"] .habits-plant {animation:none;}
+@media(max-width:650px) {
+ .habits-welcome {padding:14px;}
+ .habits-plant {width:58px;height:58px;font-size:32px;}
+ .habits-add-form {grid-template-columns:minmax(0,1fr) minmax(95px,125px);}
+ .habits-add-form .primary-btn {grid-column:1/-1;}
+ .habit-card {gap:7px;padding:9px 7px;}
+ .habit-actions button {padding:6px;}
+}
+
+
+/* V20 Money: wallet overview, transaction entry and auditable history. */
+.money-overview,.money-section {padding:16px;border:1px solid rgba(255,255,255,.9);border-radius:19px;background:rgba(255,255,255,.86);box-shadow:0 4px 14px rgba(115,77,94,.05);}
+.money-overview {background:linear-gradient(120deg,#f0f7e9,#fff2f0);}
+.money-overview-head {display:grid;gap:5px;}
+.money-overview-head span {color:#87977c;font-size:9px;font-weight:900;letter-spacing:1.1px;}
+.money-overview-head strong {color:#617b59;font:800 27px "Baloo 2",Nunito,sans-serif;}
+.money-mini-stats {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
+.money-mini-stat {display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.7);}
+.money-mini-stat small {color:#9aa58e;font-size:10px;font-weight:800;}
+.money-mini-stat b {color:#78936e;font-size:13px;}
+.money-mini-stat.expense b {color:#c28c9b;}
+.money-section {margin-top:12px;}
+.money-section-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.money-section-head h3,.money-entry-section h3 {margin:0;color:#6d8062;font:800 17px "Baloo 2",Nunito,sans-serif;}
+.money-text-btn {padding:7px 10px;border:0;border-radius:9px;background:#edf4e7;color:#78936b;font-size:10px;font-weight:900;cursor:pointer;}
+.money-wallet-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+.money-wallet-card {display:grid;gap:9px;min-width:0;padding:12px;border:1px solid #e8eee2;border-radius:15px;background:#fbfdf8;}
+.money-wallet-top {display:flex;align-items:center;gap:7px;min-width:0;}
+.money-wallet-icon {display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:10px;background:#eef4e8;font-size:15px;}
+.money-wallet-top b {overflow:hidden;color:#74836c;font-size:11px;text-overflow:ellipsis;}
+.money-wallet-card>strong {color:#627b59;font-size:15px;overflow-wrap:anywhere;}
+.money-form {display:grid;gap:11px;margin-top:12px;}
+.money-type-switch {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:12px;background:#f1f4ed;}
+.money-type-switch label {cursor:pointer;}
+.money-type-switch input {position:absolute;opacity:0;pointer-events:none;}
+.money-type-switch span {display:block;padding:9px 4px;border-radius:9px;color:#8d9a83;text-align:center;font-size:10px;font-weight:900;}
+.money-type-switch input:checked+span {background:white;color:#718b64;box-shadow:0 2px 7px rgba(70,90,60,.08);}
+.money-field {display:grid;gap:5px;min-width:0;}
+.money-field>span {color:#87977c;font-size:10px;font-weight:900;}
+.money-field input,.money-field select,.money-filter {width:100%;min-width:0;padding:10px;border:1px solid #e4ebdf;border-radius:10px;background:#fcfdf9;color:#687b60;font:700 11px Nunito,sans-serif;}
+.money-form-row {display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.money-submit {width:100%;min-height:42px;}
+.money-filter {width:auto;max-width:120px;padding:7px 9px;}
+.money-transaction-list {display:grid;gap:7px;}
+.money-transaction {display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #edf0e9;border-radius:13px;background:#fcfdf9;}
+.money-tx-icon {display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:11px;background:#edf4e8;color:#7f9b70;font-size:19px;font-weight:900;}
+.money-tx-icon.expense {background:#fbefef;color:#c28c9b;}
+.money-tx-icon.transfer {background:#eef2fb;color:#8498c0;}
+.money-tx-details {display:grid;gap:3px;flex:1;min-width:0;}
+.money-tx-details b {overflow:hidden;color:#6c7e64;font-size:11px;text-overflow:ellipsis;white-space:nowrap;}
+.money-tx-details small {color:#9ba58f;font-size:9px;}
+.money-transaction>strong {font-size:11px;white-space:nowrap;}
+.money-transaction>strong.income {color:#7b9a6b;}
+.money-transaction>strong.expense {color:#c28c9b;}
+.money-transaction>strong.transfer {color:#8295ba;}
+.money-delete {border:0;background:transparent;color:#b88e9d;font-size:18px;cursor:pointer;}
+.money-empty {padding:22px 12px;border:1px dashed #dfe8d8;border-radius:13px;color:#9aa78f;text-align:center;font-size:11px;font-weight:800;}
+body[data-color-theme="night"] .money-overview,body[data-color-theme="night"] .money-section,body[data-color-theme="night"] .money-wallet-card,body[data-color-theme="night"] .money-transaction {background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24);}
+body[data-color-theme="night"] .money-overview-head strong,body[data-color-theme="night"] .money-section-head h3,body[data-color-theme="night"] .money-entry-section h3,body[data-color-theme="night"] .money-wallet-top b,body[data-color-theme="night"] .money-wallet-card>strong,body[data-color-theme="night"] .money-tx-details b {color:var(--ink);}
+body[data-color-theme="night"] .money-field input,body[data-color-theme="night"] .money-field select,body[data-color-theme="night"] .money-filter {background:rgba(255,255,255,.07);color:var(--ink);}
+body[data-color-theme="night"] .money-type-switch {background:rgba(255,255,255,.07);}
+body[data-color-theme="night"] .money-type-switch input:checked+span {background:rgba(255,255,255,.12);color:var(--ink);}
+@media(max-width:620px){.money-wallet-grid{grid-template-columns:1fr 1fr}.money-wallet-card:last-child:nth-child(odd){grid-column:1/-1}.money-form-row{grid-template-columns:1fr}.money-overview-head strong{font-size:24px}}
+
+
+/* V21 Savings: goal cards and contribution history. */
+.savings-summary,.savings-section {padding:16px;border:1px solid rgba(255,255,255,.9);border-radius:19px;background:rgba(255,255,255,.87);box-shadow:0 4px 14px rgba(115,77,94,.05);}
+.savings-summary {background:linear-gradient(120deg,#eff7e8,#fff1f2);display:grid;gap:5px;}
+.savings-summary>span {color:#8b9c7e;font-size:9px;font-weight:900;letter-spacing:1px;}
+.savings-summary h3,.savings-section h3 {margin:0;color:#6d8062;font:800 17px "Baloo 2",Nunito,sans-serif;}
+.savings-summary>strong {color:#617b59;font:800 28px "Baloo 2",Nunito,sans-serif;}
+.savings-summary>small {color:#94a18a;font-size:10px;font-weight:800;}
+.savings-summary-stats {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.savings-summary-stats>div {display:grid;gap:3px;padding:10px;border-radius:12px;background:rgba(255,255,255,.68);}
+.savings-summary-stats small,.savings-section-head span {color:#98a48d;font-size:9px;font-weight:800;}
+.savings-summary-stats b {color:#78936e;font-size:13px;}
+.savings-section {margin-top:12px;}
+.savings-section>h3 {margin-bottom:11px;}
+.savings-form {display:grid;gap:10px;margin-top:12px;}
+.savings-form label {display:grid;gap:5px;min-width:0;}
+.savings-form label>span {color:#87977c;font-size:10px;font-weight:900;}
+.savings-form input {width:100%;min-width:0;padding:10px;border:1px solid #e4ebdf;border-radius:10px;background:#fcfdf9;color:#687b60;font:700 11px Nunito,sans-serif;}
+.savings-form-row {display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.savings-form .primary-btn {width:100%;min-height:40px;}
+.savings-section-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
+.savings-goal-list {display:grid;gap:9px;}
+.savings-goal-card {padding:13px;border:1px solid #e8eee2;border-radius:15px;background:#fbfdf8;}
+.savings-goal-top,.savings-amounts {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.savings-goal-top b {color:#6e8065;font-size:12px;overflow-wrap:anywhere;}
+.savings-goal-top strong {color:#91a77d;font:800 18px "Baloo 2",Nunito,sans-serif;}
+.savings-track {height:9px;margin:10px 0 7px;overflow:hidden;border-radius:99px;background:#edf1e7;}
+.savings-track span {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a8c58f,#d2dca4);transition:width .35s ease;}
+.savings-amounts b {color:#78936e;font-size:12px;}
+.savings-amounts small,.savings-remaining,.savings-date {color:#9aa58e;font-size:9px;font-weight:800;}
+.savings-remaining {display:block;margin-top:5px;color:#b18f9b;}
+.savings-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px;}
+.savings-actions button:not(.primary-btn),.savings-remove {padding:7px 9px;border:0;border-radius:9px;background:#edf4e7;color:#7d956e;font-size:10px;font-weight:900;cursor:pointer;}
+.savings-actions .primary-btn {padding:8px 11px;font-size:10px;}
+.savings-actions .savings-remove {margin-left:auto;background:transparent;color:#b88e9d;font-size:17px;}
+.savings-empty {padding:22px 12px;border:1px dashed #dfe8d8;border-radius:13px;color:#9aa78f;text-align:center;font-size:11px;font-weight:800;}
+body[data-color-theme="night"] .savings-summary,body[data-color-theme="night"] .savings-section,body[data-color-theme="night"] .savings-goal-card {background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24);}
+body[data-color-theme="night"] .savings-summary h3,body[data-color-theme="night"] .savings-section h3,body[data-color-theme="night"] .savings-goal-top b {color:var(--ink);}
+body[data-color-theme="night"] .savings-form input {background:rgba(255,255,255,.07);color:var(--ink);}
+@media(max-width:620px){.savings-form-row{grid-template-columns:1fr}.savings-summary>strong{font-size:25px}}
+
+
+/* V22 Debt Tracker: category labels, installment plans, and payment history. */
+.debt-summary,.debt-section {padding:16px;border:1px solid rgba(255,255,255,.9);border-radius:19px;background:rgba(255,255,255,.87);box-shadow:0 4px 14px rgba(115,77,94,.05);}
+.debt-summary {display:grid;gap:5px;background:linear-gradient(120deg,#f0f6e9,#fff0f1);}
+.debt-summary>span {color:#8b9c7e;font-size:9px;font-weight:900;letter-spacing:1px;}
+.debt-summary h3,.debt-section h3 {margin:0;color:#6d8062;font:800 17px "Baloo 2",Nunito,sans-serif;}
+.debt-summary>strong {color:#617b59;font:800 28px "Baloo 2",Nunito,sans-serif;}
+.debt-summary>small {color:#94a18a;font-size:10px;font-weight:800;}
+.debt-summary-stats {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.debt-summary-stats>div {display:grid;gap:3px;padding:10px;border-radius:12px;background:rgba(255,255,255,.68);}
+.debt-summary-stats small,.debt-section-head select {color:#98a48d;font-size:9px;font-weight:800;}
+.debt-summary-stats b {color:#78936e;font-size:13px;}
+.debt-section {margin-top:12px;}
+.debt-section>h3 {margin-bottom:11px;}
+.debt-form {display:grid;gap:10px;margin-top:12px;}
+.debt-form label {display:grid;gap:5px;min-width:0;}
+.debt-form label>span {color:#87977c;font-size:10px;font-weight:900;}
+.debt-form input,.debt-form select,.debt-filter {width:100%;min-width:0;padding:10px;border:1px solid #e4ebdf;border-radius:10px;background:#fcfdf9;color:#687b60;font:700 11px Nunito,sans-serif;}
+.debt-form-row {display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.debt-form .primary-btn {width:100%;min-height:40px;}
+.debt-category-tools {display:grid;gap:8px;margin-top:12px;padding:12px 14px;border:1px solid #e8eee2;border-radius:15px;background:rgba(255,255,255,.78);}
+.debt-category-tools>span {color:#87977c;font-size:10px;font-weight:900;}
+.debt-category-chips {display:flex;flex-wrap:wrap;gap:6px;}
+.debt-category-chips span {padding:5px 9px;border-radius:99px;background:#edf4e7;color:#7d956e;font-size:9px;font-weight:900;}
+.debt-category-tools>button {justify-self:start;border:0;background:transparent;color:#80996f;font-size:10px;font-weight:900;cursor:pointer;}
+.debt-section-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
+.debt-filter {width:auto;max-width:120px;padding:7px 9px;}
+.debt-list {display:grid;gap:9px;}
+.debt-card {padding:13px;border:1px solid #e8eee2;border-radius:15px;background:#fbfdf8;}
+.debt-card-top,.debt-amounts,.debt-progress-label {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.debt-card-title {display:grid;gap:3px;min-width:0;}
+.debt-card-title b {color:#6e8065;font-size:12px;overflow-wrap:anywhere;}
+.debt-card-title small,.debt-progress-label,.debt-next-due {color:#9aa58e;font-size:9px;font-weight:800;}
+.debt-status {padding:5px 8px;border-radius:99px;font-size:8px;font-weight:900;}
+.debt-status.unpaid {background:#fff2e7;color:#bd956e;}
+.debt-status.paid {background:#eaf4e5;color:#7c9b6d;}
+.debt-amounts {justify-content:flex-start;gap:6px;margin-top:11px;}
+.debt-amounts strong {color:#617b59;font:800 20px "Baloo 2",Nunito,sans-serif;}
+.debt-amounts small {color:#9aa58e;font-size:9px;font-weight:800;}
+.debt-track {height:8px;margin:7px 0;overflow:hidden;border-radius:99px;background:#edf1e7;}
+.debt-track span {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a8c58f,#d2dca4);transition:width .35s ease;}
+.debt-progress-label {margin-bottom:7px;}
+.debt-next-due {display:block;color:#b18f9b;}
+.debt-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px;}
+.debt-actions button:not(.primary-btn),.debt-remove {padding:7px 9px;border:0;border-radius:9px;background:#edf4e7;color:#7d956e;font-size:10px;font-weight:900;cursor:pointer;}
+.debt-actions .primary-btn {padding:8px 11px;font-size:10px;}
+.debt-actions button:disabled {opacity:.55;cursor:default;}
+.debt-actions .debt-remove {margin-left:auto;background:transparent;color:#b88e9d;font-size:17px;}
+.debt-empty {padding:22px 12px;border:1px dashed #dfe8d8;border-radius:13px;color:#9aa78f;text-align:center;font-size:11px;font-weight:800;}
+body[data-color-theme="night"] .debt-summary,body[data-color-theme="night"] .debt-section,body[data-color-theme="night"] .debt-card,body[data-color-theme="night"] .debt-category-tools {background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24);}
+body[data-color-theme="night"] .debt-summary h3,body[data-color-theme="night"] .debt-section h3,body[data-color-theme="night"] .debt-card-title b {color:var(--ink);}
+body[data-color-theme="night"] .debt-form input,body[data-color-theme="night"] .debt-form select,body[data-color-theme="night"] .debt-filter {background:rgba(255,255,255,.07);color:var(--ink);}
+@media(max-width:620px){.debt-form-row{grid-template-columns:1fr}.debt-summary>strong{font-size:25px}}
+
+
+/* V23 Health dashboard: a combined view of items categorized as Health. */
+.health-welcome,.health-overview,.health-guideline,.health-list-section {padding:15px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.87);box-shadow:0 4px 14px rgba(115,77,94,.045);}
+.health-welcome {display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#eff7e8,#fff2ef);}
+.health-welcome>div:first-child {min-width:0;}
+.health-welcome>div:first-child>span {color:#8b9c7e;font-size:9px;font-weight:900;letter-spacing:1px;}
+.health-welcome h3 {margin:4px 0;color:#6d8062;font:800 20px "Baloo 2",Nunito,sans-serif;}
+.health-welcome p {margin:0;color:#94a18a;font-size:10px;line-height:1.5;}
+.health-hero-icon {display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:19px;background:rgba(255,255,255,.7);font-size:29px;}
+.health-overview,.health-guideline,.health-list-section {margin-top:11px;}
+.health-overview-top,.health-list-head {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.health-overview-top b,.health-list-head h3 {margin:0;color:#6d8062;font:800 16px "Baloo 2",Nunito,sans-serif;}
+.health-overview-top strong {color:#8da77c;font:800 20px "Baloo 2",Nunito,sans-serif;}
+.health-track {height:9px;margin:9px 0 12px;overflow:hidden;border-radius:99px;background:#edf1e7;}
+.health-track span {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a8c58f,#d2dca4);transition:width .3s ease;}
+.health-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+.health-stats>div {display:grid;gap:3px;padding:9px;border-radius:11px;background:#f7faf3;}
+.health-stats b {color:#78936e;font-size:15px;}
+.health-stats small,.health-list-head small {color:#9aa58e;font-size:9px;font-weight:800;}
+.health-guideline {background:#fbfcf7;}
+.health-guideline b {color:#829772;font-size:11px;}
+.health-guideline p {margin:5px 0 0;color:#8e9a84;font-size:10px;line-height:1.6;}
+.health-shortcuts {display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;}
+.health-shortcuts button {padding:9px 12px;border:1px solid #e4ecdc;border-radius:11px;background:#f5f9f0;color:#78936e;font-size:10px;font-weight:900;cursor:pointer;}
+.health-list-head {margin-bottom:10px;}
+.health-item-list {display:grid;gap:7px;}
+.health-item {display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e9eee3;border-radius:13px;background:#fbfdf8;}
+.health-item.is-done {background:#f4f8ef;}
+.health-item-check {display:grid;place-items:center;width:31px;height:31px;flex:none;border:1px solid #dce8d3;border-radius:10px;background:white;color:#8aa878;font-size:17px;font-weight:900;cursor:pointer;}
+.health-item.is-done .health-item-check {background:#a8c694;color:white;border-color:#a8c694;}
+.health-item-details {display:grid;gap:3px;min-width:0;}
+.health-item-details b {color:#6e8065;font-size:11px;overflow-wrap:anywhere;}
+.health-item-details small {color:#9aa58e;font-size:9px;font-weight:800;}
+.health-item.is-done .health-item-details b {text-decoration:line-through;opacity:.7;}
+.health-empty {padding:15px 10px;border:1px dashed #dfe8d8;border-radius:12px;color:#9aa78f;font-size:10px;line-height:1.5;}
+body[data-color-theme="night"] .health-welcome,body[data-color-theme="night"] .health-overview,body[data-color-theme="night"] .health-guideline,body[data-color-theme="night"] .health-list-section,body[data-color-theme="night"] .health-item {background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24);}
+body[data-color-theme="night"] .health-welcome h3,body[data-color-theme="night"] .health-overview-top b,body[data-color-theme="night"] .health-list-head h3,body[data-color-theme="night"] .health-item-details b {color:var(--ink);}
+@media(max-width:520px){.health-welcome h3{font-size:18px}.health-stats small{font-size:8px}}
+
+
+/* V24 Goals: long-range goals broken into manageable milestones. */
+.goals-summary,.goals-section {padding:16px;border:1px solid rgba(255,255,255,.9);border-radius:19px;background:rgba(255,255,255,.87);box-shadow:0 4px 14px rgba(115,77,94,.05);}
+.goals-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#f0f7e9,#fff1f2);}
+.goals-summary>div:first-child {min-width:0;}
+.goals-summary>div:first-child>span {color:#8b9c7e;font-size:9px;font-weight:900;letter-spacing:1px;}
+.goals-summary h3,.goals-section h3 {margin:3px 0;color:#6d8062;font:800 17px "Baloo 2",Nunito,sans-serif;}
+.goals-summary p {margin:0;color:#94a18a;font-size:10px;font-weight:800;}
+.goals-summary-ring {display:grid;place-items:center;width:62px;height:62px;flex:none;border:5px solid #dce9d2;border-radius:50%;background:rgba(255,255,255,.65);color:#78936e;font:800 15px "Baloo 2",Nunito,sans-serif;}
+.goals-section {margin-top:12px;}
+.goals-section>h3 {margin-bottom:11px;}
+.goals-form {display:grid;gap:10px;margin-top:12px;}
+.goals-form label {display:grid;gap:5px;min-width:0;}
+.goals-form label>span {color:#87977c;font-size:10px;font-weight:900;}
+.goals-form input,.goals-form select,.goals-filter {width:100%;min-width:0;padding:10px;border:1px solid #e4ebdf;border-radius:10px;background:#fcfdf9;color:#687b60;font:700 11px Nunito,sans-serif;}
+.goals-form-row {display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.goals-form .primary-btn {width:100%;min-height:40px;}
+.goals-section-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
+.goals-filter {width:auto;max-width:125px;padding:7px 9px;}
+.goals-list {display:grid;gap:9px;}
+.goal-card {padding:13px;border:1px solid #e8eee2;border-radius:15px;background:#fbfdf8;}
+.goal-card.is-completed {background:#f4f8ef;}
+.goal-card-top {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.goal-card-info {display:grid;gap:3px;min-width:0;}
+.goal-card-info b {color:#6e8065;font-size:12px;overflow-wrap:anywhere;}
+.goal-card-info small {color:#9aa58e;font-size:9px;font-weight:800;}
+.goal-card-top>strong {color:#91a77d;font:800 19px "Baloo 2",Nunito,sans-serif;}
+.goal-track {height:8px;margin:9px 0;overflow:hidden;border-radius:99px;background:#edf1e7;}
+.goal-track span {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a8c58f,#d2dca4);transition:width .35s ease;}
+.goal-reason {margin:0 0 10px;color:#9aa58e;font-size:10px;line-height:1.5;}
+.goal-milestone-head {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.goal-milestone-head b {color:#829772;font-size:10px;}
+.goal-milestone-head button {border:0;background:transparent;color:#82996f;font-size:10px;font-weight:900;cursor:pointer;}
+.goal-milestones {display:grid;gap:6px;margin-top:7px;}
+.goal-milestone {display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#f5f8f1;}
+.goal-milestone input {accent-color:#91ad7d;}
+.goal-milestone span {flex:1;color:#74836c;font-size:10px;overflow-wrap:anywhere;}
+.goal-milestone span.done {text-decoration:line-through;opacity:.6;}
+.goal-milestone button {border:0;background:transparent;color:#b88e9d;font-size:16px;cursor:pointer;}
+.goal-no-milestones {color:#a0aa96;font-size:9px;}
+.goal-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px;}
+.goal-actions button {padding:7px 9px;border:0;border-radius:9px;background:#edf4e7;color:#7d956e;font-size:10px;font-weight:900;cursor:pointer;}
+.goal-actions .goal-remove {margin-left:auto;background:transparent;color:#b88e9d;font-size:17px;}
+.goals-empty {padding:22px 12px;border:1px dashed #dfe8d8;border-radius:13px;color:#9aa78f;text-align:center;font-size:11px;font-weight:800;}
+body[data-color-theme="night"] .goals-summary,body[data-color-theme="night"] .goals-section,body[data-color-theme="night"] .goal-card,body[data-color-theme="night"] .goal-milestone {background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24);}
+body[data-color-theme="night"] .goals-summary h3,body[data-color-theme="night"] .goals-section h3,body[data-color-theme="night"] .goal-card-info b,body[data-color-theme="night"] .goal-milestone span {color:var(--ink);}
+body[data-color-theme="night"] .goals-form input,body[data-color-theme="night"] .goals-form select,body[data-color-theme="night"] .goals-filter {background:rgba(255,255,255,.07);color:var(--ink);}
+@media(max-width:560px){.goals-form-row{grid-template-columns:1fr}.goals-summary h3{font-size:15px}}
+
+
+/* V25 Notes: searchable notebook with categories, pinned notes and editing. */
+.notes-welcome,.notes-composer,.notes-list-section {padding:15px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.87);box-shadow:0 4px 14px rgba(115,77,94,.045);}
+.notes-welcome {display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#f1f7e9,#fff1f3);}
+.notes-welcome>div:first-child {min-width:0;}
+.notes-welcome>div:first-child>span {color:#8b9c7e;font-size:9px;font-weight:900;letter-spacing:1px;}
+.notes-welcome h3,.notes-composer h3,.notes-list-head h3 {margin:3px 0;color:#6d8062;font:800 17px "Baloo 2",Nunito,sans-serif;}
+.notes-welcome p {margin:0;color:#94a18a;font-size:10px;line-height:1.5;}
+.notes-welcome-icon {display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:18px;background:rgba(255,255,255,.7);color:#8ba47a;font-size:27px;}
+.notes-composer,.notes-list-section {margin-top:11px;}
+.notes-composer h3 {margin:0 0 11px;}
+.notes-form {display:grid;gap:9px;}
+.notes-form input,.notes-form textarea,.notes-form select,.notes-tools input,.notes-tools select {width:100%;min-width:0;padding:10px;border:1px solid #e4ebdf;border-radius:10px;background:#fcfdf9;color:#687b60;font:700 11px Nunito,sans-serif;outline:none;}
+.notes-form textarea {resize:vertical;line-height:1.6;}
+.notes-form input:focus,.notes-form textarea:focus,.notes-tools input:focus {border-color:#b8cda9;box-shadow:0 0 0 3px rgba(168,197,143,.13);}
+.notes-form-bottom {display:flex;align-items:center;justify-content:space-between;gap:9px;}
+.notes-form-bottom select {max-width:150px;}
+.notes-form-bottom .primary-btn {min-height:38px;}
+.notes-list-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.notes-list-head h3 {margin:0;}
+.notes-list-head small {color:#9aa58e;font-size:9px;font-weight:800;}
+.notes-tools {display:grid;grid-template-columns:minmax(0,1fr) 135px;gap:8px;margin-bottom:10px;}
+.notes-card-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.note-card {display:flex;flex-direction:column;min-width:0;padding:12px;border:1px solid #e8eee2;border-radius:14px;background:#fbfdf8;}
+.note-card.is-pinned {border-color:#d9e5cb;background:#f8fbf2;}
+.note-card-top {display:flex;align-items:flex-start;justify-content:space-between;gap:7px;}
+.note-card-title {display:grid;gap:3px;min-width:0;}
+.note-card-title b {color:#6e8065;font-size:11px;overflow-wrap:anywhere;}
+.note-card-title small {color:#9aa58e;font-size:8px;line-height:1.4;}
+.note-pin {border:0;background:transparent;color:#b79b65;font-size:18px;cursor:pointer;}
+.note-card-body {flex:1;margin:10px 0;color:#788570;font-size:10px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;}
+.note-card-actions {display:flex;justify-content:flex-end;gap:6px;margin-top:8px;}
+.note-card-actions button {padding:6px 9px;border:0;border-radius:8px;background:#edf4e7;color:#7d956e;font-size:9px;font-weight:900;cursor:pointer;}
+.note-card-actions .note-delete {background:#fbf0f1;color:#b58b99;}
+.notes-empty {grid-column:1/-1;padding:22px 12px;border:1px dashed #dfe8d8;border-radius:13px;color:#9aa78f;text-align:center;font-size:11px;font-weight:800;}
+body[data-color-theme="night"] .notes-welcome,body[data-color-theme="night"] .notes-composer,body[data-color-theme="night"] .notes-list-section,body[data-color-theme="night"] .note-card {background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24);}
+body[data-color-theme="night"] .notes-welcome h3,body[data-color-theme="night"] .notes-composer h3,body[data-color-theme="night"] .notes-list-head h3,body[data-color-theme="night"] .note-card-title b {color:var(--ink);}
+body[data-color-theme="night"] .notes-form input,body[data-color-theme="night"] .notes-form textarea,body[data-color-theme="night"] .notes-form select,body[data-color-theme="night"] .notes-tools input,body[data-color-theme="night"] .notes-tools select {background:rgba(255,255,255,.07);color:var(--ink);}
+@media(max-width:560px){.notes-card-list{grid-template-columns:1fr}.notes-tools{grid-template-columns:minmax(0,1fr) 120px}.notes-welcome h3{font-size:15px}}
+
+
+/* V26 Journal: dated personal reflections, separate from quick notes. */
+.journal-page{display:grid;gap:11px}.journal-welcome,.journal-composer,.journal-list-section{padding:15px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(115,77,94,.045)}
+.journal-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#fff0f3,#f1f7e9)}.journal-welcome>div:first-child{min-width:0}.journal-welcome span{color:#b58b9b;font-size:9px;font-weight:900;letter-spacing:1px}.journal-welcome h3,.journal-composer h3,.journal-list-head h3{margin:3px 0;color:#806b83;font:800 17px "Baloo 2",Nunito,sans-serif}.journal-welcome p{margin:0;color:#9a8d9a;font-size:10px;line-height:1.5}.journal-deco{display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:18px;background:rgba(255,255,255,.72);font-size:27px}
+.journal-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.journal-stat{display:grid;gap:2px;padding:11px 13px;border:1px solid #f0e4e9;border-radius:13px;background:rgba(255,255,255,.75)}.journal-stat b{color:#8c7890;font-size:17px}.journal-stat small{color:#a99aa7;font-size:9px;font-weight:800}.journal-form{display:grid;gap:9px}.journal-form input,.journal-form textarea,.journal-form select,.journal-tools input{width:100%;min-width:0;padding:10px;border:1px solid #eadfe7;border-radius:10px;background:#fffdfd;color:#75677a;font:700 11px Nunito,sans-serif;outline:none}.journal-form textarea{resize:vertical;line-height:1.65}.journal-form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.journal-form .primary-btn{justify-self:start;min-height:38px}.journal-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.journal-list-head h3{margin:0}.journal-list-head small{color:#a99aa7;font-size:9px;font-weight:800}.journal-tools{display:grid;grid-template-columns:minmax(0,1fr) 145px;gap:8px;margin-bottom:10px}.journal-entry-list{display:grid;gap:9px}.journal-entry-card{padding:12px;border:1px solid #f0e4e9;border-radius:14px;background:#fffdfd}.journal-entry-top small{color:#ae91a2;font-size:9px;font-weight:800}.journal-entry-top h4{margin:4px 0;color:#806b83;font-size:12px}.journal-entry-card p{margin:8px 0;color:#817784;font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.journal-entry-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}.journal-entry-actions button{padding:6px 9px;border:0;border-radius:8px;background:#f3edf4;color:#8c7890;font-size:9px;font-weight:900;cursor:pointer}.journal-entry-actions .journal-delete{background:#fbf0f1;color:#b58b99}.journal-empty{padding:22px 12px;border:1px dashed #eadfe7;border-radius:13px;color:#a99aa7;text-align:center;font-size:11px;font-weight:800}
+body[data-color-theme="night"] .journal-welcome,body[data-color-theme="night"] .journal-composer,body[data-color-theme="night"] .journal-list-section,body[data-color-theme="night"] .journal-stat,body[data-color-theme="night"] .journal-entry-card{background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24)}body[data-color-theme="night"] .journal-welcome h3,body[data-color-theme="night"] .journal-composer h3,body[data-color-theme="night"] .journal-list-head h3,body[data-color-theme="night"] .journal-entry-top h4{color:var(--ink)}body[data-color-theme="night"] .journal-form input,body[data-color-theme="night"] .journal-form textarea,body[data-color-theme="night"] .journal-form select,body[data-color-theme="night"] .journal-tools input{background:rgba(255,255,255,.07);color:var(--ink)}
+@media(max-width:560px){.journal-form-row{grid-template-columns:1fr}.journal-tools{grid-template-columns:minmax(0,1fr) 125px}.journal-welcome h3{font-size:15px}}
+
+
+/* V27 Bible reading and reflection */
+.bible-page{display:grid;gap:11px}.bible-welcome,.bible-settings,.bible-daily-card,.bible-history{padding:15px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(115,77,94,.045)}
+.bible-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#f1f7e9,#fff1f3)}.bible-welcome span{color:#8b9c7e;font-size:9px;font-weight:900;letter-spacing:1px}.bible-welcome h3,.bible-daily-card h3,.bible-history-head h3{margin:4px 0;color:#718765;font:800 17px "Baloo 2",Nunito,sans-serif}.bible-welcome p{margin:0;color:#94a18a;font-size:10px;line-height:1.5}.bible-deco{display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:18px;background:rgba(255,255,255,.72);color:#8ba47a;font-size:27px}
+.bible-settings label{display:grid;gap:6px;color:#87967b;font-size:10px;font-weight:900}.bible-settings select,.bible-daily-card textarea{width:100%;padding:10px;border:1px solid #e4ebdf;border-radius:10px;background:#fcfdf9;color:#687b60;font:700 11px Nunito,sans-serif}.bible-daily-card>small{color:#a0aa96;font-size:9px;font-weight:900;letter-spacing:.6px}.bible-daily-card h3{font-size:21px}.bible-daily-card>p{color:#87967b;font-size:11px}.bible-daily-card .bible-instruction{padding:10px;border-radius:10px;background:#f5f8f0;line-height:1.6}.bible-daily-card h4{margin:13px 0 7px;color:#718765;font-size:12px}.bible-daily-card textarea{resize:vertical;line-height:1.6}.bible-done-label{display:flex;align-items:center;gap:8px;margin:12px 0;color:#718765;font-size:11px;font-weight:800}.bible-daily-card .primary-btn{margin-top:10px;min-height:38px}.bible-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.bible-history-head h3{margin:0}.bible-history-head small,.bible-history-card small{color:#a0aa96;font-size:9px;font-weight:800}.bible-history-list{display:grid;gap:8px}.bible-history-card{padding:11px;border:1px solid #e8eee2;border-radius:12px;background:#fcfdf9}.bible-history-card b{display:block;color:#718765;font-size:11px}.bible-history-card p{margin:6px 0 0;color:#7e8978;font-size:10px;line-height:1.6;white-space:pre-wrap}.bible-empty,.bible-reminder{color:#9aa58e;font-size:10px;line-height:1.6}.bible-reminder{margin:0;padding:0 4px}
+body[data-color-theme="night"] .bible-welcome,body[data-color-theme="night"] .bible-settings,body[data-color-theme="night"] .bible-daily-card,body[data-color-theme="night"] .bible-history,body[data-color-theme="night"] .bible-history-card{background:rgba(53,46,68,.94);border-color:rgba(224,199,218,.24)}body[data-color-theme="night"] .bible-welcome h3,body[data-color-theme="night"] .bible-daily-card h3,body[data-color-theme="night"] .bible-history-head h3,body[data-color-theme="night"] .bible-history-card b{color:var(--ink)}body[data-color-theme="night"] .bible-settings select,body[data-color-theme="night"] .bible-daily-card textarea{background:rgba(255,255,255,.07);color:var(--ink)}
+
+/* V28 Reports */
+.reports-page{display:grid;gap:16px}.reports-intro,.reports-note{color:var(--muted,#777);line-height:1.6;margin:0}.reports-controls{display:flex;justify-content:flex-end}.reports-controls select{border:1px solid var(--line,#e8e0e8);background:var(--card,#fff);color:inherit;border-radius:12px;padding:10px 14px;font:inherit}.reports-summary,.reports-money-grid,.reports-activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.reports-money-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-metric{min-width:0;background:var(--card,#fff);border:1px solid var(--line,#eee5ed);border-radius:17px;padding:15px;display:grid;gap:7px}.reports-metric small{color:var(--muted,#777);font-size:.78rem}.reports-metric strong{font-size:clamp(1.05rem,3vw,1.45rem);overflow-wrap:anywhere}.reports-metric span{color:var(--muted,#777);font-size:.75rem}.reports-details{background:var(--card,#fff);border:1px solid var(--line,#eee5ed);border-radius:18px;padding:16px}.reports-details h3{margin:0 0 12px}.reports-transaction-list{display:grid;gap:0}.reports-transaction-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line,#eee5ed);font-size:.9rem}.reports-transaction-row span{overflow-wrap:anywhere}.reports-transaction-row b{white-space:nowrap}.reports-empty{color:var(--muted,#777);margin:8px 0}.reports-note{font-size:.78rem}@media(max-width:560px){.reports-summary{grid-template-columns:1fr 1fr}.reports-money-grid,.reports-activity-grid{grid-template-columns:1fr 1fr}.reports-metric{padding:12px}.reports-transaction-row{font-size:.82rem}}
+
+/* V29 Level Up */
+.levelup-page{display:grid;gap:16px}.levelup-intro,.levelup-note{margin:0;color:var(--muted,#777);line-height:1.6}.levelup-main-card{position:relative;overflow:hidden;display:grid;justify-items:center;gap:9px;text-align:center;padding:24px 18px;border:1px solid var(--line,#eee5ed);border-radius:22px;background:linear-gradient(145deg,var(--card,#fff),var(--soft,#fff5f8))}.levelup-emblem{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:var(--accent-soft,#f7e7ef);color:var(--accent,#b76c91);font-size:1.8rem}.levelup-main-card>small{color:var(--muted,#777)}.levelup-main-card>strong{font-size:2rem}.levelup-main-card>b{font-size:1rem}.levelup-progress{width:min(100%,420px);height:10px;border-radius:99px;background:var(--line,#eee5ed);overflow:hidden}.levelup-progress span{display:block;height:100%;border-radius:inherit;background:var(--accent,#b76c91);transition:width .35s ease}.levelup-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.levelup-stat{display:grid;gap:6px;padding:14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#eee5ed);min-width:0}.levelup-stat small,.levelup-stat span{font-size:.75rem;color:var(--muted,#777)}.levelup-stat b{font-size:1.35rem}.levelup-page h3{margin:4px 0 0}.levelup-achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.levelup-achievement{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:13px;border-radius:16px;border:1px solid var(--line,#eee5ed);background:var(--card,#fff)}.levelup-achievement>span{grid-row:span 3;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:var(--soft,#f7f2f5);color:var(--muted,#777);font-size:1.2rem}.levelup-achievement b{font-size:.9rem}.levelup-achievement small{color:var(--muted,#777);font-size:.75rem}.levelup-achievement em{font-style:normal;font-size:.7rem;color:var(--muted,#777)}.levelup-achievement.unlocked{border-color:var(--accent,#b76c91)}.levelup-achievement.unlocked>span{background:var(--accent-soft,#f7e7ef);color:var(--accent,#b76c91)}.levelup-achievement.unlocked em{color:var(--accent,#b76c91)}.levelup-note{font-size:.78rem}@media(max-width:560px){.levelup-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.levelup-achievements{grid-template-columns:1fr}}
+
+/* V30 Settings: restore and reset controls */
+.settings-import-label{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;margin-top:10px;padding:12px 15px;border:1px solid var(--line,#eadfe7);border-radius:13px;background:var(--card,#fff);font-weight:600;cursor:pointer}.settings-import-label input{max-width:190px;font:inherit;font-size:.8rem}.settings-help{margin:8px 0 0;color:var(--muted,#777);font-size:.78rem;line-height:1.5}.settings-danger{margin-top:18px;padding:16px;border:1px solid #d9a5a5;border-radius:16px;background:color-mix(in srgb,#d86d6d 5%,var(--card,#fff))}.settings-danger h3{margin:0 0 6px;color:#a34e4e}.settings-danger p{margin:0 0 12px;color:var(--muted,#777);font-size:.82rem;line-height:1.55}.settings-reset{border:1px solid #c96b6b;border-radius:12px;padding:10px 14px;background:transparent;color:#a94343;font:inherit;font-weight:700;cursor:pointer}.settings-reset:focus-visible,.settings-import-label:focus-within{outline:2px solid var(--accent,#b76c91);outline-offset:3px}
