@@ -164,3 +164,12 @@ This update targets the approved second screenshot rather than changing app beha
 - Restored a single fixed garden background using the active time-of-day scene image, centered and scaled to viewport height to show more of the full composition.
 - Kept the light overlay subtle so the background remains visible behind the UI.
 - Updated CSS/JS cache query versions to v16.
+
+
+## v28 — seamless wide-screen background
+- Removed the blank pink side areas caused by fitting portrait garden GIFs at `auto 100%`.
+- Added a full-viewport blurred version of the active scene to fill the wide tablet screen.
+- Kept the complete, slightly zoomed-out original garden centered above it, with feathered edges so there is no hard rectangular panel.
+- The effect uses the same time-of-day GIF for both layers, so the background motion remains synchronized.
+- Kept the phone layout more sharply centered with a softer edge transition.
+- Bumped CSS/JS cache query versions to v17.

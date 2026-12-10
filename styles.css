@@ -1552,3 +1552,109 @@ body[data-motion="off"] .garden-platform {
     rgba(255, 240, 226, .12)
   ) !important;
 }
+
+
+/* v28 — seamless panoramic treatment for portrait garden GIFs.
+   A blurred cover layer fills the whole viewport; the complete, zoomed-out
+   scene is centered above it with feathered side edges, not a hard panel. */
+.scene {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  background-image: none !important;
+  background-color: #f7e1e7 !important;
+}
+.scene::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -22px !important;
+  z-index: 0 !important;
+  background-image: var(--scene-image) !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  filter: blur(20px) saturate(1.04) !important;
+  transform: scale(1.045) !important;
+  opacity: .92 !important;
+}
+.scene::after {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background-image: var(--scene-image) !important;
+  background-repeat: no-repeat !important;
+  background-size: auto 96% !important;
+  background-position: center center !important;
+  opacity: .98 !important;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0,0,0,.10) 21%,
+    rgba(0,0,0,.55) 28%,
+    #000 37%,
+    #000 63%,
+    rgba(0,0,0,.55) 72%,
+    rgba(0,0,0,.10) 79%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0,0,0,.10) 21%,
+    rgba(0,0,0,.55) 28%,
+    #000 37%,
+    #000 63%,
+    rgba(0,0,0,.55) 72%,
+    rgba(0,0,0,.10) 79%,
+    transparent 100%
+  ) !important;
+}
+.scene-shade {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 230, 238, .04),
+    rgba(255, 240, 226, .08)
+  ) !important;
+}
+@media (max-width: 700px) {
+  .scene::before {
+    inset: -14px !important;
+    filter: blur(14px) saturate(1.04) !important;
+  }
+  .scene::after {
+    background-size: auto 98% !important;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0,0,0,.18) 8%,
+      #000 23%,
+      #000 77%,
+      rgba(0,0,0,.18) 92%,
+      transparent 100%
+    ) !important;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0,0,0,.18) 8%,
+      #000 23%,
+      #000 77%,
+      rgba(0,0,0,.18) 92%,
+      transparent 100%
+    ) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene::before,
+  .scene::after {
+    transition: none !important;
+  }
+}
