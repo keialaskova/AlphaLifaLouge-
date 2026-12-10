@@ -29,7 +29,7 @@ function loadData() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return cloneDefaults();
     const parsed = JSON.parse(stored);
-    const wasEmptyOldInstall = localStorage.getItem(STORAGE_VERSION_KEY) !== '4'
+    const wasEmptyOldInstall = localStorage.getItem(STORAGE_VERSION_KEY) !== '5'
       && ['tasks', 'habits', 'schedule'].every((key) => !Array.isArray(parsed[key]) || parsed[key].length === 0);
     if (wasEmptyOldInstall) return cloneDefaults();
     const defaults = cloneDefaults();
@@ -92,6 +92,7 @@ function setDayScene() {
   const background = dayScenes[selected] || scene;
   document.documentElement.style.setProperty('--scene-image', `url("${ASSET + background.background}")`);
   document.documentElement.style.setProperty('--scene-image-mobile', `url("${ASSET + background.mobileBackground}")`);
+  document.body.dataset.period = currentPeriod;
   $('heroCard').dataset.period = currentPeriod;
   $('focusCard').dataset.period = currentPeriod;
   $('greeting').textContent = scene.greeting;
@@ -106,7 +107,7 @@ function setDayScene() {
 }
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  localStorage.setItem(STORAGE_VERSION_KEY, '4');
+  localStorage.setItem(STORAGE_VERSION_KEY, '5');
   renderStats();
 }
 function renderStats() {
