@@ -133,3 +133,18 @@ This update targets the approved second screenshot rather than changing app beha
 - Positioned the characters lower so their feet overlap the grassy surface naturally.
 - Ground sway respects Reduce/Off and system reduced-motion settings.
 - Updated CSS/JS cache query versions to v12.
+
+
+## v24 — transparent natural afternoon platform
+- Removed the remaining edge-connected pale matte from `garden-ground-afternoon.png` while preserving isolated white flower petals.
+- Made the hero container fully transparent (no glass fill, border, or card shadow), so the animated garden background is visible through all transparent parts of the platform.
+- Slightly widened and centered the platform so its leafy edges blend with the hero scenery without white side strips.
+- Updated CSS/JS cache query version to v13.
+
+
+## v25 — zoomed-out background and connected afternoon ground
+- Adjusted the full-screen garden background to show more of the complete scene instead of the strongly cropped cover view.
+- Increased the afternoon platform width slightly and tucked its lower edge behind the greeting strip.
+- Layered the greeting strip above the platform so the scene visually connects without covering the text/date.
+- Expanded pale edge-matte removal to include anti-aliased border pixels while retaining the white flower details.
+- Bumped CSS/JS cache query versions to v14.
