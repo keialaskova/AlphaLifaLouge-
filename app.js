@@ -141,21 +141,32 @@ function renderGardenAtmosphere(currentPeriod) {
 }
 
 function setDayScene() {
-  const currentPeriod = period();
-  const scene = dayScenes[currentPeriod];
-  const selected = backgroundMode === 'auto' ? currentPeriod : backgroundMode;
-  const background = dayScenes[selected] || scene;
-  document.documentElement.style.setProperty('--scene-image', `url("${ASSET + background.background}")`);
-  document.documentElement.style.setProperty('--scene-image-mobile', `url("${ASSET + background.mobileBackground}")`);
-  document.body.dataset.period = currentPeriod;
-  renderGardenAtmosphere(currentPeriod);
-  $('heroCard').dataset.period = currentPeriod;
-  $('focusCard').dataset.period = currentPeriod;
+  // A manual scene choice must control the WHOLE scene, not just its wallpaper.
+  // In auto mode, the device's local time chooses the complete scene.
+  const actualPeriod = period();
+  const activePeriod = backgroundMode === 'auto' ? actualPeriod : backgroundMode;
+  const scene = dayScenes[activePeriod] || dayScenes[actualPeriod];
+
+  document.documentElement.style.setProperty('--scene-image', `url("${ASSET + scene.background}")`);
+  document.documentElement.style.setProperty('--scene-image-mobile', `url("${ASSET + scene.mobileBackground}")`);
+  document.body.dataset.period = activePeriod;
+  document.body.dataset.sceneMode = backgroundMode;
+  renderGardenAtmosphere(activePeriod);
+  $('heroCard').dataset.period = activePeriod;
+  $('focusCard').dataset.period = activePeriod;
   $('greeting').textContent = scene.greeting;
   $('greetingMessage').textContent = scene.message;
   $('timeIcon').textContent = scene.icon;
   setImageIfChanged($('characterArt'), scene.characters);
-  setImageIfChanged($('focusArt'), 'characters-afternoon.gif');
+  // The small focus sticker is the separate character GIF supplied by the user.
+  setImageIfChanged($('focusArt'), 'focus-characters.gif');
+  if ($('characterArt')) {
+    $('characterArt').alt = activePeriod === 'morning'
+      ? 'Bubu and Dudu reading together in the morning'
+      : activePeriod === 'afternoon'
+        ? 'Bubu and Dudu playing together in the afternoon'
+        : 'Bubu and Dudu enjoying evening tea';
+  }
   const now = new Date();
   $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   $('todayDate').title = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
