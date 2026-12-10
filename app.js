@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '13.0.0';
+const APP_VERSION = '15.0.0';
 
 const defaultData = {
   tasks: [
@@ -22,6 +22,7 @@ const defaultData = {
   ],
   schedule: [{ id: 1, time: '4:00 PM', text: 'Next scheduled activity', done: false }],
   journal: [],
+  notes: [],
   timeIns: []
 };
 
@@ -40,6 +41,7 @@ function loadData() {
       habits: Array.isArray(parsed.habits) ? parsed.habits : defaults.habits,
       schedule: Array.isArray(parsed.schedule) ? parsed.schedule : defaults.schedule,
       journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+      notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       timeIns: Array.isArray(parsed.timeIns) ? parsed.timeIns : []
     };
   } catch { return cloneDefaults(); }
@@ -306,7 +308,7 @@ function makeCollection(title, items, type) {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = Boolean(item.done);
-    checkbox.addEventListener('change', () => { item.done = checkbox.checked; save(); renderFocus(); openPanel('plan'); });
+    checkbox.addEventListener('change', () => { item.done = checkbox.checked; save(); renderFocus(); openPanel(activeView); });
     const text = document.createElement('span');
     text.textContent = item.text;
     if (item.done) text.style.textDecoration = 'line-through';
@@ -315,7 +317,7 @@ function makeCollection(title, items, type) {
     remove.textContent = 'Remove';
     remove.onclick = () => {
       data[type === 'task' ? 'tasks' : 'habits'] = items.filter((entry) => entry.id !== item.id);
-      save(); renderFocus(); openPanel('plan');
+      save(); renderFocus(); openPanel(activeView);
     };
     row.append(left, remove);
     list.append(row);
@@ -329,7 +331,7 @@ function makeCollection(title, items, type) {
     const value = String(new FormData(form).get('item')).trim();
     if (!value) return;
     items.push({ id: Date.now(), text: value, done: false });
-    save(); renderFocus(); openPanel('plan');
+    save(); renderFocus(); openPanel(activeView);
   });
   wrap.append(form);
   return wrap;
@@ -347,57 +349,213 @@ function makeSchedule() {
     info.append(time, text);
     const remove = document.createElement('button');
     remove.textContent = 'Remove';
-    remove.onclick = () => { data.schedule = data.schedule.filter((entry) => entry.id !== item.id); save(); renderFocus(); openPanel('plan'); };
+    remove.onclick = () => { data.schedule = data.schedule.filter((entry) => entry.id !== item.id); save(); renderFocus(); openPanel(activeView); };
     row.append(info, remove); wrap.append(row);
   });
   return wrap;
 }
+
+const pageCatalog = {
+  calendar: { title: 'Calendar', icon: '▦', sticker: '01-calendar.png', description: 'See your days, dates, and plans in one place.' },
+  tasks: { title: 'Tasks', icon: '✓', sticker: '02-tasks.png', description: 'Keep track of the things you want to accomplish.' },
+  schedules: { title: 'Schedules', icon: '◷', sticker: '03-schedules.png', description: 'Choose when your activities happen throughout the day.' },
+  habits: { title: 'Habits', icon: '🌱', sticker: '04-habits.png', description: 'Build small routines through steady repetition.' },
+  money: { title: 'Money', icon: '₱', sticker: '05-money.png', description: 'Keep your wallets, income, and expenses organized.' },
+  savings: { title: 'Savings', icon: '♡', sticker: '06-savings.png', description: 'Keep your savings goals and progress together.' },
+  debt: { title: 'Debt Tracker', icon: '▤', sticker: '07-debt-tracker.png', description: 'Organize payment dates, installments, and balances.' },
+  health: { title: 'Health', icon: '♡', sticker: '08-health.png', description: 'Bring health routines and personal care together.' },
+  goals: { title: 'Goals', icon: '★', sticker: '09-goals.png', description: 'Turn bigger dreams into clear milestones.' },
+  notes: { title: 'Notes', icon: '✎', sticker: '10-notes.png', description: 'Keep quick thoughts, ideas, and reminders.' },
+  journalPage: { title: 'Journal', icon: '▧', sticker: '11-journal.png', description: 'Save memories and reflect on your day.' },
+  bible: { title: 'Bible', icon: '✝', sticker: '12-bible.png', description: 'Make space for Bible reading and devotional notes.' }
+};
+const pageGroups = {
+  plan: [
+    ['calendar', 'Dates and holidays'], ['tasks', 'Things to accomplish'],
+    ['schedules', 'Activities by time'], ['habits', 'Daily routines']
+  ],
+  journal: [
+    ['notes', 'Quick thoughts and reminders'], ['journalPage', 'Daily memories and reflections'],
+    ['bible', 'Reading and devotion']
+  ],
+  more: [
+    ['money', 'Wallets, income, and expenses'], ['savings', 'Savings goals'],
+    ['debt', 'Installments and due dates'], ['health', 'Wellness and personal care'],
+    ['goals', 'Milestones and progress']
+  ]
+};
+function makePageCard(key, subtitle) {
+  const page = pageCatalog[key];
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'page-link-card';
+  button.dataset.page = key;
+  const symbol = document.createElement('span'); symbol.className = 'page-link-icon'; symbol.textContent = page.icon;
+  const copy = document.createElement('span'); copy.className = 'page-link-copy';
+  const title = document.createElement('b'); title.textContent = page.title;
+  const note = document.createElement('small'); note.textContent = subtitle;
+  copy.append(title, note);
+  const arrow = document.createElement('span'); arrow.className = 'page-link-arrow'; arrow.textContent = '›';
+  button.append(symbol, copy, arrow);
+  button.addEventListener('click', () => openPanel(key));
+  return button;
+}
+function renderPageHub(host, group) {
+  const titles = {
+    plan: ['Plan your days', 'A calm place for dates, tasks, schedules, and habits.'],
+    journal: ['Keep what matters', 'Your notes, memories, and faith journal.'],
+    more: ['Your little tools', 'Explore the other parts of your personal space.']
+  };
+  const intro = document.createElement('div'); intro.className = 'hub-intro';
+  const h = document.createElement('h3'); h.textContent = titles[group][0];
+  const p = document.createElement('p'); p.textContent = titles[group][1];
+  intro.append(h,p); host.append(intro);
+  const grid = document.createElement('div'); grid.className = 'page-link-grid';
+  pageGroups[group].forEach(([key, subtitle]) => grid.append(makePageCard(key, subtitle)));
+  host.append(grid);
+}
+function renderPageHero(host, key) {
+  const page = pageCatalog[key];
+  const hero = document.createElement('div'); hero.className = 'page-hero';
+  const img = document.createElement('img');
+  img.className = 'page-sticker';
+  img.src = `${ASSET}stickers/${page.sticker}`;
+  img.alt = `${page.title} Bubu and Dudu illustration`;
+  img.loading = 'lazy';
+  const copy = document.createElement('div'); copy.className = 'page-hero-copy';
+  const title = document.createElement('h3'); title.textContent = page.title;
+  const desc = document.createElement('p'); desc.textContent = page.description;
+  copy.append(title, desc); hero.append(img, copy); host.append(hero);
+}
+function renderCalendar(host) {
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  const first = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  const wrap = document.createElement('section'); wrap.className = 'calendar-widget';
+  const heading = document.createElement('h4'); heading.textContent = now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const grid = document.createElement('div'); grid.className = 'calendar-grid';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => {
+    const el=document.createElement('span'); el.className='calendar-day-name'; el.textContent=day; grid.append(el);
+  });
+  for(let i=0;i<first;i++){const blank=document.createElement('span');blank.className='calendar-blank';grid.append(blank);}
+  for(let d=1;d<=days;d++){
+    const cell=document.createElement('span');cell.className='calendar-date';
+    if(d===now.getDate())cell.classList.add('today');
+    cell.textContent=String(d);grid.append(cell);
+  }
+  wrap.append(heading,grid);
+  const note=document.createElement('p');note.className='page-status-note';
+  note.textContent='Monthly calendar view is ready. Philippine national and local holiday data will be connected in the calendar feature milestone.';
+  host.append(wrap,note);
+}
+function renderNotes(host) {
+  const list=document.createElement('div'); list.className='content-list';
+  if(!data.notes.length) list.innerHTML='<div class="empty-state">Your notes will appear here. Add a thought or reminder below. ♡</div>';
+  data.notes.slice().reverse().forEach(note=>{
+    const row=document.createElement('article');row.className='content-item';
+    const text=document.createElement('div');text.className='journal-note';text.textContent=note.text;
+    const date=document.createElement('small');date.textContent=note.date;
+    row.append(text,date);list.append(row);
+  });
+  const form=document.createElement('form');form.className='inline-form';
+  form.innerHTML='<input name="note" maxlength="500" placeholder="Write a quick note..." required><button class="primary-btn">Save note</button>';
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const value=String(new FormData(form).get('note')||'').trim();if(!value)return;
+    data.notes.push({id:Date.now(),text:value,date:new Date().toLocaleString()});save();openPanel('notes');showToast('Note saved. ♡');
+  });
+  host.append(list,form);
+}
+function renderJournalPage(host) {
+  if(!data.journal.length) host.innerHTML='<div class="empty-state">Your memories will appear here. Use Quick Record to save a moment. ♡</div>';
+  else {
+    const list=document.createElement('div');list.className='content-list';
+    [...data.journal].reverse().forEach(note=>{
+      const row=document.createElement('article');row.className='content-item';
+      const copy=document.createElement('div');const date=document.createElement('small');date.textContent=note.date;
+      const text=document.createElement('div');text.className='journal-note';text.textContent=note.text;
+      copy.append(date,text);row.append(copy);list.append(row);
+    });
+    host.append(list);
+  }
+}
+function renderFeaturePlaceholder(host, key) {
+  const descriptions = {
+    money: 'Wallet management, income and expense recording, and transaction history will be built in the Money milestone.',
+    savings: 'Savings targets, contributions, and progress tracking will be built in the Savings milestone.',
+    debt: 'Debt categories, installment schedules, due dates, and payment history will be built in the Debt Tracker milestone.',
+    health: 'Health-related tasks, habits, and personal-care tracking will be built in the Health milestone.',
+    goals: 'Goal planning, milestones, and progress tracking will be built in the Goals milestone.',
+    bible: 'Bible versions, daily reading, devotional notes, and reading progress will be built in the Bible milestone.'
+  };
+  const note=document.createElement('div');note.className='page-status-note';
+  note.textContent=descriptions[key] || 'This page is ready for its feature build.';
+  const status=document.createElement('div');status.className='feature-coming-soon';
+  status.textContent='Page design and its dedicated Bubu & Dudu sticker are connected. Feature controls are the next development step.';
+  host.append(note,status);
+}
+function renderIndividualPage(host, key) {
+  renderPageHero(host,key);
+  const body=document.createElement('div');body.className='page-feature-body';
+  if(key==='calendar') renderCalendar(body);
+  else if(key==='tasks') body.append(makeCollection('Your tasks',data.tasks,'task'));
+  else if(key==='habits') body.append(makeCollection('Your habits',data.habits,'habit'));
+  else if(key==='schedules') {
+    const form=document.createElement('form');form.className='inline-form';
+    form.innerHTML='<input name="time" placeholder="Time (e.g. 2:30 PM)" aria-label="Activity time" required><input name="activity" placeholder="Add an activity" aria-label="Activity" required><button class="primary-btn">Add</button>';
+    form.addEventListener('submit',e=>{
+      e.preventDefault();const values=new FormData(form);
+      data.schedule.push({id:Date.now(),time:String(values.get('time')).trim(),text:String(values.get('activity')).trim(),done:false});
+      save();openPanel('schedules');showToast('Activity added to your schedule!');
+    });
+    body.append(form,makeSchedule());
+  } else if(key==='notes') renderNotes(body);
+  else if(key==='journalPage') renderJournalPage(body);
+  else renderFeaturePlaceholder(body,key);
+  host.append(body);
+}
+
 function openPanel(view) {
   activeView = view;
+  const shell = document.querySelector('.app-shell');
   const panel = $('contentPanel');
   const body = $('contentBody');
-  panel.hidden = view === 'home';
-  document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === (view === 'settings' ? 'more' : view)));
-  if (view === 'home') return;
-  const config = { plan: ['\u25a6', 'Your Plan'], journal: ['\u25a4', 'Journal'], more: ['\u229e', 'More'], settings: ['\u2699', 'Settings'] }[view];
-  $('contentIcon').textContent = config[0];
-  $('contentTitle').textContent = config[1];
+  const isHome = view === 'home';
+  shell.classList.toggle('is-subpage', !isHome);
+  panel.hidden = isHome;
+  document.querySelectorAll('.nav-item').forEach((button) => {
+    const navView = button.dataset.view;
+    const activeGroup = ['calendar','tasks','schedules','habits'].includes(view) ? 'plan'
+      : ['notes','journalPage','bible'].includes(view) ? 'journal'
+      : ['money','savings','debt','health','goals','settings'].includes(view) ? 'more' : view;
+    button.classList.toggle('active', navView === activeGroup);
+  });
+  if (isHome) return;
+
+  const config = {
+    plan: ['▦', 'Plan'], journal: ['▧', 'Journal'], more: ['⊞', 'More'],
+    settings: ['⚙', 'Settings']
+  };
+  const page = pageCatalog[view];
+  const top = page ? [page.icon, page.title] : config[view] || ['✿', 'AlphaLifaLouge'];
+  $('contentIcon').textContent = top[0];
+  $('contentTitle').textContent = top[1];
   body.replaceChildren();
-  if (view === 'plan') {
-    body.append(makeCollection('Tasks', data.tasks, 'task'));
-    body.append(makeCollection('Habits', data.habits, 'habit'));
-    const form = document.createElement('form');
-    form.className = 'inline-form';
-    form.innerHTML = '<input name="time" placeholder="Time (e.g. 2:30 PM)" aria-label="Activity time" required><input name="activity" placeholder="Add an activity" aria-label="Activity" required><button class="primary-btn">Add</button>';
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const values = new FormData(form);
-      data.schedule.push({ id: Date.now(), time: String(values.get('time')).trim(), text: String(values.get('activity')).trim(), done: false });
-      save(); renderFocus(); openPanel('plan'); showToast('Activity added to your schedule!');
-    });
-    body.append(makeHeading('Schedule'), form, makeSchedule());
-  } else if (view === 'journal') {
-    if (!data.journal.length) body.innerHTML = '<div class="empty-state">Your memories will appear here. Use Quick Record to save a moment. \u2661</div>';
-    else {
-      const wrap = document.createElement('div'); wrap.className = 'content-list';
-      [...data.journal].reverse().forEach((note) => {
-        const item = document.createElement('article'); item.className = 'content-item';
-        const inner = document.createElement('div');
-        const date = document.createElement('small'); date.textContent = note.date;
-        const text = document.createElement('div'); text.className = 'journal-note'; text.textContent = note.text;
-        inner.append(date, text); item.append(inner); wrap.append(item);
-      });
-      body.append(wrap);
+
+  if (page) {
+    renderIndividualPage(body, view);
+  } else if (view === 'plan' || view === 'journal' || view === 'more') {
+    renderPageHub(body, view);
+    if (view === 'more') {
+      const extras=document.createElement('div');extras.className='more-tools';
+      const settingsButton=document.createElement('button');settingsButton.className='page-link-card';settingsButton.textContent='⚙  Settings  ›';
+      settingsButton.onclick=()=>openPanel('settings');extras.append(settingsButton);body.append(extras);
     }
   } else if (view === 'settings') {
     renderSettings(body);
-  } else {
-    body.innerHTML = '<div class="content-list"><article class="content-item"><div><b>Settings</b><small>Appearance, garden scenes, and animation preferences.</small></div><button id="moreSettings">Open</button></article><article class="content-item"><div><b>Time in</b><small>Record when you start your day.</small></div><button id="moreTime">Time In</button></article><article class="content-item"><div><b>Your data</b><small>Stored in this browser on this device in this version.</small></div><button id="exportData">Export backup</button></article></div>';
-    $('moreSettings').onclick = () => openPanel('settings');
-    $('moreTime').onclick = recordTimeIn;
-    $('exportData').onclick = exportData;
   }
 }
+
 function settingCard(title, description, control) {
   const card = document.createElement('section');
   card.className = 'settings-card';
@@ -525,7 +683,7 @@ $('recordForm').addEventListener('submit', (event) => {
   data.journal.push({ id: Date.now(), text, date: new Date().toLocaleString() });
   save(); $('recordDialog').close(); $('recordInput').value = '';
   showToast('Memory saved in your journal. \u2661');
-  if (activeView === 'journal') openPanel('journal');
+  if (activeView === 'journalPage') openPanel('journalPage');
 });
 
 renderAll();

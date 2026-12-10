@@ -1,6 +1,19 @@
-AlphaLifaLouge V14
+# AlphaLifaLouge V15
 
-Homepage: restored to the approved V12 structure and artwork, with only the approved AlphaLifaLouge branding and cache version updated.
-Settings: dedicated in-app Settings page with Automatic/Manual scene mode, Light/Blue Sky/Green Nature/Night palettes, and Balanced/Reduced/Off decorative animation settings.
+V15 adds 12 separate feature-page screens with one dedicated Bubu & Dudu sticker per page.
+The approved V12/V14 homepage markup and layout are preserved.
 
-Deploy this folder as the website root. Do not omit the assets directory.
+## Included
+- Calendar, Tasks, Schedules, Habits
+- Money, Savings, Debt Tracker, Health, Goals
+- Notes, Journal, Bible
+- One separate PNG sticker per page under `assets/stickers/`
+- Shared morning/afternoon/evening garden remains persistent behind every page
+- Existing automatic time theme and balanced animation preferences
+- Service worker cache v3 with network-first app shell updates
+
+## Important scope note
+Tasks, Habits, Schedules, Notes, Journal, and the monthly Calendar shell have basic page content.
+Money, Savings, Debt Tracker, Health, Goals, and Bible are page shells with dedicated illustrations;
+their full feature workflows are still future development milestones.
+Data remains browser-local in this build; Supabase account sync is not included.
