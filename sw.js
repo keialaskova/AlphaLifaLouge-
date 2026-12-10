@@ -2,12 +2,15 @@
    Refresh app shell from network when available, use a safe cached fallback offline.
    Cache media and local assets for repeat/offline use.
 */
-const CACHE_NAME = 'alphalifa-v22';
+const CACHE_NAME = 'alphalifa-v23';
 const APP_SHELL = [
   './', './index.html', './styles.css', './app.js',
   './manifest.webmanifest',
   './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png',
-  './assets/bubu-dudu-walk-hi.gif'
+  './assets/bubu-dudu-walk-hi-transparent.gif',
+  './assets/garden-morning.webp', './assets/garden-afternoon.webp', './assets/garden-night.webp',
+  './assets/garden-morning-mobile.gif', './assets/garden-afternoon-mobile.gif', './assets/garden-evening-mobile.gif',
+  './assets/garden-foreground.webp'
 ];
 const BASE_URL = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('./index.html', BASE_URL).href;

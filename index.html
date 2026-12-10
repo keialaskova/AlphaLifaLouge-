@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="styles.css?v=35">
 </head>
 <body>
   <div class="app-splash" id="appSplash" role="status" aria-live="polite" aria-label="Loading AlphaLifaLouge">
@@ -26,7 +26,7 @@
       <div class="splash-brand"><span>Alpha</span><span class="splash-pink">Lifa</span><span class="splash-green">Louge</span></div>
       <p class="splash-tagline">Plan · Live · Learn · Remember</p>
       <div class="splash-characters">
-        <img src="assets/bubu-dudu-walk-hi.gif" alt="Bubu and Dudu walking together, stopping, and waving hello">
+        <img src="assets/bubu-dudu-walk-hi-transparent.gif" alt="Bubu and Dudu walking together, stopping, and waving hello">
       </div>
       <div class="splash-loading"><span></span></div>
       <p class="splash-message">Preparing your little garden...</p>
@@ -53,7 +53,8 @@
 
     <section class="hero-stage" id="heroCard" aria-label="Bubu and Dudu in the garden" data-period="evening">
       <img class="hero-garden" src="assets/garden-foreground.webp" alt="" aria-hidden="true">
-      <img id="characterArt" class="character-art" src="assets/characters-evening.gif" alt="Bubu and Dudu enjoying tea together">
+      <img id="characterArt" class="character-art is-walking" src="assets/bubu-dudu-walk-hi-transparent.gif" alt="Bubu and Dudu walking through the garden and waving hello">
+      <span class="hero-hi" aria-hidden="true">Hi! <span>♡</span></span>
       <span class="hero-sparkle sparkle-one" aria-hidden="true">&#10022;</span>
       <span class="hero-sparkle sparkle-two" aria-hidden="true">&#10047;</span>
     </section>
@@ -144,7 +145,7 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=35"></script>
   <script>
     // Register the project-scoped worker and check for app updates on each visit.
     if ('serviceWorker' in navigator) {

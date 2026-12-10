@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '34.0.0';
+const APP_VERSION = '35.0.0';
 
 const defaultData = {
   tasks: [
@@ -119,7 +119,7 @@ const dayScenes = {
     icon: '\u{1F338}',
     background: 'garden-morning.webp',
     mobileBackground: 'garden-morning-mobile.gif',
-    characters: 'characters-morning.gif'
+    characters: 'bubu-dudu-walk-hi-transparent.gif'
   },
   afternoon: {
     greeting: 'Good afternoon! \u2661',
@@ -127,7 +127,7 @@ const dayScenes = {
     icon: '\u2600',
     background: 'garden-afternoon.webp',
     mobileBackground: 'garden-afternoon-mobile.gif',
-    characters: 'characters-afternoon.gif'
+    characters: 'bubu-dudu-walk-hi-transparent.gif'
   },
   evening: {
     greeting: 'Good evening! \u2661',
@@ -135,7 +135,7 @@ const dayScenes = {
     icon: '\u263e',
     background: 'garden-night.webp',
     mobileBackground: 'garden-night.webp',
-    characters: 'characters-evening.gif'
+    characters: 'bubu-dudu-walk-hi-transparent.gif'
   }
 };
 
@@ -243,14 +243,15 @@ function setDayScene() {
   $('greetingMessage').textContent = scene.message;
   $('timeIcon').textContent = scene.icon;
   setImageIfChanged($('characterArt'), scene.characters);
+  if ($('characterArt')) $('characterArt').classList.add('is-walking');
   // The small focus sticker is the separate character GIF supplied by the user.
   setImageIfChanged($('focusArt'), 'focus-characters.gif');
   if ($('characterArt')) {
     $('characterArt').alt = activePeriod === 'morning'
-      ? 'Bubu and Dudu reading together in the morning'
+      ? 'Bubu and Dudu walking through the morning garden and waving hello'
       : activePeriod === 'afternoon'
-        ? 'Bubu and Dudu playing together in the afternoon'
-        : 'Bubu and Dudu enjoying evening tea';
+        ? 'Bubu and Dudu walking through the sunny afternoon garden and waving hello'
+        : 'Bubu and Dudu walking through the evening garden and waving hello';
   }
   const now = new Date();
   $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
