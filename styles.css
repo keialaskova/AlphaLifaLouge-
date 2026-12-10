@@ -1195,7 +1195,7 @@ footer { display:none; }
   height: 48%;
   border-radius: 0;
   pointer-events: none;
-  background: url("assets/garden-ground.png") center bottom / 100% 100% no-repeat;
+  background: var(--ground-image, url("assets/garden-ground.png")) center bottom / 100% 100% no-repeat;
   box-shadow: none;
   filter: drop-shadow(0 7px 5px rgba(54, 76, 28, .20));
 }

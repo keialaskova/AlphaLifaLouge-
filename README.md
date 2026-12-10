@@ -100,3 +100,11 @@ This update targets the approved second screenshot rather than changing app beha
 - Motion is deliberately small so the ground feels alive without making the bears look unstable.
 - Respects the device's reduced-motion preference.
 - Updated cache query version to v11.
+
+
+## v21 — animated afternoon ground
+- Added the user's newly supplied animated garden platform as `assets/garden-ground-afternoon.gif`.
+- The animated flower-and-lantern grass platform is shown specifically with the Good afternoon scene.
+- Morning and evening retain the previous ground illustration.
+- The afternoon platform is layered behind the playing Bubu and Dudu artwork.
+- Updated cache query version to v12.
