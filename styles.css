@@ -1522,3 +1522,33 @@ body[data-motion="off"] .garden-platform {
     bottom: 8% !important;
   }
 }
+
+
+/* v27 — single continuous garden background.
+   The duplicate .scene::after image layer caused a centered rectangular copy. */
+.scene {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  background-image: var(--scene-image) !important;
+  background-repeat: no-repeat !important;
+  background-size: auto 100% !important;
+  background-position: center center !important;
+  background-color: #f5dce4 !important;
+}
+.scene::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+.scene-shade {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 230, 238, .08),
+    rgba(255, 240, 226, .12)
+  ) !important;
+}

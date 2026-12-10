@@ -157,3 +157,10 @@ This update targets the approved second screenshot rather than changing app beha
 - Kept the afternoon ground platform and character art inside a properly sized transparent hero area.
 - Reduced character art size slightly and anchored it lower to the grass platform.
 - Bumped CSS/JS cache query versions to v15.
+
+
+## v27 — remove duplicate garden panel
+- Removed the extra `.scene::after` background image layer, which was rendering a second centered copy and creating a visible vertical rectangle.
+- Restored a single fixed garden background using the active time-of-day scene image, centered and scaled to viewport height to show more of the full composition.
+- Kept the light overlay subtle so the background remains visible behind the UI.
+- Updated CSS/JS cache query versions to v16.
