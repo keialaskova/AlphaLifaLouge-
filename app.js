@@ -119,7 +119,7 @@ const dayScenes = {
     icon: '\u{1F338}',
     background: 'garden-morning.webp',
     mobileBackground: 'garden-morning-mobile.gif',
-    characters: 'bubu-dudu-walk-hi-transparent.gif'
+    characters: 'bubu-dudu-walk-hi-alpha.webp'
   },
   afternoon: {
     greeting: 'Good afternoon! \u2661',
@@ -127,7 +127,7 @@ const dayScenes = {
     icon: '\u2600',
     background: 'garden-afternoon.webp',
     mobileBackground: 'garden-afternoon-mobile.gif',
-    characters: 'bubu-dudu-walk-hi-transparent.gif'
+    characters: 'bubu-dudu-walk-hi-alpha.webp'
   },
   evening: {
     greeting: 'Good evening! \u2661',
@@ -135,7 +135,7 @@ const dayScenes = {
     icon: '\u263e',
     background: 'garden-night.webp',
     mobileBackground: 'garden-night.webp',
-    characters: 'bubu-dudu-walk-hi-transparent.gif'
+    characters: 'bubu-dudu-walk-hi-alpha.webp'
   }
 };
 

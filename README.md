@@ -11,3 +11,6 @@
 - JavaScript and service-worker syntax checks.
 - Manifest JSON and ZIP integrity checks.
 - Physical iPhone/Android testing is still required.
+
+
+V36: Replaced the black-matte character GIF with an animated WebP using transparency. Homepage layout and garden backgrounds are unchanged.
