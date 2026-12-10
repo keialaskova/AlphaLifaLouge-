@@ -19,3 +19,9 @@ A GitHub Pages-ready static website.
 6. After deployment, refresh the site. If the old design remains cached, do a hard refresh or clear the site's cached files.
 
 The app uses local browser storage for tasks, habits, journal entries, and time-in records. No server or build step is required.
+
+
+## V9 visual connection update
+- Added `assets/garden-connector.webp`, a transparent grass-and-flower strip cropped from the supplied garden foreground.
+- Layered the strip beneath the character GIF and extended it into the greeting-card transition.
+- The greeting card now sits slightly over the garden edge with a translucent cream surface, visually connecting the picnic scene to the greeting.

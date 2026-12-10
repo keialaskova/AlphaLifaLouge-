@@ -413,8 +413,9 @@ footer span { color: #f8a7c1; }
   isolation: isolate;
   height: clamp(220px, 25vw, 310px);
   width: 100%;
-  margin: -2px 0 -3px;
+  margin: -2px 0 -28px;
   overflow: visible;
+  z-index: 2;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -433,9 +434,24 @@ footer span { color: #f8a7c1; }
   pointer-events: none;
   filter: drop-shadow(0 5px 5px rgba(40, 46, 24, .10));
 }
-.character-art {
+/* A continuous strip of grass and flowers bridges the picnic vignette to the greeting card. */
+.hero-connector {
   position: absolute;
   z-index: 2;
+  left: 50%;
+  bottom: -26px;
+  transform: translateX(-50%);
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 7px rgba(29, 48, 22, .22));
+}
+.character-art {
+  position: absolute;
+  z-index: 4;
   left: 50%;
   bottom: 1%;
   transform: translateX(-50%);
@@ -455,7 +471,29 @@ footer span { color: #f8a7c1; }
   width: min(68%, 760px);
   height: 94%;
 }
-.hero-sparkle { z-index: 3; opacity: .72; }
+.hero-sparkle { z-index: 5; opacity: .72; }
+.welcome-card {
+  position: relative;
+  z-index: 3;
+  margin-top: 0;
+  background: rgba(255, 247, 236, .89);
+  border-color: rgba(255,255,255,.98);
+  box-shadow: 0 8px 20px rgba(65, 42, 35, .16);
+}
+/* A softly translucent top edge lets the garden connector tuck underneath naturally. */
+.welcome-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 8%;
+  top: -8px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(104,145,61,.18), rgba(255,247,236,.05));
+  filter: blur(7px);
+  pointer-events: none;
+}
 .sparkle-one { left: 31%; top: 12%; }
 .sparkle-two { right: 29%; bottom: 24%; }
 
@@ -498,8 +536,9 @@ footer span { color: #f8a7c1; }
 }
 
 @media (max-width: 700px) {
-  .hero-stage { height: 185px; margin: -2px 0 -2px; }
+  .hero-stage { height: 185px; margin: -2px 0 -22px; }
   .hero-garden { width: 112%; max-width: none; height: 100%; }
+  .hero-connector { bottom: -20px; width: 100%; }
   .character-art { width: 78%; height: 94%; }
   .hero-stage[data-period="afternoon"] .character-art { width: 42%; height: 100%; }
   .hero-stage[data-period="morning"] .character-art,
@@ -509,8 +548,9 @@ footer span { color: #f8a7c1; }
   .focus-layout::after { width: 88px; right: 4px; height: 8px; }
 }
 @media (max-width: 390px) {
-  .hero-stage { height: 160px; }
+  .hero-stage { height: 160px; margin-bottom: -18px; }
   .hero-garden { width: 122%; }
+  .hero-connector { bottom: -16px; }
   .character-art { width: 86%; }
   .hero-stage[data-period="afternoon"] .character-art { width: 46%; }
   .hero-stage[data-period="morning"] .character-art,
