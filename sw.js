@@ -2,7 +2,7 @@
    Network-first for the app shell prevents old HTML/CSS/JS from sticking.
    Media files stay cache-first so the garden can still work offline.
 */
-const CACHE_NAME = 'alphalifa-v18';
+const CACHE_NAME = 'alphalifa-v19';
 const APP_SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest'];
 const BASE_URL = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('./index.html', BASE_URL).href;

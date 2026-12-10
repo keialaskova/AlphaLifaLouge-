@@ -1447,3 +1447,10 @@ body[data-color-theme="night"] .bible-welcome,body[data-color-theme="night"] .bi
 
 /* V30 Settings: restore and reset controls */
 .settings-import-label{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;margin-top:10px;padding:12px 15px;border:1px solid var(--line,#eadfe7);border-radius:13px;background:var(--card,#fff);font-weight:600;cursor:pointer}.settings-import-label input{max-width:190px;font:inherit;font-size:.8rem}.settings-help{margin:8px 0 0;color:var(--muted,#777);font-size:.78rem;line-height:1.5}.settings-danger{margin-top:18px;padding:16px;border:1px solid #d9a5a5;border-radius:16px;background:color-mix(in srgb,#d86d6d 5%,var(--card,#fff))}.settings-danger h3{margin:0 0 6px;color:#a34e4e}.settings-danger p{margin:0 0 12px;color:var(--muted,#777);font-size:.82rem;line-height:1.55}.settings-reset{border:1px solid #c96b6b;border-radius:12px;padding:10px 14px;background:transparent;color:#a94343;font:inherit;font-weight:700;cursor:pointer}.settings-reset:focus-visible,.settings-import-label:focus-within{outline:2px solid var(--accent,#b76c91);outline-offset:3px}
+
+/* V31: persistent bottom navigation across every page */
+:root{--alpha-nav-clearance:calc(104px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--alpha-nav-clearance)}
+.app-shell{padding-bottom:var(--alpha-nav-clearance);box-sizing:border-box}
+.bottom-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:env(safe-area-inset-bottom,0px)!important;transform:translateX(-50%);z-index:1000;width:min(1320px,92vw);box-sizing:border-box;min-height:76px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;box-shadow:0 -5px 24px rgba(65,43,54,.14);background:var(--cream,rgba(255,250,239,.96));backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
+@media(max-width:600px){:root{--alpha-nav-clearance:calc(92px + env(safe-area-inset-bottom,0px))}.bottom-nav{width:100vw;min-height:70px;border-radius:18px 18px 0 0;padding-left:8px;padding-right:8px}.nav-item span{font-size:27px}.nav-item b{font-size:13px}}

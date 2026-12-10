@@ -1,14 +1,12 @@
-# AlphaLifaLouge V30
+# AlphaLifaLouge V31
 
-## V30 Settings improvements
-- Updated backup export to include app records and appearance preferences in a dated JSON file.
-- Added restore from a previously exported JSON backup. Restore asks for confirmation before replacing current browser data.
-- Added a reset control that requires typing RESET before clearing app records from this browser.
-- Reset preserves appearance preferences and does not delete downloaded backup files.
-- Existing appearance controls remain: automatic/manual garden scene, color theme, and animation intensity.
+## V31 Navigation improvements
+- Bottom navigation remains fixed and visible while scrolling.
+- Added safe-area spacing for mobile devices and extra content clearance so the bar does not cover the page.
+- The app remembers the last opened page in browser local storage and restores it after refresh.
+- Selecting Home still returns to the Home dashboard.
 
-## Storage and safety notes
-- App records are stored locally in this browser/device. No cloud sync or account-based recovery is implemented.
-- Export a backup before resetting or changing devices.
-- Restoring replaces current local app data.
+## Notes
+- The last-page preference is stored locally in this browser.
+- App records remain local; no cloud sync is implemented.
 - Full browser/device QA has not been performed.

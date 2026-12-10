@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '30.0.0';
+const APP_VERSION = '31.0.0';
 
 const defaultData = {
   tasks: [
@@ -102,7 +102,14 @@ function loadPreferences() {
   }
 }
 let preferences = loadPreferences();
-let activeView = 'home';
+const ACTIVE_VIEW_KEY = 'alphaLifaLougeLastView';
+function loadLastView() {
+  try {
+    const saved = localStorage.getItem(ACTIVE_VIEW_KEY);
+    return saved && /^[a-zA-Z][a-zA-Z0-9]*$/.test(saved) ? saved : 'home';
+  } catch { return 'home'; }
+}
+let activeView = loadLastView();
 let toastTimer;
 
 const dayScenes = {
@@ -1762,6 +1769,7 @@ function renderIndividualPage(host, key) {
 
 function openPanel(view) {
   activeView = view;
+  try { localStorage.setItem(ACTIVE_VIEW_KEY, view); } catch {}
   const shell = document.querySelector('.app-shell');
   const panel = $('contentPanel');
   const body = $('contentBody');
@@ -1967,6 +1975,7 @@ $('recordForm').addEventListener('submit', (event) => {
 });
 
 renderAll();
+openPanel(activeView);
 setInterval(() => {
   const before = $('greeting').textContent;
   setDayScene();
