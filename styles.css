@@ -1090,3 +1090,177 @@ footer { display:none; }
   .scene { animation: none !important; }
   .quick-action { transition: none !important; }
 }
+
+
+/* v18 — give Bubu and Dudu a visible garden floor, and zoom the scenery out */
+.scene {
+  background-size: cover;
+  background-position: center center;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--scene-image);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: auto 100%;
+  opacity: .96;
+}
+
+/* The hero illustration now sits on a little grassy garden mound.
+   The layered gradients create grass, soil, and a soft contact shadow. */
+.hero-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 18%;
+  right: 18%;
+  bottom: 1.5%;
+  height: 18%;
+  border-radius: 50% 50% 42% 42% / 70% 70% 35% 35%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(255,255,255,.28) 0 10%, transparent 38%),
+    radial-gradient(ellipse at 50% 42%, #a8c96c 0 34%, #7eaa4e 57%, transparent 75%);
+  box-shadow:
+    0 10px 12px rgba(64, 54, 34, .18),
+    inset 0 4px 5px rgba(255,255,255,.25);
+  filter: blur(.2px);
+}
+.hero-card .character-art {
+  z-index: 1;
+  bottom: 7% !important;
+  height: 94% !important;
+  width: auto !important;
+  max-width: 82% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 8px 4px rgba(49, 43, 29, .18)) !important;
+}
+
+/* At tablet/desktop sizes, keep the full landscape visible over a blurred
+   cover layer instead of cropping the garden into an extreme close-up. */
+@media (min-width: 701px) {
+  .scene {
+    background-size: cover;
+    background-position: center center;
+  }
+  .scene::after {
+    background-size: auto 100%;
+    background-position: center center;
+  }
+  .hero-card::after {
+    left: 19%;
+    right: 19%;
+    height: 17%;
+    bottom: 1%;
+  }
+  .hero-card .character-art {
+    bottom: 7% !important;
+    height: 96% !important;
+    max-width: 78% !important;
+  }
+}
+@media (max-width: 700px) {
+  .scene::after {
+    background-size: auto 100%;
+    background-position: center center;
+  }
+  .hero-card::after {
+    left: 10%;
+    right: 10%;
+    height: 16%;
+    bottom: 1%;
+  }
+  .hero-card .character-art {
+    bottom: 6% !important;
+    height: 92% !important;
+    max-width: 94% !important;
+  }
+}
+
+
+/* v19 — use the supplied illustrated grass platform as the actual ground */
+.hero-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  display: block;
+  left: 0;
+  right: 0;
+  bottom: -1%;
+  width: 100%;
+  height: 48%;
+  border-radius: 0;
+  pointer-events: none;
+  background: url("assets/garden-ground.png") center bottom / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 7px 5px rgba(54, 76, 28, .20));
+}
+
+/* Place the character GIF's lower edge on the grass surface. */
+.hero-card .character-art {
+  z-index: 1;
+  bottom: 11% !important;
+  height: 94% !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 5px 3px rgba(54, 43, 30, .16)) !important;
+}
+
+@media (min-width: 701px) {
+  .hero-card::after {
+    height: 46%;
+    bottom: -1%;
+    background-size: 100% 100%;
+  }
+  .hero-card .character-art {
+    bottom: 12% !important;
+    height: 94% !important;
+  }
+}
+@media (max-width: 700px) {
+  .hero-card::after {
+    height: 44%;
+    bottom: -1%;
+    background-size: 100% 100%;
+  }
+  .hero-card .character-art {
+    bottom: 10% !important;
+    height: 90% !important;
+  }
+}
+
+
+/* v20 — gentle living-garden motion for the illustrated grass platform */
+@keyframes gardenGroundSway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleX(1);
+  }
+  25% {
+    transform: translate3d(-2px, -1px, 0) scaleX(1.003);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) scaleX(1.006);
+  }
+  75% {
+    transform: translate3d(2px, -1px, 0) scaleX(1.003);
+  }
+}
+@keyframes gardenGroundGlow {
+  0%, 100% { opacity: .94; }
+  50% { opacity: 1; }
+}
+.hero-card::after {
+  transform-origin: center bottom;
+  animation: gardenGroundSway 8s ease-in-out infinite,
+             gardenGroundGlow 5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-card::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}

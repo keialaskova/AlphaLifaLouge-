@@ -80,3 +80,23 @@ This update targets the approved second screenshot rather than changing app beha
 - Added a soft garden-floor contact shadow beneath the hero animation and aligned the animated characters to the bottom of the hero region, so the picnic scene feels seated in the garden rather than floating.
 - Removed sticky overlap from the tablet bottom navigation so the Today's Focus content is not hidden behind it.
 - Kept the responsive phone navigation behavior and existing data/actions unchanged.
+
+
+## v18 — visible ground and wider garden view
+- Added a distinct grassy garden mound with layered green ground, highlight, and contact shadow directly beneath the Bubu and Dudu animation. The bears are aligned to sit on the mound rather than float.
+- Added a centered, full-height background image layer over the existing cover layer. This reveals more of the garden composition while retaining a softly filled screen behind it.
+- Updated cache query version to v9.
+
+
+## v19 — supplied garden ground platform
+- Added the user's illustrated grass platform as a transparent PNG overlay at the bottom of the hero scene.
+- Removed the checkerboard background from the supplied platform while preserving its flowers, stones, foliage, and grass.
+- Layered the platform behind the Bubu and Dudu GIF and aligned the characters to its grassy surface.
+- Updated CSS/JS cache query version to v10.
+
+
+## v20 — animated garden platform
+- Added a very subtle, slow side-to-side sway and gentle breathing glow to the illustrated grass platform.
+- Motion is deliberately small so the ground feels alive without making the bears look unstable.
+- Respects the device's reduced-motion preference.
+- Updated cache query version to v11.
