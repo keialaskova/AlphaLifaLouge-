@@ -108,3 +108,19 @@ This update targets the approved second screenshot rather than changing app beha
 - Morning and evening retain the previous ground illustration.
 - The afternoon platform is layered behind the playing Bubu and Dudu artwork.
 - Updated cache query version to v12.
+
+
+## v22 — natural afternoon ground integration
+- Removed the pale opaque matte from the animated afternoon ground GIF by making only the edge-connected near-white background transparent; isolated white flower petals remain.
+- Preserved the GIF's nine-frame animation.
+- Changed the ground overlay from a stretched full-width rectangle to a centered, proportional platform with transparent edges.
+- Added a softer contact shadow and adjusted character/ground alignment for desktop and phone layouts.
+- Updated cache query version to v12.
+
+
+## v22 — afternoon ground blended into the garden
+- Replaced the afternoon platform's GIF matte with a clean transparent PNG so the blurred background shows through instead of a white rectangular band.
+- Kept the flower banks, lantern, grass, and stones intact.
+- The platform now keeps its natural aspect ratio, is centered and slightly narrower, and has a soft contact shadow so it sits more naturally in the scene.
+- The CSS sway remains enabled for subtle movement; the original Bubu and Dudu playing animation remains unchanged.
+- Updated the afternoon asset reference and cache version to v12.

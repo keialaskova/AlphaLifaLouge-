@@ -102,7 +102,7 @@ function setDayScene() {
   const background = backgroundMode === 'auto' ? scene.background : (backgroundFiles[backgroundMode] || scene.background);
   document.documentElement.style.setProperty('--scene-image', `url("${ASSET + background}")`);
   const groundImage = period() === 'afternoon'
-    ? 'garden-ground-afternoon.gif'
+    ? 'garden-ground-afternoon.png'
     : 'garden-ground.png';
   document.documentElement.style.setProperty('--ground-image', `url("${ASSET + groundImage}")`);
   $('greeting').textContent = scene.greeting;

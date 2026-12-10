@@ -1264,3 +1264,52 @@ footer { display:none; }
     transform: none !important;
   }
 }
+
+
+/* v22 — natural afternoon garden platform: remove the pale GIF matte and
+   preserve the illustration's original proportions instead of stretching it. */
+.hero-card::after {
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 58% !important;
+  bottom: -1% !important;
+  border-radius: 0 !important;
+  background-image: var(--ground-image, url("assets/garden-ground.png")) !important;
+  background-repeat: no-repeat !important;
+  background-position: center bottom !important;
+  background-size: 88% auto !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 9px rgba(53, 67, 31, .22)) !important;
+  animation: gardenGroundSway 9s ease-in-out infinite,
+             gardenGroundGlow 6s ease-in-out infinite !important;
+}
+.hero-card .character-art {
+  bottom: 5% !important;
+  height: 90% !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 5px 4px rgba(49, 43, 29, .18)) !important;
+}
+@media (min-width: 701px) {
+  .hero-card::after {
+    height: 60% !important;
+    background-size: 86% auto !important;
+  }
+  .hero-card .character-art {
+    bottom: 5% !important;
+    height: 92% !important;
+  }
+}
+@media (max-width: 700px) {
+  .hero-card::after {
+    height: 48% !important;
+    background-size: 94% auto !important;
+  }
+  .hero-card .character-art {
+    bottom: 5% !important;
+    height: 88% !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-card::after { animation: none !important; }
+}
