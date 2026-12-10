@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '35.0.0';
+const APP_VERSION = '33.0.0';
 
 const defaultData = {
   tasks: [
@@ -119,7 +119,7 @@ const dayScenes = {
     icon: '\u{1F338}',
     background: 'garden-morning.webp',
     mobileBackground: 'garden-morning-mobile.gif',
-    characters: 'bubu-dudu-walk-hi-alpha.webp'
+    characters: 'characters-morning.gif'
   },
   afternoon: {
     greeting: 'Good afternoon! \u2661',
@@ -127,7 +127,7 @@ const dayScenes = {
     icon: '\u2600',
     background: 'garden-afternoon.webp',
     mobileBackground: 'garden-afternoon-mobile.gif',
-    characters: 'bubu-dudu-walk-hi-alpha.webp'
+    characters: 'characters-afternoon.gif'
   },
   evening: {
     greeting: 'Good evening! \u2661',
@@ -135,7 +135,7 @@ const dayScenes = {
     icon: '\u263e',
     background: 'garden-night.webp',
     mobileBackground: 'garden-night.webp',
-    characters: 'bubu-dudu-walk-hi-alpha.webp'
+    characters: 'characters-evening.gif'
   }
 };
 
@@ -243,15 +243,14 @@ function setDayScene() {
   $('greetingMessage').textContent = scene.message;
   $('timeIcon').textContent = scene.icon;
   setImageIfChanged($('characterArt'), scene.characters);
-  if ($('characterArt')) $('characterArt').classList.add('is-walking');
   // The small focus sticker is the separate character GIF supplied by the user.
   setImageIfChanged($('focusArt'), 'focus-characters.gif');
   if ($('characterArt')) {
     $('characterArt').alt = activePeriod === 'morning'
-      ? 'Bubu and Dudu walking through the morning garden and waving hello'
+      ? 'Bubu and Dudu reading together in the morning'
       : activePeriod === 'afternoon'
-        ? 'Bubu and Dudu walking through the sunny afternoon garden and waving hello'
-        : 'Bubu and Dudu walking through the evening garden and waving hello';
+        ? 'Bubu and Dudu playing together in the afternoon'
+        : 'Bubu and Dudu enjoying evening tea';
   }
   const now = new Date();
   $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1977,15 +1976,15 @@ $('recordForm').addEventListener('submit', (event) => {
 
 renderAll();
 openPanel(activeView);
-(function dismissOpeningScreen(){
-  const splash = $('appSplash');
-  if (!splash) return;
-  const hide = () => {
-    splash.classList.add('is-leaving');
-    window.setTimeout(() => splash.remove(), 650);
-  };
-  // Keep the opening screen brief and never hold the app hostage to a slow asset.
-  window.setTimeout(hide, 5200);
+// The opening screen is a temporary overlay only; the V32 homepage remains untouched.
+(() => {
+  const opening = $('openingScreen');
+  if (!opening) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.setTimeout(() => {
+    opening.classList.add('is-leaving');
+    window.setTimeout(() => opening.remove(), 650);
+  }, reduceMotion ? 900 : 3900);
 })();
 setInterval(() => {
   const before = $('greeting').textContent;

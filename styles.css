@@ -1463,35 +1463,23 @@ img{max-width:100%;height:auto}
 @supports (-webkit-touch-callout:none){.bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}.app-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* V33 — branded opening / loading screen */
-.app-splash{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.94),rgba(255,239,245,.97) 55%,#f8dce8 100%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
-.app-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-.splash-content{position:relative;z-index:2;width:min(420px,100%);display:grid;justify-items:center;text-align:center;gap:9px}
-.splash-brand{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(2.25rem,9vw,3.4rem);font-weight:800;letter-spacing:-1.5px;color:#5b493f;line-height:1.05}
-.splash-pink{color:#d96d98}.splash-green{color:#719b64}
-.splash-tagline{margin:0;color:#8b6c78;font-size:.85rem;font-weight:800;letter-spacing:.08em}
-.splash-characters{width:min(300px,78vw);height:min(260px,55vw);min-height:180px;display:grid;place-items:center}
-.splash-characters img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 14px rgba(120,72,91,.12))}
-.splash-loading{width:min(220px,70vw);height:7px;border-radius:99px;background:rgba(207,145,171,.22);overflow:hidden;margin-top:8px}
-.splash-loading span{display:block;width:38%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e9a0bb,#93bb83);animation:splash-load 1.15s ease-in-out infinite alternate}
-.splash-message{margin:0;color:#9a7885;font-size:.8rem;font-weight:800;letter-spacing:.02em}
-.splash-glow{position:absolute;width:min(60vw,440px);aspect-ratio:1;border-radius:50%;filter:blur(3px);pointer-events:none}
-.splash-glow-one{left:-22%;top:-18%;background:radial-gradient(circle,rgba(255,255,255,.8),transparent 68%)}
-.splash-glow-two{right:-25%;bottom:-25%;background:radial-gradient(circle,rgba(221,241,205,.55),transparent 70%)}
-.splash-flower{position:absolute;color:rgba(214,139,171,.42);font-size:clamp(2rem,7vw,4rem)}
-.splash-flower-one{left:9%;top:17%;animation:splash-float 3s ease-in-out infinite}
-.splash-flower-two{right:10%;bottom:18%;animation:splash-float 3.6s ease-in-out infinite reverse}
-@keyframes splash-load{from{transform:translateX(-8%)}to{transform:translateX(175%)}}
-@keyframes splash-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(8deg)}}
-@media(prefers-reduced-motion:reduce){.splash-loading span,.splash-flower{animation:none}.splash-loading span{width:100%}.app-splash{transition:none}}
 
-/* Shared Bubu & Dudu walking greeting across all three time-of-day gardens. */
-.hero-stage .character-art.is-walking{
-  width:min(52%,360px);height:100%;bottom:0;object-fit:contain;object-position:center bottom;
-  filter:drop-shadow(0 7px 7px rgba(49,37,25,.16));
-}
-.hero-hi{position:absolute;z-index:6;left:calc(50% + min(15%,105px));top:7%;padding:5px 13px;border:2px solid rgba(255,255,255,.96);border-radius:18px 18px 18px 5px;background:rgba(255,250,250,.94);color:#9b526e;font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(.78rem,2vw,1rem);font-weight:800;box-shadow:0 4px 12px rgba(87,48,58,.12);animation:hello-bob 2.4s ease-in-out infinite;pointer-events:none}
-.hero-hi span{color:#e9789d}
-@keyframes hello-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-@media(max-width:700px){.hero-stage .character-art.is-walking{width:min(76%,330px);height:100%}.hero-hi{left:calc(50% + 13%);top:1%;font-size:.82rem;padding:3px 10px}}
-@media(prefers-reduced-motion:reduce){.hero-hi{animation:none}}
+/* V33: opening screen only — reuses the exact active homepage garden scene. */
+.opening-screen{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;overflow:hidden;background-color:#f7e4e9;background-image:var(--scene-image);background-size:cover;background-position:center;background-repeat:no-repeat;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+.opening-screen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.opening-screen__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,250,247,.12),rgba(255,248,245,.24) 52%,rgba(255,250,247,.16));backdrop-filter:saturate(1.02);-webkit-backdrop-filter:saturate(1.02)}
+.opening-screen__content{position:relative;z-index:1;width:min(92vw,620px);min-height:min(76svh,650px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(26px,6vh,58px) 12px clamp(26px,6vh,54px);text-align:center}
+.opening-screen__brand{padding:13px 25px 11px;border:1px solid rgba(255,255,255,.72);border-radius:24px;background:rgba(255,250,244,.78);box-shadow:0 8px 28px rgba(65,42,48,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.opening-screen__name{font-family:'Baloo 2',Nunito,system-ui,sans-serif;font-size:clamp(30px,6vw,48px);font-weight:800;line-height:1.05;letter-spacing:-1px;color:#482719;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.opening-screen__pink{color:#ed548c}.opening-screen__green{color:#5b9f25}
+.opening-screen__tagline{margin-top:4px;font-size:clamp(11px,2.2vw,14px);font-weight:800;letter-spacing:.08em;color:#76594c}
+.opening-screen__characters{position:relative;width:min(78vw,430px);height:min(46svh,390px);display:grid;place-items:center;margin:12px 0}
+.opening-screen__characters img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 12px 14px rgba(50,39,30,.16))}
+.opening-screen__hello{position:absolute;right:7%;top:5%;padding:9px 17px;border:2px solid #754632;border-radius:22px 22px 22px 5px;background:#fffaf5;color:#d94e82;font-family:'Baloo 2',Nunito,sans-serif;font-size:clamp(19px,4vw,26px);font-weight:800;box-shadow:0 4px 12px rgba(60,35,28,.13);transform:rotate(5deg);animation:opening-hello-pop .8s ease-in-out infinite alternate}
+.opening-screen__loading{width:min(78vw,350px);display:flex;flex-direction:column;align-items:center;gap:12px;color:#694c49;font-size:14px;font-weight:800;text-shadow:0 1px 3px rgba(255,255,255,.85)}
+.opening-screen__loading i{display:block;width:100%;height:12px;padding:2px;border:1px solid rgba(255,255,255,.9);border-radius:20px;background:rgba(255,255,255,.58);box-shadow:0 3px 12px rgba(65,42,48,.12);overflow:hidden}
+.opening-screen__loading b{display:block;width:38%;height:100%;border-radius:20px;background:linear-gradient(90deg,#ee8eb4,#f5b7c9,#ee8eb4);animation:opening-loading 2.2s ease-in-out infinite}
+@keyframes opening-loading{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@keyframes opening-hello-pop{from{transform:rotate(4deg) translateY(0)}to{transform:rotate(7deg) translateY(-5px)}}
+@media(max-width:720px){.opening-screen{background-image:var(--scene-image-mobile)}.opening-screen__content{min-height:88svh;padding:clamp(34px,8vh,70px) 8px clamp(30px,7vh,58px)}.opening-screen__characters{width:min(88vw,390px);height:min(48svh,370px)}.opening-screen__brand{padding:11px 18px 9px}}
+@media(prefers-reduced-motion:reduce){.opening-screen__hello,.opening-screen__loading b{animation:none!important}.opening-screen{transition:none}}
