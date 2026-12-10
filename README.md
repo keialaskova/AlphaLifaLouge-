@@ -1,12 +1,13 @@
-# AlphaLifaLouge V31
+# AlphaLifaLouge V34 — Walk and Say Hi opening screen
 
-## V31 Navigation improvements
-- Bottom navigation remains fixed and visible while scrolling.
-- Added safe-area spacing for mobile devices and extra content clearance so the bar does not cover the page.
-- The app remembers the last opened page in browser local storage and restores it after refresh.
-- Selecting Home still returns to the Home dashboard.
+## V34 update
+- Replaced the opening-screen character art with the new Bubu & Dudu walking and waving “Hi!” GIF.
+- Kept the existing AlphaLifaLouge branding, pastel garden background, loading indicator, and decorative accents.
+- Extended the opening screen to about 5.2 seconds so the walking-and-greeting sequence can play before the app opens.
+- Added the GIF to the service-worker app shell so it is available offline after installation/cache setup.
+- Updated app asset versions and service-worker cache name to refresh installed copies.
 
-## Notes
-- The last-page preference is stored locally in this browser.
-- App records remain local; no cloud sync is implemented.
-- Full browser/device QA has not been performed.
+## Validation
+- JavaScript and service-worker syntax checks.
+- Manifest JSON and ZIP integrity checks.
+- Physical iPhone/Android testing is still required.

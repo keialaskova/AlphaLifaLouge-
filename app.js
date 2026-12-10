@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '31.0.0';
+const APP_VERSION = '34.0.0';
 
 const defaultData = {
   tasks: [
@@ -1976,6 +1976,16 @@ $('recordForm').addEventListener('submit', (event) => {
 
 renderAll();
 openPanel(activeView);
+(function dismissOpeningScreen(){
+  const splash = $('appSplash');
+  if (!splash) return;
+  const hide = () => {
+    splash.classList.add('is-leaving');
+    window.setTimeout(() => splash.remove(), 650);
+  };
+  // Keep the opening screen brief and never hold the app hostage to a slow asset.
+  window.setTimeout(hide, 5200);
+})();
 setInterval(() => {
   const before = $('greeting').textContent;
   setDayScene();

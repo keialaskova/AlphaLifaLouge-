@@ -1,9 +1,14 @@
-/* AlphaLifaLouge service worker v4
-   Network-first for the app shell prevents old HTML/CSS/JS from sticking.
-   Media files stay cache-first so the garden can still work offline.
+/* AlphaLifaLouge service worker v5
+   Refresh app shell from network when available, use a safe cached fallback offline.
+   Cache media and local assets for repeat/offline use.
 */
-const CACHE_NAME = 'alphalifa-v19';
-const APP_SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest'];
+const CACHE_NAME = 'alphalifa-v22';
+const APP_SHELL = [
+  './', './index.html', './styles.css', './app.js',
+  './manifest.webmanifest',
+  './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png',
+  './assets/bubu-dudu-walk-hi.gif'
+];
 const BASE_URL = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('./index.html', BASE_URL).href;
 
@@ -25,19 +30,31 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+async function findCachedFallback(request) {
+  const exact = await caches.match(request);
+  if (exact) return exact;
+  const url = new URL(request.url);
+  // CSS/JS are versioned with query strings in the HTML. Match their
+  // canonical same-origin path when offline rather than returning HTML as CSS.
+  const canonical = new URL(url.pathname, self.location.origin).href;
+  const canonicalHit = await caches.match(canonical);
+  if (canonicalHit) return canonicalHit;
+  return caches.match(INDEX_URL);
+}
+
 async function networkFirst(request) {
   try {
     const response = await fetch(request, { cache: 'no-store' });
     if (response && response.ok) {
       const cache = await caches.open(CACHE_NAME);
-      await cache.put(request, response.clone());
+      const url = new URL(request.url);
+      const key = new URL(url.pathname, self.location.origin).href;
+      await cache.put(key, response.clone());
     }
     return response;
   } catch (error) {
-    const cached = await caches.match(request);
+    const cached = await findCachedFallback(request);
     if (cached) return cached;
-    const shell = await caches.match(INDEX_URL);
-    if (shell) return shell;
     throw error;
   }
 }
