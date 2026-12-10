@@ -1,14 +1,536 @@
-const STORE='alphalifa-unified-v1';
-const types={tasks:{label:'Tasks & Habits',fields:[['title','Task or habit','text'],['date','Due date','date'],['category','Category','select','Task,Daily habit,Goal'],['status','Status','select','Pending,In progress,Done']]},calendar:{label:'Calendar & Goals',fields:[['title','Event or goal','text'],['date','Date','date'],['category','Type','select','Schedule,Goal,Reminder'],['notes','Details','textarea']]},focus:{label:'Focus & Work',fields:[['title','Session name','text'],['date','Date','date'],['duration','Duration (minutes)','number'],['notes','Notes','textarea']]},daily:{label:'Daily Log',fields:[['title','What happened?','text'],['date','Date','date'],['category','Category','select','Meal,Activity,Travel,Study,Leisure,Work,Other'],['notes','Details','textarea']]},wellness:{label:'Health & Sleep',fields:[['title','Record','text'],['date','Date','date'],['category','Type','select','Sleep,Wake up,Meal,Exercise,Medication,Water,Health'],['duration','Hours / amount','number'],['notes','Notes','textarea']]},journal:{label:'Journal & Notes',fields:[['title','Title','text'],['date','Date','date'],['category','Type','select','Journal,Note,Bible reflection,Idea'],['notes','Write your thoughts...','textarea']]},finance:{label:'Money & Wallets',fields:[['title','Description','text'],['date','Date','date'],['category','Type','select','Cash In,Cash Out,Transfer,Savings'],['amount','Amount (₱)','number'],['notes','Wallet / notes','text']]},debts:{label:'Debt Tracker',fields:[['title','Person or debt','text'],['date','Date','date'],['category','Type','select','I owe,They owe,Payment'],['amount','Amount (₱)','number'],['notes','Details','textarea']]}};
-let db=load(),view='home';function load(){try{return JSON.parse(localStorage.getItem(STORE))||{items:[]}}catch{return{items:[]}}}function save(){localStorage.setItem(STORE,JSON.stringify(db));render()}function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function today(){return new Date().toISOString().slice(0,10)}function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}function add(item){db.items.unshift({...item,id:crypto.randomUUID?.()||String(Date.now()),created:Date.now()});save();toast('Saved to your lounge 🌸')}function remove(id){db.items=db.items.filter(x=>x.id!==id);save();toast('Entry deleted')}function done(id){let x=db.items.find(x=>x.id===id);if(x)x.status=x.status==='Done'?'Pending':'Done';save()}
-const main=document.querySelector('#main');function card(x){return `<article class="entry-card"><div><strong>${esc(x.title||'Untitled')}</strong><div class="meta">${esc(x.category||'')}${x.date?' · '+esc(x.date):''}${x.amount?' · ₱'+Number(x.amount).toLocaleString():''}${x.duration?' · '+esc(x.duration)+' min':''}${x.status?' · '+esc(x.status):''}</div>${x.notes?`<div class="meta">${esc(x.notes)}</div>`:''}</div><div class="actions">${x.status?`<button data-done="${x.id}">✓</button>`:''}<button data-delete="${x.id}">×</button></div></article>`}
-function list(items){return items.length?items.map(card).join(''):'<div class="empty">Nothing here yet. Add your first entry to get started. 🌷</div>'}function openForm(type){let cfg=types[type];document.querySelector('#dialogTitle').textContent='Add to '+cfg.label;let html=cfg.fields.map(([name,label,kind,opts])=>{let control=kind==='textarea'?`<textarea name="${name}" rows="4"></textarea>`:kind==='select'?`<select name="${name}">${opts.split(',').map(o=>`<option>${o}</option>`).join('')}</select>`:`<input name="${name}" type="${kind}" ${name==='date'?'value="'+today()+'"':''} ${kind==='number'?'min="0" step="any"':''}>`;return `<div class="field"><label>${label}</label>${control}</div>`}).join('');document.querySelector('#formFields').innerHTML=html;document.querySelector('#entryForm').dataset.type=type;document.querySelector('#entryDialog').showModal()}
-function showView(v){view=v;document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelector('#sidebar').classList.remove('open');render()}
-function render(){if(view==='home'){let todayItems=db.items.filter(x=>x.date===today());let tasks=db.items.filter(x=>x.category==='Task'||x.category==='Daily habit');let income=db.items.filter(x=>x.category==='Cash In').reduce((a,x)=>a+(+x.amount||0),0),out=db.items.filter(x=>x.category==='Cash Out').reduce((a,x)=>a+(+x.amount||0),0);document.querySelector('#dateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase();document.querySelector('#greeting').textContent=(new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening')+' 🌸';document.querySelector('#stats').innerHTML=[['Open tasks',tasks.filter(x=>x.status!=='Done').length,'✓'],['Today’s records',todayItems.length,'✎'],['Money in','₱'+income.toLocaleString(),'↗'],['Money out','₱'+out.toLocaleString(),'↘']].map(a=>`<div class="stat"><small>${a[2]} &nbsp; ${a[0]}</small><strong>${a[1]}</strong></div>`).join('');document.querySelector('#todayList').innerHTML=list(todayItems);return}
-let cfg=types[v];if(!cfg){return}let items=db.items.filter(x=>x.type===v);let totals=v==='finance'?`<div class="stats-grid"><div class="stat"><small>Total income</small><strong>₱${db.items.filter(x=>x.category==='Cash In').reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()}</strong></div><div class="stat"><small>Total expenses</small><strong>₱${db.items.filter(x=>x.category==='Cash Out').reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()}</strong></div></div>`:'';main.innerHTML=`<h1 class="view-title">${cfg.label}</h1><p class="view-sub">Keep everything together in one place.</p>${totals}<div class="toolbar"><button class="primary" id="addCurrent">＋ Add new</button><input id="searchItems" placeholder="Search entries..." style="max-width:260px"></div><div id="entries">${list(items)}</div>`;document.querySelector('#addCurrent').onclick=()=>openForm(v);document.querySelector('#searchItems').oninput=e=>{let q=e.target.value.toLowerCase();document.querySelector('#entries').innerHTML=list(items.filter(x=>(x.title+x.notes+x.category).toLowerCase().includes(q)))}}
-function showReports(){let count=db.items.length;let groups={};db.items.forEach(x=>groups[x.category||'Other']=(groups[x.category||'Other']||0)+1);main.innerHTML=`<h1 class="view-title">Your insights</h1><p class="view-sub">A simple overview of your recorded activity on this device.</p><div class="stats-grid"><div class="stat"><small>Total entries</small><strong>${count}</strong></div><div class="stat"><small>Completed tasks</small><strong>${db.items.filter(x=>x.status==='Done').length}</strong></div><div class="stat"><small>Income</small><strong>₱${db.items.filter(x=>x.category==='Cash In').reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()}</strong></div><div class="stat"><small>Expenses</small><strong>₱${db.items.filter(x=>x.category==='Cash Out').reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()}</strong></div></div><section class="content-card"><h2>Activity breakdown</h2>${Object.entries(groups).map(([k,n])=>`<div class="list-row"><b>${esc(k)}</b><span style="margin-left:auto">${n}</span></div>`).join('')||'No data yet.'}</section>`}
-function showSettings(){main.innerHTML=`<h1 class="view-title">Settings & data</h1><p class="view-sub">Your entries are currently stored locally on this device.</p><section class="content-card"><h2>Backup & restore</h2><p>Export a JSON backup to keep your records safe, or import a previous backup.</p><button class="primary" id="exportData">Export backup</button> <label class="secondary" style="display:inline-block;cursor:pointer">Import backup<input id="importData" type="file" accept="application/json" hidden></label><p class="meta">Cloud sync and account sign-in are not connected in this first unified build.</p></section><section class="content-card"><h2>About</h2><p>AlphaLifaLounge combines planning, productivity, daily life records, wellness, finance, journaling and reports in one application.</p></section>`;document.querySelector('#exportData').onclick=exportBackup;document.querySelector('#importData').onchange=importBackup}
-function render(){if(view==='reports')return showReports();if(view==='settings')return showSettings();if(view==='home'){let todayItems=db.items.filter(x=>x.date===today());let tasks=db.items.filter(x=>x.type==='tasks');let income=db.items.filter(x=>x.type==='finance'&&x.category==='Cash In').reduce((a,x)=>a+(+x.amount||0),0),out=db.items.filter(x=>x.type==='finance'&&x.category==='Cash Out').reduce((a,x)=>a+(+x.amount||0),0);document.querySelector('#dateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase();document.querySelector('#greeting').textContent=(new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening')+' 🌸';document.querySelector('#stats').innerHTML=[['Open tasks',tasks.filter(x=>x.status!=='Done').length,'✓'],['Today’s records',todayItems.length,'✎'],['Money in','₱'+income.toLocaleString(),'↗'],['Money out','₱'+out.toLocaleString(),'↘']].map(a=>`<div class="stat"><small>${a[2]} &nbsp; ${a[0]}</small><strong>${a[1]}</strong></div>`).join('');document.querySelector('#todayList').innerHTML=list(todayItems);return}let cfg=types[view];if(!cfg)return;let items=db.items.filter(x=>x.type===view);let totals=view==='finance'?`<div class="stats-grid"><div class="stat"><small>Total income</small><strong>₱${db.items.filter(x=>x.type==='finance'&&x.category==='Cash In').reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()}</strong></div><div class="stat"><small>Total expenses</small><strong>₱${db.items.filter(x=>x.type==='finance'&&x.category==='Cash Out').reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()}</strong></div></div>`:'';main.innerHTML=`<h1 class="view-title">${cfg.label}</h1><p class="view-sub">Keep everything together in one place.</p>${totals}<div class="toolbar"><button class="primary" id="addCurrent">＋ Add new</button><input id="searchItems" placeholder="Search entries..." style="max-width:260px"></div><div id="entries">${list(items)}</div>`;document.querySelector('#addCurrent').onclick=()=>openForm(view);document.querySelector('#searchItems').oninput=e=>{let q=e.target.value.toLowerCase();document.querySelector('#entries').innerHTML=list(items.filter(x=>(x.title+x.notes+x.category).toLowerCase().includes(q)))}}
-function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='alphalifalounge-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exported')}
-function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.items))throw Error();db=x;save();toast('Backup restored')}catch{toast('Invalid backup file')}};r.readAsText(f)}
-document.querySelector('#entryForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let form=e.currentTarget,type=form.dataset.type,obj=Object.fromEntries(new FormData(form).entries());obj.type=type;add(obj);document.querySelector('#entryDialog').close();form.reset()});document.addEventListener('click',e=>{let d=e.target.closest('[data-delete]'),c=e.target.closest('[data-done]'),o=e.target.closest('[data-open]');if(d)remove(d.dataset.delete);if(c)done(c.dataset.done);if(o){let v=o.dataset.open;showView(v);if(types[v])openForm(v)}});document.querySelector('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(b)showView(b.dataset.view)});document.querySelector('#menuToggle').onclick=()=>document.querySelector('#sidebar').classList.toggle('open');document.querySelector('#themeToggle').onclick=()=>document.body.classList.toggle('dark');document.querySelector('#exportBtn').onclick=exportBackup;render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+const $ = (id) => document.getElementById(id);
+const ASSET = 'assets/';
+const STORAGE_KEY = 'alphaLifaData';
+const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
+const PREFERENCES_KEY = 'alphaLifaPreferences';
+const APP_VERSION = '13.0.0';
+
+const defaultData = {
+  tasks: [
+    { id: 1, text: 'Finish daily tasks', done: true },
+    { id: 2, text: 'Water the plants', done: false },
+    { id: 3, text: 'Review weekly goals', done: true },
+    { id: 4, text: 'Prepare for tomorrow', done: true },
+    { id: 5, text: 'Read for 15 minutes', done: false },
+    { id: 6, text: 'Tidy my workspace', done: false }
+  ],
+  habits: [
+    { id: 1, text: 'Drink enough water', done: true },
+    { id: 2, text: 'Move your body', done: true },
+    { id: 3, text: 'Read for 15 minutes', done: false },
+    { id: 4, text: 'Write in my journal', done: false }
+  ],
+  schedule: [{ id: 1, time: '4:00 PM', text: 'Next scheduled activity', done: false }],
+  journal: [],
+  timeIns: []
+};
+
+function cloneDefaults() { return JSON.parse(JSON.stringify(defaultData)); }
+function loadData() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return cloneDefaults();
+    const parsed = JSON.parse(stored);
+    const wasEmptyOldInstall = localStorage.getItem(STORAGE_VERSION_KEY) !== '6'
+      && ['tasks', 'habits', 'schedule'].every((key) => !Array.isArray(parsed[key]) || parsed[key].length === 0);
+    if (wasEmptyOldInstall) return cloneDefaults();
+    const defaults = cloneDefaults();
+    return {
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : defaults.tasks,
+      habits: Array.isArray(parsed.habits) ? parsed.habits : defaults.habits,
+      schedule: Array.isArray(parsed.schedule) ? parsed.schedule : defaults.schedule,
+      journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+      timeIns: Array.isArray(parsed.timeIns) ? parsed.timeIns : []
+    };
+  } catch { return cloneDefaults(); }
+}
+
+let data = loadData();
+
+const defaultPreferences = {
+  sceneMode: 'automatic',
+  manualScene: 'morning',
+  colorTheme: 'light',
+  animationIntensity: 'balanced'
+};
+function loadPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFERENCES_KEY) || '{}');
+    const legacyScene = localStorage.getItem('alphaLifaBackground');
+    const migratedMode = legacyScene && legacyScene !== 'auto' ? 'manual' : 'automatic';
+    const migratedScene = ['morning', 'afternoon', 'evening'].includes(legacyScene) ? legacyScene : 'morning';
+    const prefs = { ...defaultPreferences, ...saved };
+    if (!saved.sceneMode && legacyScene) {
+      prefs.sceneMode = migratedMode;
+      prefs.manualScene = migratedScene;
+    }
+    if (!['automatic', 'manual'].includes(prefs.sceneMode)) prefs.sceneMode = 'automatic';
+    if (!['morning', 'afternoon', 'evening'].includes(prefs.manualScene)) prefs.manualScene = 'morning';
+    if (!['light', 'blue', 'green', 'night'].includes(prefs.colorTheme)) prefs.colorTheme = 'light';
+    if (!['balanced', 'reduced', 'off'].includes(prefs.animationIntensity)) prefs.animationIntensity = 'balanced';
+    return prefs;
+  } catch {
+    return { ...defaultPreferences };
+  }
+}
+let preferences = loadPreferences();
+let activeView = 'home';
+let toastTimer;
+
+const dayScenes = {
+  morning: {
+    greeting: 'Good morning! \u2661',
+    message: 'A fresh day is waiting for you. Make it lovely.',
+    icon: '\u{1F338}',
+    background: 'garden-morning.webp',
+    mobileBackground: 'garden-morning-mobile.gif',
+    characters: 'characters-morning.gif'
+  },
+  afternoon: {
+    greeting: 'Good afternoon! \u2661',
+    message: 'Pause, smile, and enjoy the little things.',
+    icon: '\u2600',
+    background: 'garden-afternoon.webp',
+    mobileBackground: 'garden-afternoon-mobile.gif',
+    characters: 'characters-afternoon.gif'
+  },
+  evening: {
+    greeting: 'Good evening! \u2661',
+    message: 'You did your best today. Rest, relax, and recharge.',
+    icon: '\u263e',
+    background: 'garden-night.webp',
+    mobileBackground: 'garden-night.webp',
+    characters: 'characters-evening.gif'
+  }
+};
+
+function period() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 18) return 'afternoon';
+  return 'evening';
+}
+function setImageIfChanged(element, path) {
+  if (element && !element.getAttribute('src')?.endsWith(path)) element.src = ASSET + path;
+}
+let atmospherePeriod = '';
+function randomBetween(min, max) { return min + Math.random() * (max - min); }
+function renderGardenAtmosphere(currentPeriod) {
+  const host = $('gardenAtmosphere');
+  if (!host || atmospherePeriod === currentPeriod) return;
+  atmospherePeriod = currentPeriod;
+  host.replaceChildren();
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Keep the garden calm: a small number of petals/leaves follow slow, downward paths.
+  if (preferences.animationIntensity === 'off') return;
+  const balancedCounts = {
+    morning: { petals: 7, leaves: 3, fireflies: 0 },
+    afternoon: { petals: 6, leaves: 4, fireflies: 0 },
+    evening: { petals: 5, leaves: 2, fireflies: 4 }
+  };
+  const reducedCounts = {
+    morning: { petals: 2, leaves: 1, fireflies: 0 },
+    afternoon: { petals: 2, leaves: 1, fireflies: 0 },
+    evening: { petals: 1, leaves: 1, fireflies: 1 }
+  };
+  const counts = (preferences.animationIntensity === 'reduced' ? reducedCounts : balancedCounts)[currentPeriod];
+
+  function addFallingParticle(kind, index) {
+    const particle = document.createElement('span');
+    particle.className = `garden-particle ${kind}`;
+    const shape = document.createElement('i');
+    particle.append(shape);
+    const size = kind === 'leaf' ? randomBetween(9, 14) : randomBetween(7, 11);
+    const drift = kind === 'leaf' ? 34 : 25;
+    const left = Math.random() < .5 ? randomBetween(1, 22) : randomBetween(78, 99);
+    particle.style.setProperty('--left', `${left.toFixed(2)}%`);
+    particle.style.setProperty('--size', `${size.toFixed(1)}px`);
+    const reducedMotion = preferences.animationIntensity === 'reduced';
+    particle.style.setProperty('--duration', `${randomBetween(reducedMotion ? 36 : (kind === 'leaf' ? 24 : 20), reducedMotion ? 48 : (kind === 'leaf' ? 34 : 30)).toFixed(1)}s`);
+    particle.style.setProperty('--flutter', `${randomBetween(reducedMotion ? 10 : 5.5, reducedMotion ? 15 : 9.0).toFixed(1)}s`);
+    particle.style.setProperty('--delay', `-${randomBetween(0, 28).toFixed(1)}s`);
+    particle.style.setProperty('--drift-mid', `${randomBetween(-drift * .55, drift * .55).toFixed(0)}px`);
+    particle.style.setProperty('--drift-end', `${randomBetween(-drift, drift).toFixed(0)}px`);
+    particle.style.setProperty('--drift-final', `${randomBetween(-drift * 1.3, drift * 1.3).toFixed(0)}px`);
+    particle.style.setProperty('--spin', `${randomBetween(kind === 'leaf' ? 170 : 110, kind === 'leaf' ? 330 : 250).toFixed(0)}deg`);
+    particle.style.setProperty('--opacity', randomBetween(.24, .42).toFixed(2));
+    particle.dataset.particle = `${kind}-${index}`;
+    host.append(particle);
+  }
+
+  for (let i = 0; i < counts.petals; i++) addFallingParticle('petal', i);
+  for (let i = 0; i < counts.leaves; i++) addFallingParticle('leaf', i);
+
+  for (let i = 0; i < counts.fireflies; i++) {
+    const light = document.createElement('span');
+    light.className = 'firefly';
+    const lightEdge = Math.random() < .5 ? randomBetween(6, 19) : randomBetween(81, 94);
+    light.style.setProperty('--left', `${lightEdge.toFixed(2)}%`);
+    light.style.setProperty('--top', `${randomBetween(48, 88).toFixed(2)}%`);
+    light.style.setProperty('--duration', `${randomBetween(8, 13).toFixed(1)}s`);
+    light.style.setProperty('--delay', `-${randomBetween(0, 8).toFixed(1)}s`);
+    light.style.setProperty('--drift-end', `${randomBetween(-8, 8).toFixed(0)}px`);
+    light.style.setProperty('--drift-y', `${randomBetween(-6, 6).toFixed(0)}px`);
+    host.append(light);
+  }
+}
+
+function savePreferences() {
+  localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+  // Keep the old key readable by V12 installations that may be rolled back.
+  localStorage.setItem('alphaLifaBackground', preferences.sceneMode === 'automatic' ? 'auto' : preferences.manualScene);
+}
+function getActivePeriod() {
+  return preferences.sceneMode === 'automatic' ? period() : preferences.manualScene;
+}
+function applyAppearanceSettings() {
+  document.body.dataset.colorTheme = preferences.colorTheme;
+  document.body.dataset.animation = preferences.animationIntensity;
+  const themeColors = { light: '#f8e2e8', blue: '#e5f1fc', green: '#e8f3df', night: '#252238' };
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', themeColors[preferences.colorTheme] || themeColors.light);
+}
+function setDayScene() {
+  // Automatic mode follows local device time. Manual mode applies one complete scene.
+  const activePeriod = getActivePeriod();
+  const scene = dayScenes[activePeriod] || dayScenes[period()];
+
+  document.documentElement.style.setProperty('--scene-image', `url("${ASSET + scene.background}")`);
+  document.documentElement.style.setProperty('--scene-image-mobile', `url("${ASSET + scene.mobileBackground}")`);
+  document.body.dataset.period = activePeriod;
+  document.body.dataset.sceneMode = preferences.sceneMode;
+  applyAppearanceSettings();
+  renderGardenAtmosphere(activePeriod);
+  $('heroCard').dataset.period = activePeriod;
+  $('focusCard').dataset.period = activePeriod;
+  $('greeting').textContent = scene.greeting;
+  $('greetingMessage').textContent = scene.message;
+  $('timeIcon').textContent = scene.icon;
+  setImageIfChanged($('characterArt'), scene.characters);
+  // The small focus sticker is the separate character GIF supplied by the user.
+  setImageIfChanged($('focusArt'), 'focus-characters.gif');
+  if ($('characterArt')) {
+    $('characterArt').alt = activePeriod === 'morning'
+      ? 'Bubu and Dudu reading together in the morning'
+      : activePeriod === 'afternoon'
+        ? 'Bubu and Dudu playing together in the afternoon'
+        : 'Bubu and Dudu enjoying evening tea';
+  }
+  const now = new Date();
+  $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  $('todayDate').title = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  $('timeInLabel').textContent = data.timeIns.length ? `Last: ${data.timeIns[data.timeIns.length - 1]}` : 'Start your day';
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem(STORAGE_VERSION_KEY, '6');
+  renderStats();
+}
+function renderStats() {
+  const taskDone = data.tasks.filter((task) => task.done).length;
+  const habitDone = data.habits.filter((habit) => habit.done).length;
+  $('taskCount').textContent = `${taskDone} / ${data.tasks.length}`;
+  $('habitCount').textContent = `${habitDone} / ${data.habits.length}`;
+  $('scheduleCount').textContent = data.schedule.length;
+  $('taskProgress').style.width = `${data.tasks.length ? taskDone / data.tasks.length * 100 : 0}%`;
+  $('habitProgress').style.width = `${data.habits.length ? habitDone / data.habits.length * 100 : 0}%`;
+  $('scheduleProgress').style.width = `${data.schedule.length ? Math.min(data.schedule.length / 4 * 100, 100) : 0}%`;
+}
+function makeFocusTask(task) {
+  const row = document.createElement('label');
+  row.className = `focus-row${task.done ? ' done' : ''}`;
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = Boolean(task.done);
+  checkbox.addEventListener('change', () => { task.done = checkbox.checked; save(); renderFocus(); });
+  const text = document.createElement('span');
+  text.className = 'focus-text';
+  text.textContent = task.text;
+  row.append(checkbox, text);
+  return row;
+}
+function makeFocusSchedule(item) {
+  const row = document.createElement('label');
+  row.className = `focus-row${item.done ? ' done' : ''}`;
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = Boolean(item.done);
+  checkbox.addEventListener('change', () => { item.done = checkbox.checked; save(); renderFocus(); });
+  const text = document.createElement('span');
+  text.className = 'focus-text';
+  text.textContent = item.text || 'Next scheduled activity';
+  const time = document.createElement('span');
+  time.className = 'focus-time';
+  time.textContent = `\u25f7 ${item.time}`;
+  row.append(checkbox, text, time);
+  return row;
+}
+function renderFocus() {
+  const list = $('focusList');
+  list.replaceChildren();
+  data.tasks.slice(0, 2).forEach((task) => list.append(makeFocusTask(task)));
+  if (data.schedule.length) list.append(makeFocusSchedule(data.schedule[0]));
+  if (!list.children.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'Your focus list is clear. Add a task when you are ready. \u2661';
+    list.append(empty);
+  }
+}
+function renderAll() { setDayScene(); renderStats(); renderFocus(); }
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+}
+function makeHeading(text) {
+  const heading = document.createElement('h3');
+  heading.style.cssText = 'font-family:Baloo 2;margin:14px 0 5px';
+  heading.textContent = text;
+  return heading;
+}
+function makeCollection(title, items, type) {
+  const wrap = document.createElement('section');
+  wrap.append(makeHeading(title));
+  const list = document.createElement('div');
+  list.className = 'content-list';
+  if (!items.length) list.innerHTML = '<div class="empty-state">Nothing here yet.</div>';
+  items.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = 'content-item';
+    const left = document.createElement('label');
+    left.style.cssText = 'display:flex;align-items:center;gap:9px;flex:1';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = Boolean(item.done);
+    checkbox.addEventListener('change', () => { item.done = checkbox.checked; save(); renderFocus(); openPanel('plan'); });
+    const text = document.createElement('span');
+    text.textContent = item.text;
+    if (item.done) text.style.textDecoration = 'line-through';
+    left.append(checkbox, text);
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove';
+    remove.onclick = () => {
+      data[type === 'task' ? 'tasks' : 'habits'] = items.filter((entry) => entry.id !== item.id);
+      save(); renderFocus(); openPanel('plan');
+    };
+    row.append(left, remove);
+    list.append(row);
+  });
+  wrap.append(list);
+  const form = document.createElement('form');
+  form.className = 'inline-form';
+  form.innerHTML = `<input name="item" placeholder="Add ${type === 'task' ? 'a task' : 'a habit'}" aria-label="New ${type}" required><button class="primary-btn">Add</button>`;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = String(new FormData(form).get('item')).trim();
+    if (!value) return;
+    items.push({ id: Date.now(), text: value, done: false });
+    save(); renderFocus(); openPanel('plan');
+  });
+  wrap.append(form);
+  return wrap;
+}
+function makeSchedule() {
+  const wrap = document.createElement('div');
+  wrap.className = 'content-list';
+  if (!data.schedule.length) wrap.innerHTML = '<div class="empty-state">No activities planned yet.</div>';
+  data.schedule.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = 'content-item';
+    const info = document.createElement('div');
+    const time = document.createElement('b'); time.textContent = item.time;
+    const text = document.createElement('div'); text.textContent = item.text;
+    info.append(time, text);
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove';
+    remove.onclick = () => { data.schedule = data.schedule.filter((entry) => entry.id !== item.id); save(); renderFocus(); openPanel('plan'); };
+    row.append(info, remove); wrap.append(row);
+  });
+  return wrap;
+}
+function openPanel(view) {
+  activeView = view;
+  const panel = $('contentPanel');
+  const body = $('contentBody');
+  panel.hidden = view === 'home';
+  document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === (view === 'settings' ? 'more' : view)));
+  if (view === 'home') return;
+  const config = { plan: ['\u25a6', 'Your Plan'], journal: ['\u25a4', 'Journal'], more: ['\u229e', 'More'], settings: ['\u2699', 'Settings'] }[view];
+  $('contentIcon').textContent = config[0];
+  $('contentTitle').textContent = config[1];
+  body.replaceChildren();
+  if (view === 'plan') {
+    body.append(makeCollection('Tasks', data.tasks, 'task'));
+    body.append(makeCollection('Habits', data.habits, 'habit'));
+    const form = document.createElement('form');
+    form.className = 'inline-form';
+    form.innerHTML = '<input name="time" placeholder="Time (e.g. 2:30 PM)" aria-label="Activity time" required><input name="activity" placeholder="Add an activity" aria-label="Activity" required><button class="primary-btn">Add</button>';
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const values = new FormData(form);
+      data.schedule.push({ id: Date.now(), time: String(values.get('time')).trim(), text: String(values.get('activity')).trim(), done: false });
+      save(); renderFocus(); openPanel('plan'); showToast('Activity added to your schedule!');
+    });
+    body.append(makeHeading('Schedule'), form, makeSchedule());
+  } else if (view === 'journal') {
+    if (!data.journal.length) body.innerHTML = '<div class="empty-state">Your memories will appear here. Use Quick Record to save a moment. \u2661</div>';
+    else {
+      const wrap = document.createElement('div'); wrap.className = 'content-list';
+      [...data.journal].reverse().forEach((note) => {
+        const item = document.createElement('article'); item.className = 'content-item';
+        const inner = document.createElement('div');
+        const date = document.createElement('small'); date.textContent = note.date;
+        const text = document.createElement('div'); text.className = 'journal-note'; text.textContent = note.text;
+        inner.append(date, text); item.append(inner); wrap.append(item);
+      });
+      body.append(wrap);
+    }
+  } else if (view === 'settings') {
+    renderSettings(body);
+  } else {
+    body.innerHTML = '<div class="content-list"><article class="content-item"><div><b>Settings</b><small>Appearance, garden scenes, and animation preferences.</small></div><button id="moreSettings">Open</button></article><article class="content-item"><div><b>Time in</b><small>Record when you start your day.</small></div><button id="moreTime">Time In</button></article><article class="content-item"><div><b>Your data</b><small>Stored in this browser on this device in this version.</small></div><button id="exportData">Export backup</button></article></div>';
+    $('moreSettings').onclick = () => openPanel('settings');
+    $('moreTime').onclick = recordTimeIn;
+    $('exportData').onclick = exportData;
+  }
+}
+function settingCard(title, description, control) {
+  const card = document.createElement('section');
+  card.className = 'settings-card';
+  const copy = document.createElement('div');
+  copy.className = 'settings-card-copy';
+  const heading = document.createElement('h3'); heading.textContent = title;
+  const note = document.createElement('p'); note.textContent = description;
+  copy.append(heading, note);
+  card.append(copy, control);
+  return card;
+}
+function makeSelect(options, value, label) {
+  const select = document.createElement('select');
+  select.className = 'settings-select';
+  select.setAttribute('aria-label', label);
+  options.forEach(([optionValue, optionLabel]) => {
+    const option = document.createElement('option');
+    option.value = optionValue; option.textContent = optionLabel;
+    select.append(option);
+  });
+  select.value = value;
+  return select;
+}
+function makeSettingsGroup(title, subtitle) {
+  const section = document.createElement('section');
+  section.className = 'settings-group';
+  const heading = document.createElement('div'); heading.className = 'settings-group-heading';
+  const titleEl = document.createElement('h3'); titleEl.textContent = title;
+  const subtitleEl = document.createElement('p'); subtitleEl.textContent = subtitle;
+  heading.append(titleEl, subtitleEl); section.append(heading);
+  return section;
+}
+function renderSettings(host) {
+  host.replaceChildren();
+  const intro = document.createElement('div'); intro.className = 'settings-intro';
+  const title = document.createElement('h3'); title.textContent = 'Make your garden feel like home';
+  const description = document.createElement('p'); description.textContent = 'Your preferences apply across the app. The homepage layout and its approved artwork remain unchanged.';
+  intro.append(title, description); host.append(intro);
+
+  const appearance = makeSettingsGroup('Garden and appearance', 'Choose how the garden changes during your day.');
+  const sceneMode = makeSelect([['automatic', 'Automatic — follow local time'], ['manual', 'Manual — choose a scene']], preferences.sceneMode, 'Time theme mode');
+  const sceneCard = settingCard('Time theme mode', 'Automatic uses your device time: morning 5:00 AM–11:59 AM, afternoon 12:00 PM–5:59 PM, and evening 6:00 PM–4:59 AM.', sceneMode);
+  appearance.append(sceneCard);
+
+  const manualScene = makeSelect([['morning', 'Morning garden'], ['afternoon', 'Afternoon garden'], ['evening', 'Evening garden']], preferences.manualScene, 'Manual garden scene');
+  const manualCard = settingCard('Manual garden scene', 'Used only when Manual mode is selected.', manualScene);
+  manualCard.classList.toggle('is-disabled', preferences.sceneMode !== 'manual');
+  manualScene.disabled = preferences.sceneMode !== 'manual';
+  appearance.append(manualCard);
+
+  const colorTheme = makeSelect([['light', 'Light — warm cream and pastel'], ['blue', 'Blue Sky — soft blue'], ['green', 'Green Nature — soft green'], ['night', 'Night — deep twilight']], preferences.colorTheme, 'Color theme');
+  appearance.append(settingCard('Color theme', 'Changes shared page surfaces, text, controls, and accents without changing your garden artwork.', colorTheme));
+  host.append(appearance);
+
+  const motion = makeSettingsGroup('Animation', 'Keep the app calm and comfortable to use.');
+  const animation = makeSelect([['balanced', 'Balanced — gentle petals, leaves, and fireflies'], ['reduced', 'Reduced — fewer, slower background effects'], ['off', 'Off — stop decorative background effects']], preferences.animationIntensity, 'Animation intensity');
+  motion.append(settingCard('Animation intensity', 'Your selected setting applies to decorative effects throughout the application. Animated character GIF artwork may continue playing.', animation));
+  host.append(motion);
+
+  const dataGroup = makeSettingsGroup('Data and backup', 'Understand where this version keeps your information.');
+  const storage = document.createElement('div'); storage.className = 'storage-status';
+  const statusTitle = document.createElement('strong'); statusTitle.textContent = 'On-device storage';
+  const statusText = document.createElement('p'); statusText.textContent = 'Tasks, habits, schedules, and journal entries are saved in this browser on this device. Cloud sync and account sign-in are not included in this build yet.';
+  storage.append(statusTitle, statusText);
+  const exportButton = document.createElement('button'); exportButton.className = 'primary-btn settings-export'; exportButton.type = 'button'; exportButton.textContent = 'Export data backup'; exportButton.addEventListener('click', exportData);
+  dataGroup.append(storage, exportButton); host.append(dataGroup);
+
+  const about = makeSettingsGroup('About AlphaLifaLouge', 'A small home for planning, living, learning, and remembering.');
+  const version = document.createElement('div'); version.className = 'version-row';
+  const appName = document.createElement('strong'); appName.textContent = 'AlphaLifaLouge';
+  const versionTag = document.createElement('span'); versionTag.textContent = `Development build ${APP_VERSION}`;
+  version.append(appName, versionTag); about.append(version); host.append(about);
+
+  function updatePreference(key, value) {
+    preferences[key] = value;
+    savePreferences();
+    setDayScene();
+  }
+  sceneMode.addEventListener('change', () => { updatePreference('sceneMode', sceneMode.value); openPanel('settings'); });
+  manualScene.addEventListener('change', () => { updatePreference('manualScene', manualScene.value); openPanel('settings'); });
+  colorTheme.addEventListener('change', () => { updatePreference('colorTheme', colorTheme.value); showToast('Your color theme has been updated.'); });
+  animation.addEventListener('change', () => {
+    updatePreference('animationIntensity', animation.value);
+    atmospherePeriod = '';
+    renderGardenAtmosphere(getActivePeriod());
+    showToast('Your animation preference has been updated.');
+  });
+}
+
+function recordTimeIn() {
+  const stamp = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  data.timeIns.push(stamp); save(); setDayScene(); showToast(`Time in saved at ${stamp}`);
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a'); link.href = url; link.download = 'alpha-lifa-lounge-backup.json'; link.click();
+  URL.revokeObjectURL(url); showToast('Your backup is ready!');
+}
+
+$('addTaskBtn').onclick = () => $('taskDialog').showModal();
+$('quickRecordBtn').onclick = () => $('recordDialog').showModal();
+$('timeInBtn').onclick = recordTimeIn;
+$('settingsBtn').onclick = () => openPanel('settings');
+$('notificationBtn').onclick = () => showToast('You are all caught up. \u2661');
+$('menuBtn').onclick = () => openPanel(activeView === 'more' ? 'home' : 'more');
+$('closePanel').onclick = () => openPanel('home');
+document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => openPanel(button.dataset.view)));
+
+$('taskForm').addEventListener('submit', (event) => {
+  if (event.submitter?.value === 'cancel') return;
+  event.preventDefault();
+  const text = $('taskInput').value.trim();
+  if (!text) return;
+  data.tasks.push({ id: Date.now(), text, done: false });
+  save(); renderFocus(); $('taskDialog').close(); $('taskInput').value = '';
+  if (activeView === 'plan') openPanel('plan');
+  showToast('A new task has been added!');
+});
+$('recordForm').addEventListener('submit', (event) => {
+  if (event.submitter?.value === 'cancel') return;
+  event.preventDefault();
+  const text = $('recordInput').value.trim();
+  if (!text) return;
+  data.journal.push({ id: Date.now(), text, date: new Date().toLocaleString() });
+  save(); $('recordDialog').close(); $('recordInput').value = '';
+  showToast('Memory saved in your journal. \u2661');
+  if (activeView === 'journal') openPanel('journal');
+});
+
+renderAll();
+setInterval(() => {
+  const before = $('greeting').textContent;
+  setDayScene();
+  if (before !== $('greeting').textContent) showToast('A new part of the day begins. \u2661');
+}, 30000);
