@@ -190,3 +190,12 @@ This update targets the approved second screenshot rather than changing app beha
 - Morning and evening retain their existing ground artwork and character scenes.
 - Background panoramas remain zoomed out from v29.
 - Updated CSS/JS cache query versions to v19.
+
+
+## v31 — unified homepage composition
+- Applied the approved garden dashboard visual direction to the existing homepage without replacing its working data hooks, task controls, dialogs, navigation, or settings.
+- Made the afternoon platform and Bubu/Dudu artwork a transparent layered hero so the bears sit visually on the garden ground.
+- Removed the separate hero background panel that could look like a rectangular image pasted over the page.
+- Zoomed out the full garden background to show more of the environment across screen sizes.
+- Refined the welcome strip, progress cards, focus panel, quick actions, and bottom navigation to match the reference.
+- Updated CSS/JS cache versions to v20.
