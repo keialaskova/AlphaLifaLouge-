@@ -394,3 +394,133 @@ footer span { color: #f8a7c1; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .garden-atmosphere { display: none !important; }
 }
+
+/* V8: one continuous garden scene with a transparent hedge-and-character vignette. */
+:root { --cream: rgba(255, 247, 236, .93); }
+.glass {
+  background: var(--cream);
+  backdrop-filter: blur(1.5px) saturate(1.04);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.04);
+}
+.topbar { background: rgba(255, 248, 239, .94); }
+.welcome-card, .focus-card, .quick-card, .content-panel { background: rgba(255, 247, 236, .94); }
+.pink-stat { background: rgba(255, 228, 237, .95); }
+.green-stat { background: rgba(239, 250, 215, .95); }
+.purple-stat { background: rgba(245, 232, 255, .95); }
+
+.hero-stage {
+  position: relative;
+  isolation: isolate;
+  height: clamp(220px, 25vw, 310px);
+  width: 100%;
+  margin: -2px 0 -3px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hero-garden {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(100%, 1050px);
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 5px rgba(40, 46, 24, .10));
+}
+.character-art {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 1%;
+  transform: translateX(-50%);
+  width: min(64%, 760px);
+  height: 94%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 5px 5px rgba(49, 37, 25, .13));
+}
+.hero-stage[data-period="afternoon"] .character-art {
+  width: min(35%, 390px);
+  height: 98%;
+  bottom: 0;
+}
+.hero-stage[data-period="morning"] .character-art,
+.hero-stage[data-period="evening"] .character-art {
+  width: min(68%, 760px);
+  height: 94%;
+}
+.hero-sparkle { z-index: 3; opacity: .72; }
+.sparkle-one { left: 31%; top: 12%; }
+.sparkle-two { right: 29%; bottom: 24%; }
+
+/* The focus sticker is a compact illustration, not a second large banner. */
+.focus-layout { min-height: 145px; }
+.focus-art {
+  width: 210px;
+  height: 142px;
+  object-fit: contain;
+  object-position: center bottom;
+  align-self: flex-end;
+  filter: drop-shadow(0 4px 4px rgba(62, 53, 32, .10));
+}
+.focus-layout::after { width: 170px; height: 11px; right: 18px; bottom: 3px; filter: blur(5px); }
+
+/* Calm, directional motion: petals and leaves fall down with only a little breeze. */
+.garden-particle { top: -10vh; animation-name: garden-drift-fall; }
+.garden-particle i { animation-duration: var(--flutter); }
+.garden-particle.leaf i { animation-name: leaf-tumble; }
+@keyframes garden-drift-fall {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  9% { opacity: var(--opacity); }
+  34% { transform: translate3d(var(--drift-mid), 34vh, 0) rotate(70deg); }
+  68% { transform: translate3d(var(--drift-end), 72vh, 0) rotate(160deg); opacity: var(--opacity); }
+  100% { transform: translate3d(var(--drift-final), 116vh, 0) rotate(var(--spin)); opacity: 0; }
+}
+@keyframes petal-wobble {
+  from { transform: translateX(-2px) rotate(-12deg); }
+  to { transform: translateX(3px) rotate(14deg); }
+}
+@keyframes leaf-tumble {
+  from { transform: translateX(-3px) rotate(-22deg); }
+  to { transform: translateX(4px) rotate(28deg); }
+}
+.firefly { opacity: 0; animation-duration: var(--duration); }
+@keyframes firefly-float {
+  0% { transform: translate3d(0, 0, 0) scale(.75); opacity: .16; }
+  50% { opacity: .56; }
+  100% { transform: translate3d(var(--drift-end), var(--drift-y), 0) scale(1); opacity: .22; }
+}
+
+@media (max-width: 700px) {
+  .hero-stage { height: 185px; margin: -2px 0 -2px; }
+  .hero-garden { width: 112%; max-width: none; height: 100%; }
+  .character-art { width: 78%; height: 94%; }
+  .hero-stage[data-period="afternoon"] .character-art { width: 42%; height: 100%; }
+  .hero-stage[data-period="morning"] .character-art,
+  .hero-stage[data-period="evening"] .character-art { width: 84%; height: 94%; }
+  .focus-layout { min-height: 82px; }
+  .focus-art { width: 104px; height: 82px; }
+  .focus-layout::after { width: 88px; right: 4px; height: 8px; }
+}
+@media (max-width: 390px) {
+  .hero-stage { height: 160px; }
+  .hero-garden { width: 122%; }
+  .character-art { width: 86%; }
+  .hero-stage[data-period="afternoon"] .character-art { width: 46%; }
+  .hero-stage[data-period="morning"] .character-art,
+  .hero-stage[data-period="evening"] .character-art { width: 92%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-garden, .character-art { animation: none !important; }
+}
+/* Time-of-day tint for the transparent foreground garden. */
+body[data-period="morning"] .hero-garden { filter: brightness(1.02) saturate(1.02) drop-shadow(0 5px 5px rgba(40, 46, 24, .10)); }
+body[data-period="afternoon"] .hero-garden { filter: brightness(1.05) saturate(1.08) drop-shadow(0 5px 5px rgba(40, 46, 24, .10)); }
+body[data-period="evening"] .hero-garden { filter: brightness(.82) saturate(.88) drop-shadow(0 5px 5px rgba(15, 20, 38, .18)); }
+.hero-garden { clip-path: inset(1px 0 0 0); }

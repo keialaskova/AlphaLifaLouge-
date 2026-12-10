@@ -94,10 +94,11 @@ function renderGardenAtmosphere(currentPeriod) {
   host.replaceChildren();
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+  // Keep the garden calm: a small number of petals/leaves follow slow, downward paths.
   const counts = {
-    morning: { petals: 12, leaves: 5, fireflies: 0 },
-    afternoon: { petals: 9, leaves: 7, fireflies: 0 },
-    evening: { petals: 7, leaves: 3, fireflies: 6 }
+    morning: { petals: 7, leaves: 3, fireflies: 0 },
+    afternoon: { petals: 6, leaves: 4, fireflies: 0 },
+    evening: { petals: 5, leaves: 2, fireflies: 4 }
   }[currentPeriod];
 
   function addFallingParticle(kind, index) {
@@ -105,16 +106,19 @@ function renderGardenAtmosphere(currentPeriod) {
     particle.className = `garden-particle ${kind}`;
     const shape = document.createElement('i');
     particle.append(shape);
-    const size = kind === 'leaf' ? randomBetween(8, 13) : randomBetween(6, 11);
-    particle.style.setProperty('--left', `${randomBetween(0, 100).toFixed(2)}%`);
+    const size = kind === 'leaf' ? randomBetween(9, 14) : randomBetween(7, 11);
+    const drift = kind === 'leaf' ? 34 : 25;
+    const left = Math.random() < .5 ? randomBetween(1, 22) : randomBetween(78, 99);
+    particle.style.setProperty('--left', `${left.toFixed(2)}%`);
     particle.style.setProperty('--size', `${size.toFixed(1)}px`);
-    particle.style.setProperty('--duration', `${randomBetween(kind === 'leaf' ? 17 : 13, kind === 'leaf' ? 25 : 19).toFixed(1)}s`);
-    particle.style.setProperty('--flutter', `${randomBetween(3.8, 6.8).toFixed(1)}s`);
-    particle.style.setProperty('--delay', `-${randomBetween(0, 26).toFixed(1)}s`);
-    particle.style.setProperty('--drift-mid', `${randomBetween(kind === 'leaf' ? -58 : -38, kind === 'leaf' ? 58 : 38).toFixed(0)}px`);
-    particle.style.setProperty('--drift-end', `${randomBetween(kind === 'leaf' ? -92 : -68, kind === 'leaf' ? 92 : 68).toFixed(0)}px`);
-    particle.style.setProperty('--spin', `${randomBetween(kind === 'leaf' ? 520 : 260, kind === 'leaf' ? 980 : 560).toFixed(0)}deg`);
-    particle.style.setProperty('--opacity', randomBetween(.28, .54).toFixed(2));
+    particle.style.setProperty('--duration', `${randomBetween(kind === 'leaf' ? 24 : 20, kind === 'leaf' ? 34 : 30).toFixed(1)}s`);
+    particle.style.setProperty('--flutter', `${randomBetween(5.5, 9.0).toFixed(1)}s`);
+    particle.style.setProperty('--delay', `-${randomBetween(0, 28).toFixed(1)}s`);
+    particle.style.setProperty('--drift-mid', `${randomBetween(-drift * .55, drift * .55).toFixed(0)}px`);
+    particle.style.setProperty('--drift-end', `${randomBetween(-drift, drift).toFixed(0)}px`);
+    particle.style.setProperty('--drift-final', `${randomBetween(-drift * 1.3, drift * 1.3).toFixed(0)}px`);
+    particle.style.setProperty('--spin', `${randomBetween(kind === 'leaf' ? 170 : 110, kind === 'leaf' ? 330 : 250).toFixed(0)}deg`);
+    particle.style.setProperty('--opacity', randomBetween(.24, .42).toFixed(2));
     particle.dataset.particle = `${kind}-${index}`;
     host.append(particle);
   }
@@ -125,12 +129,13 @@ function renderGardenAtmosphere(currentPeriod) {
   for (let i = 0; i < counts.fireflies; i++) {
     const light = document.createElement('span');
     light.className = 'firefly';
-    light.style.setProperty('--left', `${randomBetween(4, 96).toFixed(2)}%`);
-    light.style.setProperty('--top', `${randomBetween(20, 88).toFixed(2)}%`);
-    light.style.setProperty('--duration', `${randomBetween(5, 10).toFixed(1)}s`);
+    const lightEdge = Math.random() < .5 ? randomBetween(6, 19) : randomBetween(81, 94);
+    light.style.setProperty('--left', `${lightEdge.toFixed(2)}%`);
+    light.style.setProperty('--top', `${randomBetween(48, 88).toFixed(2)}%`);
+    light.style.setProperty('--duration', `${randomBetween(8, 13).toFixed(1)}s`);
     light.style.setProperty('--delay', `-${randomBetween(0, 8).toFixed(1)}s`);
-    light.style.setProperty('--drift-end', `${randomBetween(-14, 14).toFixed(0)}px`);
-    light.style.setProperty('--drift-y', `${randomBetween(-10, 10).toFixed(0)}px`);
+    light.style.setProperty('--drift-end', `${randomBetween(-8, 8).toFixed(0)}px`);
+    light.style.setProperty('--drift-y', `${randomBetween(-6, 6).toFixed(0)}px`);
     host.append(light);
   }
 }
@@ -150,7 +155,7 @@ function setDayScene() {
   $('greetingMessage').textContent = scene.message;
   $('timeIcon').textContent = scene.icon;
   setImageIfChanged($('characterArt'), scene.characters);
-  setImageIfChanged($('focusArt'), scene.characters);
+  setImageIfChanged($('focusArt'), 'characters-afternoon.gif');
   const now = new Date();
   $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   $('todayDate').title = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
