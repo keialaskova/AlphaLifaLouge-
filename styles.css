@@ -1875,3 +1875,141 @@ body[data-motion="off"] .garden-platform {
   .nav-item span { font-size: 24px !important; }
   .nav-item b { font-size: 12px !important; }
 }
+
+
+/* v32 — complete garden homepage brief: one true landscape illustration, no blurred side copy. */
+.scene {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  background-image: var(--scene-image) !important;
+  background-size: cover !important;
+  background-position: center 54% !important;
+  background-repeat: no-repeat !important;
+  background-color: #f4dbe4 !important;
+  animation: gardenPanV32 85s ease-in-out infinite alternate !important;
+  transform-origin: center center !important;
+}
+.scene::before { content: none !important; display: none !important; }
+.scene::after {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -12% 0 0 !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  opacity: .24 !important;
+  background-image:
+    radial-gradient(ellipse 4px 7px at 12% 18%, rgba(255,190,211,.85) 0 55%, transparent 60%),
+    radial-gradient(ellipse 3px 6px at 34% 8%, rgba(255,220,230,.9) 0 55%, transparent 60%),
+    radial-gradient(ellipse 4px 6px at 69% 25%, rgba(255,190,211,.8) 0 55%, transparent 60%),
+    radial-gradient(ellipse 3px 5px at 87% 12%, rgba(255,230,236,.9) 0 55%, transparent 60%);
+  background-size: 440px 520px, 510px 620px, 560px 580px, 490px 600px !important;
+  animation: petalDriftV32 28s linear infinite !important;
+}
+.scene-shade {
+  background: linear-gradient(180deg, rgba(255,241,244,.03), rgba(255,238,220,.10)) !important;
+}
+@keyframes gardenPanV32 {
+  from { background-position: center 52%; }
+  to { background-position: center 58%; }
+}
+@keyframes petalDriftV32 {
+  from { background-position: 0 -8vh, 40px -20vh, 90px -12vh, 140px -18vh; }
+  to { background-position: 70px 110vh, -25px 105vh, 35px 115vh, 100px 108vh; }
+}
+.app-shell {
+  width: min(1120px, calc(100% - 32px)) !important;
+  gap: 12px !important;
+  margin: 14px auto 22px !important;
+}
+.topbar {
+  min-height: 82px !important;
+  border-radius: 32px !important;
+  background: rgba(255,248,238,.95) !important;
+  box-shadow: 0 9px 24px rgba(74,44,35,.16) !important;
+}
+.hero-card {
+  height: clamp(270px, 28vw, 360px) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+}
+.hero-card .garden-platform {
+  left: 50% !important;
+  bottom: 0 !important;
+  width: min(96%, 1040px) !important;
+  max-height: 72% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: translateX(-50%) !important;
+  filter: drop-shadow(0 8px 9px rgba(43,62,24,.20)) !important;
+  z-index: 2 !important;
+}
+.hero-card .character-art {
+  left: 50% !important;
+  top: auto !important;
+  bottom: 10% !important;
+  height: 88% !important;
+  max-width: 66% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: translateX(-50%) !important;
+  z-index: 3 !important;
+  filter: drop-shadow(0 5px 4px rgba(65,43,30,.15)) !important;
+}
+.welcome-card {
+  min-height: 88px !important;
+  border-radius: 30px !important;
+  background: rgba(255,248,238,.96) !important;
+  box-shadow: 0 7px 18px rgba(72,47,37,.13) !important;
+}
+.stats-grid { gap: 12px !important; }
+.stat-card {
+  min-height: 108px !important;
+  border-radius: 26px !important;
+  cursor: pointer !important;
+  transition: transform .2s ease, box-shadow .2s ease !important;
+}
+.stat-card:hover, .stat-card:focus-visible {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 10px 22px rgba(72,47,37,.16) !important;
+  outline: 2px solid rgba(218,139,164,.55) !important;
+  outline-offset: 2px !important;
+}
+.panel, .welcome-card, .stat-card, .bottom-nav {
+  backdrop-filter: blur(10px) saturate(1.08) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.08) !important;
+}
+.focus-card { min-height: 174px !important; }
+.focus-layout { min-height: 116px !important; }
+.focus-art { width: clamp(120px, 19vw, 200px) !important; height: 128px !important; }
+.quick-card { margin-bottom: 2px !important; }
+.bottom-nav {
+  position: relative !important;
+  bottom: auto !important;
+  margin: 0 0 4px !important;
+  z-index: 5 !important;
+}
+@media (min-width: 1100px) {
+  .app-shell { width: min(1120px, calc(100% - 64px)) !important; }
+}
+@media (max-width: 700px) {
+  .scene { background-position: center center !important; animation-duration: 110s !important; }
+  .app-shell { width: calc(100% - 20px) !important; margin: 8px auto 16px !important; gap: 9px !important; }
+  .hero-card { height: clamp(205px, 54vw, 280px) !important; }
+  .hero-card .garden-platform { width: 100% !important; max-height: 68% !important; }
+  .hero-card .character-art { height: 83% !important; max-width: 70% !important; bottom: 10% !important; }
+  .stats-grid { grid-template-columns: 1fr !important; }
+  .stat-card { min-height: 76px !important; }
+  .focus-card { min-height: 150px !important; }
+  .bottom-nav { position: sticky !important; bottom: max(5px, env(safe-area-inset-bottom)) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene::after, .hero-card .garden-platform { animation: none !important; }
+}

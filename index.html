@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
   <div class="scene" aria-hidden="true"></div>
@@ -47,15 +47,15 @@
     </section>
 
     <section class="stats-grid" aria-label="Daily progress">
-      <article class="stat-card glass pink-stat">
+      <article class="stat-card glass pink-stat stat-link" data-view="plan" role="button" tabindex="0" aria-label="Open tasks">
         <div class="stat-head"><span class="stat-icon">▤</span><div><h2>Tasks</h2><strong id="taskCount">3 / 5</strong></div><span class="flower">✿</span></div>
         <div class="progress-track"><span id="taskProgress"></span></div>
       </article>
-      <article class="stat-card glass green-stat">
+      <article class="stat-card glass green-stat stat-link" data-view="plan" role="button" tabindex="0" aria-label="Open habits">
         <div class="stat-head"><span class="stat-icon">🌱</span><div><h2>Habits</h2><strong id="habitCount">2 / 4</strong></div><span class="flower">✿</span></div>
         <div class="progress-track"><span id="habitProgress"></span></div>
       </article>
-      <article class="stat-card glass purple-stat">
+      <article class="stat-card glass purple-stat stat-link" data-view="plan" role="button" tabindex="0" aria-label="Open schedule">
         <div class="stat-head"><span class="stat-icon">▦</span><div><h2>Schedule</h2><strong id="scheduleCount">1</strong></div><span class="flower">✿</span></div>
         <div class="progress-track"><span id="scheduleProgress"></span></div>
       </article>
@@ -119,6 +119,6 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

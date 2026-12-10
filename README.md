@@ -199,3 +199,12 @@ This update targets the approved second screenshot rather than changing app beha
 - Zoomed out the full garden background to show more of the environment across screen sizes.
 - Refined the welcome strip, progress cards, focus panel, quick actions, and bottom navigation to match the reference.
 - Updated CSS/JS cache versions to v20.
+
+
+## v32 — complete garden homepage design
+- Replaced the blurred-edge/center-panel background treatment with one clean, full-screen 3:2 illustrated garden panorama.
+- Kept time-based greetings and character scenes: morning reading, afternoon playing, evening tea. The garden panorama stays cohesive behind all three.
+- Refined hero proportions, ground/platform layering, welcome strip, progress cards, focus panel, and navigation spacing.
+- Made Tasks, Habits, and Schedule overview cards clickable and keyboard accessible.
+- Added restrained drifting-petal and slow background movement effects, respecting reduced-motion preferences.
+- Preserved existing local data keys, task/habit/schedule interactions, journal, Time In, dialogs, export, and settings.

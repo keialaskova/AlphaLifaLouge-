@@ -69,7 +69,7 @@ const dayScenes = {
     greeting: 'Good morning! ♡',
     message: 'A fresh day is waiting for you. Make it lovely.',
     icon: '🌸',
-    background: 'garden-morning.gif',
+    background: 'garden-home-landscape.png',
     ground: 'garden-ground.png',
     characters: 'characters-reading.gif'
   },
@@ -77,7 +77,7 @@ const dayScenes = {
     greeting: 'Good afternoon! ♡',
     message: 'Pause, smile, and enjoy the little things.',
     icon: '☀️',
-    background: 'garden-blossom.gif',
+    background: 'garden-home-landscape.png',
     ground: 'garden-platform-afternoon.gif',
     characters: 'characters-playing.gif'
   },
@@ -85,7 +85,7 @@ const dayScenes = {
     greeting: 'Good evening! ♡',
     message: 'You did your best today. Rest, relax, and recharge.',
     icon: '🌙',
-    background: 'garden-sunset.gif',
+    background: 'garden-home-landscape.png',
     ground: 'garden-ground.png',
     characters: 'characters-tea.gif'
   }
@@ -98,9 +98,9 @@ function setImageIfChanged(element, path) {
 function setDayScene() {
   const scene = dayScenes[period()];
   const backgroundFiles = {
-    sunset: 'garden-sunset.gif',
-    morning: 'garden-morning.gif',
-    blossom: 'garden-blossom.gif'
+    sunset: 'garden-home-landscape.png',
+    morning: 'garden-home-landscape.png',
+    blossom: 'garden-home-landscape.png'
   };
   const background = backgroundMode === 'auto' ? scene.background : (backgroundFiles[backgroundMode] || scene.background);
   document.documentElement.style.setProperty('--scene-image', `url("${ASSET + background}")`);
@@ -411,3 +411,6 @@ setInterval(() => {
   setDayScene();
   if (previousGreeting !== $('greeting').textContent) showToast('A new part of the day begins. ♡');
 }, 30000);
+
+// v32: make progress cards keyboard-accessible navigation shortcuts.
+document.querySelectorAll('.stat-link').forEach((card) => card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPanel(card.dataset.view); } }));
