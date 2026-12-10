@@ -70,6 +70,7 @@ const dayScenes = {
     message: 'A fresh day is waiting for you. Make it lovely.',
     icon: '🌸',
     background: 'garden-morning.gif',
+    ground: 'garden-ground.png',
     characters: 'characters-reading.gif'
   },
   afternoon: {
@@ -77,6 +78,7 @@ const dayScenes = {
     message: 'Pause, smile, and enjoy the little things.',
     icon: '☀️',
     background: 'garden-blossom.gif',
+    ground: 'garden-ground-afternoon.png',
     characters: 'characters-playing.gif'
   },
   evening: {
@@ -84,6 +86,7 @@ const dayScenes = {
     message: 'You did your best today. Rest, relax, and recharge.',
     icon: '🌙',
     background: 'garden-sunset.gif',
+    ground: 'garden-ground.png',
     characters: 'characters-tea.gif'
   }
 };
@@ -101,10 +104,7 @@ function setDayScene() {
   };
   const background = backgroundMode === 'auto' ? scene.background : (backgroundFiles[backgroundMode] || scene.background);
   document.documentElement.style.setProperty('--scene-image', `url("${ASSET + background}")`);
-  const groundImage = period() === 'afternoon'
-    ? 'garden-ground-afternoon.png'
-    : 'garden-ground.png';
-  document.documentElement.style.setProperty('--ground-image', `url("${ASSET + groundImage}")`);
+  setImageIfChanged($('gardenGroundArt'), scene.ground || 'garden-ground.png');
   $('greeting').textContent = scene.greeting;
   $('greetingMessage').textContent = scene.message;
   $('timeIcon').textContent = scene.icon;

@@ -124,3 +124,12 @@ This update targets the approved second screenshot rather than changing app beha
 - The platform now keeps its natural aspect ratio, is centered and slightly narrower, and has a soft contact shadow so it sits more naturally in the scene.
 - The CSS sway remains enabled for subtle movement; the original Bubu and Dudu playing animation remains unchanged.
 - Updated the afternoon asset reference and cache version to v12.
+
+
+## v23 — afternoon platform visibility fix
+- Replaced the CSS pseudo-element platform with a real `<img>` layer inside the hero scene. This avoids pseudo-element/background-variable stacking issues that could leave the afternoon platform invisible.
+- Added an explicit `ground` asset to each time-of-day scene: the dedicated flowering lantern platform for afternoon, and the original green platform for morning/evening.
+- Layer order is now deterministic: animated ground image behind the Bubu & Dudu GIF.
+- Positioned the characters lower so their feet overlap the grassy surface naturally.
+- Ground sway respects Reduce/Off and system reduced-motion settings.
+- Updated CSS/JS cache query versions to v12.
