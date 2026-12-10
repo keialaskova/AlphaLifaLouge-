@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '15.0.0';
+const APP_VERSION = '16.0.0';
 
 const defaultData = {
   tasks: [
@@ -23,6 +23,9 @@ const defaultData = {
   schedule: [{ id: 1, time: '4:00 PM', text: 'Next scheduled activity', done: false }],
   journal: [],
   notes: [],
+  calendarEntries: [],
+  calendarTodos: [],
+  calendarNotes: '',
   timeIns: []
 };
 
@@ -42,6 +45,9 @@ function loadData() {
       schedule: Array.isArray(parsed.schedule) ? parsed.schedule : defaults.schedule,
       journal: Array.isArray(parsed.journal) ? parsed.journal : [],
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+      calendarEntries: Array.isArray(parsed.calendarEntries) ? parsed.calendarEntries : [],
+      calendarTodos: Array.isArray(parsed.calendarTodos) ? parsed.calendarTodos : [],
+      calendarNotes: typeof parsed.calendarNotes === 'string' ? parsed.calendarNotes : '',
       timeIns: Array.isArray(parsed.timeIns) ? parsed.timeIns : []
     };
   } catch { return cloneDefaults(); }
@@ -427,28 +433,165 @@ function renderPageHero(host, key) {
   const desc = document.createElement('p'); desc.textContent = page.description;
   copy.append(title, desc); hero.append(img, copy); host.append(hero);
 }
-function renderCalendar(host) {
-  const now = new Date();
-  const year = now.getFullYear(), month = now.getMonth();
-  const first = new Date(year, month, 1).getDay();
-  const days = new Date(year, month + 1, 0).getDate();
-  const wrap = document.createElement('section'); wrap.className = 'calendar-widget';
-  const heading = document.createElement('h4'); heading.textContent = now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
-  const grid = document.createElement('div'); grid.className = 'calendar-grid';
-  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => {
-    const el=document.createElement('span'); el.className='calendar-day-name'; el.textContent=day; grid.append(el);
-  });
-  for(let i=0;i<first;i++){const blank=document.createElement('span');blank.className='calendar-blank';grid.append(blank);}
-  for(let d=1;d<=days;d++){
-    const cell=document.createElement('span');cell.className='calendar-date';
-    if(d===now.getDate())cell.classList.add('today');
-    cell.textContent=String(d);grid.append(cell);
-  }
-  wrap.append(heading,grid);
-  const note=document.createElement('p');note.className='page-status-note';
-  note.textContent='Monthly calendar view is ready. Philippine national and local holiday data will be connected in the calendar feature milestone.';
-  host.append(wrap,note);
+
+let calendarCursor = new Date();
+calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), 1);
+let selectedCalendarDate = dateKey(new Date());
+
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
+function formatCalendarDate(key, options = { weekday: 'long', month: 'long', day: 'numeric' }) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, options);
+}
+function renderCalendar(host) {
+  const root = document.createElement('section');
+  root.className = 'floral-calendar';
+  const main = document.createElement('div');
+  main.className = 'floral-calendar-main';
+  const side = document.createElement('aside');
+  side.className = 'floral-calendar-side';
+
+  const top = document.createElement('div');
+  top.className = 'floral-calendar-top';
+  const monthHeading = document.createElement('div');
+  monthHeading.className = 'floral-month-heading';
+  const kicker = document.createElement('span');
+  kicker.textContent = 'YOUR PLANS AT A GLANCE';
+  const title = document.createElement('h3');
+  title.textContent = calendarCursor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  monthHeading.append(kicker, title);
+
+  const controls = document.createElement('div');
+  controls.className = 'floral-calendar-controls';
+  const prev = document.createElement('button');
+  prev.type = 'button'; prev.textContent = '‹'; prev.setAttribute('aria-label', 'Previous month');
+  const today = document.createElement('button');
+  today.type = 'button'; today.textContent = 'This month'; today.className = 'calendar-today-btn';
+  const next = document.createElement('button');
+  next.type = 'button'; next.textContent = '›'; next.setAttribute('aria-label', 'Next month');
+  prev.addEventListener('click', () => { calendarCursor.setMonth(calendarCursor.getMonth() - 1); openPanel('calendar'); });
+  next.addEventListener('click', () => { calendarCursor.setMonth(calendarCursor.getMonth() + 1); openPanel('calendar'); });
+  today.addEventListener('click', () => { calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1); selectedCalendarDate = dateKey(new Date()); openPanel('calendar'); });
+  controls.append(prev, today, next);
+  top.append(monthHeading, controls);
+
+  const grid = document.createElement('div');
+  grid.className = 'floral-month-grid';
+  ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'].forEach(day => {
+    const label = document.createElement('div'); label.className = 'floral-weekday'; label.textContent = day; grid.append(label);
+  });
+
+  const first = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7; // Monday-first calendar.
+  const daysInMonth = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 0).getDate();
+  const rows = Math.ceil((offset + daysInMonth) / 7);
+  const todayKey = dateKey(new Date());
+
+  for (let cell = 0; cell < rows * 7; cell++) {
+    const dayNumber = cell - offset + 1;
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'floral-date-tile';
+    if (dayNumber < 1 || dayNumber > daysInMonth) {
+      tile.classList.add('outside-month');
+      tile.disabled = true;
+      grid.append(tile);
+      continue;
+    }
+    const date = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), dayNumber);
+    const key = dateKey(date);
+    if (key === todayKey) tile.classList.add('is-today');
+    if (key === selectedCalendarDate) tile.classList.add('is-selected');
+    const number = document.createElement('span'); number.className = 'floral-date-number'; number.textContent = String(dayNumber);
+    tile.append(number);
+    const entries = data.calendarEntries.filter(item => item.date === key);
+    entries.slice(0, 2).forEach(item => {
+      const chip = document.createElement('span'); chip.className = 'floral-event-chip'; chip.textContent = item.title;
+      tile.append(chip);
+    });
+    if (entries.length > 2) {
+      const more = document.createElement('small'); more.className = 'floral-more-count'; more.textContent = `+${entries.length - 2} more`; tile.append(more);
+    }
+    tile.addEventListener('click', () => { selectedCalendarDate = key; openPanel('calendar'); });
+    grid.append(tile);
+  }
+  main.append(top, grid);
+
+  const selectedLabel = document.createElement('div');
+  selectedLabel.className = 'floral-selected-date';
+  selectedLabel.textContent = `Selected: ${formatCalendarDate(selectedCalendarDate)}`;
+  const eventForm = document.createElement('form');
+  eventForm.className = 'floral-event-form';
+  eventForm.innerHTML = '<input name="eventTitle" maxlength="70" placeholder="Add an activity to this date..." required><input name="eventTime" type="time" aria-label="Activity time"><button type="submit">Add</button>';
+  eventForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const values = new FormData(eventForm);
+    const text = String(values.get('eventTitle') || '').trim();
+    if (!text) return;
+    data.calendarEntries.push({ id: Date.now(), date: selectedCalendarDate, title: text, time: String(values.get('eventTime') || '') });
+    save(); openPanel('calendar'); showToast('Added to your calendar. ♡');
+  });
+  const dayEvents = document.createElement('div');
+  dayEvents.className = 'floral-day-events';
+  const eventHeading = document.createElement('h4'); eventHeading.textContent = 'DATE DETAILS';
+  dayEvents.append(eventHeading, selectedLabel, eventForm);
+  const selectedEntries = data.calendarEntries.filter(item => item.date === selectedCalendarDate);
+  if (!selectedEntries.length) {
+    const empty = document.createElement('p'); empty.className = 'floral-empty'; empty.textContent = 'A little space for this day. Add a plan above. ✿'; dayEvents.append(empty);
+  } else {
+    selectedEntries.forEach(item => {
+      const row = document.createElement('div'); row.className = 'floral-entry-row';
+      const copy = document.createElement('div');
+      const name = document.createElement('b'); name.textContent = item.title;
+      const time = document.createElement('small'); time.textContent = item.time ? new Date(`2000-01-01T${item.time}`).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : 'Any time';
+      copy.append(name, time);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', `Remove ${item.title}`);
+      remove.addEventListener('click', () => { data.calendarEntries = data.calendarEntries.filter(entry => entry.id !== item.id); save(); openPanel('calendar'); });
+      row.append(copy, remove); dayEvents.append(row);
+    });
+  }
+  main.append(dayEvents);
+
+  const todoCard = document.createElement('section'); todoCard.className = 'floral-side-card';
+  const todoTitle = document.createElement('h3'); todoTitle.textContent = 'TO DO';
+  const todoList = document.createElement('div'); todoList.className = 'floral-todo-list';
+  if (!data.calendarTodos.length) {
+    const empty = document.createElement('p'); empty.className = 'floral-empty'; empty.textContent = 'Your little reminders will appear here.'; todoList.append(empty);
+  }
+  data.calendarTodos.forEach(item => {
+    const label = document.createElement('label'); label.className = `floral-todo-item${item.done ? ' is-done' : ''}`;
+    const check = document.createElement('input'); check.type = 'checkbox'; check.checked = Boolean(item.done);
+    check.addEventListener('change', () => { item.done = check.checked; save(); openPanel('calendar'); });
+    const text = document.createElement('span'); text.textContent = item.text;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', `Remove ${item.text}`);
+    remove.addEventListener('click', () => { data.calendarTodos = data.calendarTodos.filter(entry => entry.id !== item.id); save(); openPanel('calendar'); });
+    label.append(check, text, remove); todoList.append(label);
+  });
+  const todoForm = document.createElement('form'); todoForm.className = 'floral-side-form';
+  todoForm.innerHTML = '<input name="todo" maxlength="90" placeholder="Add a to-do..." required><button type="submit" aria-label="Add to-do">+</button>';
+  todoForm.addEventListener('submit', event => {
+    event.preventDefault(); const value = String(new FormData(todoForm).get('todo') || '').trim(); if (!value) return;
+    data.calendarTodos.push({ id: Date.now(), text: value, done: false }); save(); openPanel('calendar');
+  });
+  todoCard.append(todoTitle, todoList, todoForm);
+
+  const notesCard = document.createElement('section'); notesCard.className = 'floral-side-card floral-notes-card';
+  const notesTitle = document.createElement('h3'); notesTitle.textContent = 'NOTES';
+  const notes = document.createElement('textarea'); notes.className = 'floral-calendar-notes'; notes.placeholder = 'Write a little note for this month...'; notes.value = data.calendarNotes || '';
+  notes.addEventListener('change', () => { data.calendarNotes = notes.value; save(); showToast('Calendar notes saved. ♡'); });
+  notes.addEventListener('blur', () => { if (data.calendarNotes !== notes.value) { data.calendarNotes = notes.value; save(); } });
+  notesCard.append(notesTitle, notes);
+
+  side.append(todoCard, notesCard);
+  root.append(main, side);
+  host.append(root);
+}
+
 function renderNotes(host) {
   const list=document.createElement('div'); list.className='content-list';
   if(!data.notes.length) list.innerHTML='<div class="empty-state">Your notes will appear here. Add a thought or reminder below. ♡</div>';

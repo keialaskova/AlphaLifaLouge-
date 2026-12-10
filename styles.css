@@ -819,3 +819,142 @@ body[data-color-theme="night"] .page-link-copy b,body[data-color-theme="night"] 
   .page-sticker { width: 112px; height: 112px; }
   .page-hero-copy p { font-size: 11px; }
 }
+
+
+/* V16 Calendar: floral monthly planner inspired by the approved pink reference. */
+.floral-calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 285px);
+  gap: 16px;
+  align-items: start;
+}
+.floral-calendar-main { min-width: 0; }
+.floral-calendar-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 12px; padding: 10px 13px;
+  border: 1px solid rgba(255,255,255,.82); border-radius: 17px;
+  background: linear-gradient(105deg,rgba(255,226,236,.91),rgba(255,246,245,.87));
+}
+.floral-month-heading { display: grid; gap: 1px; }
+.floral-month-heading > span { color: #b97891; font-size: 9px; font-weight: 900; letter-spacing: 1.4px; }
+.floral-month-heading h3 { margin: 0; color: #68475a; font: 800 24px "Baloo 2",Nunito,sans-serif; }
+.floral-calendar-controls { display: flex; align-items: center; gap: 6px; }
+.floral-calendar-controls button {
+  min-width: 34px; height: 34px; padding: 0 9px; border: 1px solid #f0cbd8;
+  border-radius: 11px; background: rgba(255,255,255,.86); color: #9b5975;
+  font: 900 18px Nunito,sans-serif; cursor: pointer;
+}
+.floral-calendar-controls .calendar-today-btn { font-size: 11px; }
+.floral-month-grid {
+  display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px;
+  padding: 9px; border: 1px solid rgba(255,255,255,.9); border-radius: 18px;
+  background: linear-gradient(145deg,rgba(255,229,238,.76),rgba(255,246,247,.72));
+}
+.floral-weekday {
+  min-width: 0; padding: 5px 1px; color: #8c6577; text-align: center;
+  font-size: clamp(8px,.8vw,11px); font-weight: 900; letter-spacing: .35px;
+}
+.floral-date-tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-width: 0; min-height: clamp(72px,8vw,112px); padding: 8px 7px;
+  overflow: hidden; border: 1px solid rgba(236,190,207,.8); border-radius: 12px;
+  background: rgba(255,255,255,.94); color: #674b59; text-align: left; cursor: pointer;
+  box-shadow: 0 2px 5px rgba(156,93,119,.045); transition: border-color .16s ease, transform .16s ease;
+}
+.floral-date-tile:hover { transform: translateY(-2px); border-color: #df9eb8; }
+.floral-date-tile.is-today { border: 2px solid #d978a0; background: #fff4f8; }
+.floral-date-tile.is-selected { outline: 2px solid #bd7896; outline-offset: -3px; }
+.floral-date-tile.outside-month { visibility: hidden; }
+.floral-date-number { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; font-size: 12px; font-weight: 900; }
+.floral-date-tile.is-today .floral-date-number { background: #d978a0; color: white; }
+.floral-event-chip {
+  display: block; max-width: 100%; padding: 3px 5px; overflow: hidden; border-radius: 6px;
+  background: #fce4ed; color: #91516d; font-size: 9px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap;
+}
+.floral-more-count { color: #a9788d; font-size: 9px; font-weight: 800; }
+.floral-calendar-side { display: grid; gap: 14px; }
+.floral-side-card {
+  min-width: 0; padding: 15px 15px 13px; border: 1px solid rgba(255,255,255,.94);
+  border-radius: 18px; background: rgba(255,255,255,.93); box-shadow: 0 4px 12px rgba(129,75,95,.07);
+}
+.floral-side-card h3 {
+  margin: 0 0 13px; color: #8a6676; text-align: center;
+  font: 500 20px "Nunito",sans-serif; letter-spacing: .6px;
+}
+.floral-todo-list { display: grid; gap: 0; }
+.floral-todo-item {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 0;
+  border-top: 1px solid #f0e0e6; color: #765c68; font-size: 12px; font-weight: 800;
+}
+.floral-todo-item input { accent-color: #d978a0; flex: none; width: 16px; height: 16px; }
+.floral-todo-item span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.floral-todo-item.is-done span { color: #ad9aa2; text-decoration: line-through; }
+.floral-todo-item button,.floral-entry-row button {
+  flex: none; border: 0; background: transparent; color: #b17b91; font-size: 18px; cursor: pointer;
+}
+.floral-side-form { display: flex; gap: 6px; margin-top: 9px; }
+.floral-side-form input,.floral-event-form input {
+  min-width: 0; flex: 1; width: 100%; padding: 9px 10px; border: 1px solid #edd4de;
+  border-radius: 10px; background: #fffafd; color: #674b59; font: 700 11px Nunito,sans-serif;
+}
+.floral-side-form button,.floral-event-form button {
+  flex: none; min-width: 34px; border: 0; border-radius: 10px; background: #e9a9c0;
+  color: white; font: 900 18px Nunito,sans-serif; cursor: pointer;
+}
+.floral-notes-card { min-height: 225px; }
+.floral-calendar-notes {
+  display: block; width: 100%; min-height: 180px; resize: vertical; padding: 9px 2px;
+  border: 0; border-top: 1px solid #f0e0e6; outline: none; background: transparent;
+  color: #765c68; font: 700 12px/2 Nunito,sans-serif;
+  background-image: repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#f0e0e6 28px);
+}
+.floral-calendar-notes::placeholder { color: #c0aab4; }
+.floral-day-events {
+  margin-top: 13px; padding: 12px 13px; border: 1px solid #f1d7e1;
+  border-radius: 15px; background: rgba(255,255,255,.76);
+}
+.floral-day-events h4 { margin: 0 0 5px; color: #a36d84; font-size: 10px; letter-spacing: 1px; }
+.floral-selected-date { margin-bottom: 8px; color: #816777; font-size: 11px; font-weight: 900; }
+.floral-event-form { display: flex; gap: 6px; }
+.floral-event-form input[type="time"] { max-width: 115px; }
+.floral-event-form button { padding: 0 12px; font-size: 11px; }
+.floral-entry-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0 0; }
+.floral-entry-row > div { display: grid; gap: 1px; min-width: 0; }
+.floral-entry-row b { color: #725568; font-size: 12px; overflow-wrap: anywhere; }
+.floral-entry-row small { color: #a98b9a; font-size: 10px; }
+.floral-empty { margin: 7px 0 0; color: #b39aa6; font-size: 11px; line-height: 1.5; font-weight: 700; }
+body[data-color-theme="blue"] .floral-side-card,
+body[data-color-theme="blue"] .floral-date-tile { background-color: rgba(247,251,255,.94); }
+body[data-color-theme="green"] .floral-side-card,
+body[data-color-theme="green"] .floral-date-tile { background-color: rgba(249,252,244,.94); }
+body[data-color-theme="night"] .floral-calendar-top,
+body[data-color-theme="night"] .floral-month-grid,
+body[data-color-theme="night"] .floral-date-tile,
+body[data-color-theme="night"] .floral-side-card,
+body[data-color-theme="night"] .floral-day-events { background: rgba(53,46,68,.94); border-color: rgba(224,199,218,.25); color: var(--ink); }
+body[data-color-theme="night"] .floral-month-heading h3,
+body[data-color-theme="night"] .floral-side-card h3,
+body[data-color-theme="night"] .floral-date-number,
+body[data-color-theme="night"] .floral-entry-row b { color: var(--ink); }
+body[data-color-theme="night"] .floral-todo-item,
+body[data-color-theme="night"] .floral-selected-date,
+body[data-color-theme="night"] .floral-weekday { color: #e6d5e2; }
+body[data-color-theme="night"] .floral-calendar-notes,
+body[data-color-theme="night"] .floral-event-form input,
+body[data-color-theme="night"] .floral-side-form input { background-color: rgba(255,255,255,.06); color: var(--ink); }
+@media (max-width: 850px) {
+  .floral-calendar { grid-template-columns: minmax(0,1fr); }
+  .floral-calendar-side { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 560px) {
+  .floral-calendar-top { align-items: flex-start; flex-direction: column; }
+  .floral-month-grid { gap: 3px; padding: 5px; }
+  .floral-weekday { font-size: 7px; letter-spacing: 0; }
+  .floral-date-tile { min-height: 68px; padding: 5px 3px; border-radius: 8px; }
+  .floral-date-number { width: 20px; height: 20px; font-size: 10px; }
+  .floral-event-chip { font-size: 7px; padding: 2px 3px; }
+  .floral-calendar-side { grid-template-columns: 1fr; }
+  .floral-event-form { flex-wrap: wrap; }
+  .floral-event-form input[name="eventTitle"] { flex-basis: 100%; }
+  .floral-event-form input[type="time"] { flex: 1; max-width: none; }
+}
