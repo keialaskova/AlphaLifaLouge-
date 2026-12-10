@@ -78,7 +78,7 @@ const dayScenes = {
     message: 'Pause, smile, and enjoy the little things.',
     icon: '☀️',
     background: 'garden-blossom.gif',
-    ground: 'garden-ground-afternoon.png',
+    ground: 'garden-platform-afternoon.gif',
     characters: 'characters-playing.gif'
   },
   evening: {

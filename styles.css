@@ -1692,3 +1692,48 @@ body[data-motion="off"] .garden-platform {
     background-position: center center !important;
   }
 }
+
+
+/* v30 — integrate the user's animated garden platform into the afternoon scene. */
+.hero-card {
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+.hero-card .garden-platform {
+  z-index: 2 !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: -1% !important;
+  width: min(100%, 900px) !important;
+  height: auto !important;
+  max-height: 57% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: translateX(-50%) !important;
+  filter: drop-shadow(0 7px 6px rgba(45, 65, 27, .22)) !important;
+  animation: gardenGroundSway 9s ease-in-out infinite,
+             gardenGroundGlow 6s ease-in-out infinite alternate !important;
+}
+.hero-card .character-art {
+  z-index: 3 !important;
+  left: 50% !important;
+  top: auto !important;
+  bottom: 12% !important;
+  height: 83% !important;
+  max-width: 58% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: translateX(-50%) !important;
+}
+@media (max-width: 700px) {
+  .hero-card .garden-platform {
+    width: 100% !important;
+    max-height: 56% !important;
+    bottom: -1% !important;
+  }
+  .hero-card .character-art {
+    height: 78% !important;
+    max-width: 68% !important;
+    bottom: 13% !important;
+  }
+}

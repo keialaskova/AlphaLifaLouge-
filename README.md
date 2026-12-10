@@ -181,3 +181,12 @@ This update targets the approved second screenshot rather than changing app beha
 - Replaced the two-layer CSS blur/detail background with a single animated background image.
 - Kept scene filenames and scene selection logic unchanged, so morning/afternoon/evening switching remains automatic.
 - Updated CSS/JS cache query versions to v18.
+
+
+## v30 — integrated animated afternoon ground
+- Added the newly supplied animated flower-and-grass platform as the afternoon hero ground.
+- Removed the pale checkerboard background from the uploaded GIF using edge-connected background cleanup; isolated light flower details are retained.
+- Kept the platform animated and placed it at the base of Bubu and Dudu, with the bears layered above it.
+- Morning and evening retain their existing ground artwork and character scenes.
+- Background panoramas remain zoomed out from v29.
+- Updated CSS/JS cache query versions to v19.
