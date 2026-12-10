@@ -9,11 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <div class="scene" aria-hidden="true"></div>
   <div class="scene-wash" aria-hidden="true"></div>
+  <div class="garden-atmosphere" id="gardenAtmosphere" aria-hidden="true"></div>
 
   <main class="app-shell">
     <header class="topbar glass">
@@ -116,11 +117,11 @@
       <button class="modal-close" value="cancel" aria-label="Close">&times;</button><span class="modal-kicker">MAKE YOURSELF AT HOME</span><h2>Garden settings</h2>
       <label for="backgroundSelect">Choose your garden background</label>
       <select id="backgroundSelect"><option value="auto">Change with time of day</option><option value="morning">Morning garden</option><option value="afternoon">Afternoon garden</option><option value="evening">Evening garden</option></select>
-      <p class="setting-note">Automatic mode changes the greeting, garden colors, and Bubu and Dudu scene using your device's local time.</p>
+      <p class="setting-note">Automatic mode changes the greeting, garden scene, Bubu and Dudu characters, falling petals, leaves, and evening fireflies using your device's local time.</p>
       <div class="modal-actions"><button class="primary-btn" value="default">Done</button></div>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

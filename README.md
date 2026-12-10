@@ -1,17 +1,16 @@
-# Alpha Lifa Lounge - V5
+# Alpha Lifa Lounge - V6
 
 A standalone responsive website for GitHub Pages.
 
-## V5 visual refinements
+## V6 evening and atmosphere updates
 
-- Uses a bright, high-resolution garden scene so the evening view no longer looks unnecessarily dim.
-- Keeps the garden as one continuous page background instead of adding a separate opaque landscape inside the hero.
-- Layers the transparent Bubu and Dudu GIFs over the same garden scene.
-- Uses the same garden artwork in the page background and hero banner, with a wide crop of the scene behind the transparent character GIFs. This removes the separate hedge-strip look.
-- Removes the short-viewport CSS rule that was shrinking the dashboard on landscape tablets.
-- Enlarges the tablet/desktop dashboard proportions while retaining compact phone styling.
-- Reduces panel blur so the garden remains visible and crisp behind the translucent cards.
-- Keeps automatic greetings and character scenes: morning reading, afternoon playtime, and evening tea.
+- Replaced the daytime evening image with a true moonlit night garden. The scene has a crescent moon, stars, glowing lanterns and warm cottage windows; there is no visible sun.
+- Uses one fixed page-wide garden background. The hero banner no longer paints a second, separately cropped copy of the garden, so the scene flows naturally behind the transparent Bubu and Dudu GIF.
+- Adds time-synced sakura petals and leaves drifting gently across the garden.
+- Adds soft fireflies in the evening scene.
+- The animation changes with the device's local time: morning, afternoon, and evening.
+- Respects the device's reduced-motion accessibility preference by disabling decorative particles.
+- Keeps the user's tasks, habits, schedule, journal and time-in features.
 
 ## Publish on GitHub Pages
 
@@ -20,7 +19,7 @@ A standalone responsive website for GitHub Pages.
 3. Upload the contents of the `alpha-lifa-lounge` folder to the repository root, replacing the previous `index.html`, `styles.css`, `app.js`, and `assets` folder.
 4. Commit the changes.
 5. Open **Settings -> Pages** and confirm **Deploy from a branch**, `main`, and `/ (root)`.
-6. Wait for deployment, then refresh the site. The CSS and JavaScript use `?v=5` to avoid stale browser cache.
+6. Wait for deployment, then refresh the site. CSS and JavaScript use `?v=6` to avoid stale browser cache.
 
 ## Notes
 

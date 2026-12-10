@@ -29,7 +29,7 @@ function loadData() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return cloneDefaults();
     const parsed = JSON.parse(stored);
-    const wasEmptyOldInstall = localStorage.getItem(STORAGE_VERSION_KEY) !== '5'
+    const wasEmptyOldInstall = localStorage.getItem(STORAGE_VERSION_KEY) !== '6'
       && ['tasks', 'habits', 'schedule'].every((key) => !Array.isArray(parsed[key]) || parsed[key].length === 0);
     if (wasEmptyOldInstall) return cloneDefaults();
     const defaults = cloneDefaults();
@@ -70,8 +70,8 @@ const dayScenes = {
     greeting: 'Good evening! \u2661',
     message: 'You did your best today. Rest, relax, and recharge.',
     icon: '\u263e',
-    background: 'garden-evening.webp',
-    mobileBackground: 'garden-evening-mobile.gif',
+    background: 'garden-night.webp',
+    mobileBackground: 'garden-night.webp',
     characters: 'characters-evening.gif'
   }
 };
@@ -85,6 +85,56 @@ function period() {
 function setImageIfChanged(element, path) {
   if (element && !element.getAttribute('src')?.endsWith(path)) element.src = ASSET + path;
 }
+let atmospherePeriod = '';
+function randomBetween(min, max) { return min + Math.random() * (max - min); }
+function renderGardenAtmosphere(currentPeriod) {
+  const host = $('gardenAtmosphere');
+  if (!host || atmospherePeriod === currentPeriod) return;
+  atmospherePeriod = currentPeriod;
+  host.replaceChildren();
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const counts = {
+    morning: { petals: 12, leaves: 5, fireflies: 0 },
+    afternoon: { petals: 9, leaves: 7, fireflies: 0 },
+    evening: { petals: 9, leaves: 3, fireflies: 8 }
+  }[currentPeriod];
+
+  function addFallingParticle(kind, index) {
+    const particle = document.createElement('span');
+    particle.className = `garden-particle ${kind}`;
+    const shape = document.createElement('i');
+    particle.append(shape);
+    const size = kind === 'leaf' ? randomBetween(8, 13) : randomBetween(6, 11);
+    particle.style.setProperty('--left', `${randomBetween(0, 100).toFixed(2)}%`);
+    particle.style.setProperty('--size', `${size.toFixed(1)}px`);
+    particle.style.setProperty('--duration', `${randomBetween(kind === 'leaf' ? 22 : 18, kind === 'leaf' ? 34 : 29).toFixed(1)}s`);
+    particle.style.setProperty('--flutter', `${randomBetween(3.8, 6.8).toFixed(1)}s`);
+    particle.style.setProperty('--delay', `-${randomBetween(0, 26).toFixed(1)}s`);
+    particle.style.setProperty('--drift-mid', `${randomBetween(-75, 75).toFixed(0)}px`);
+    particle.style.setProperty('--drift-end', `${randomBetween(-150, 150).toFixed(0)}px`);
+    particle.style.setProperty('--spin', `${randomBetween(420, 900).toFixed(0)}deg`);
+    particle.style.setProperty('--opacity', randomBetween(.34, .72).toFixed(2));
+    particle.dataset.particle = `${kind}-${index}`;
+    host.append(particle);
+  }
+
+  for (let i = 0; i < counts.petals; i++) addFallingParticle('petal', i);
+  for (let i = 0; i < counts.leaves; i++) addFallingParticle('leaf', i);
+
+  for (let i = 0; i < counts.fireflies; i++) {
+    const light = document.createElement('span');
+    light.className = 'firefly';
+    light.style.setProperty('--left', `${randomBetween(4, 96).toFixed(2)}%`);
+    light.style.setProperty('--top', `${randomBetween(20, 88).toFixed(2)}%`);
+    light.style.setProperty('--duration', `${randomBetween(5, 10).toFixed(1)}s`);
+    light.style.setProperty('--delay', `-${randomBetween(0, 8).toFixed(1)}s`);
+    light.style.setProperty('--drift-end', `${randomBetween(-22, 22).toFixed(0)}px`);
+    light.style.setProperty('--drift-y', `${randomBetween(-18, 18).toFixed(0)}px`);
+    host.append(light);
+  }
+}
+
 function setDayScene() {
   const currentPeriod = period();
   const scene = dayScenes[currentPeriod];
@@ -93,6 +143,7 @@ function setDayScene() {
   document.documentElement.style.setProperty('--scene-image', `url("${ASSET + background.background}")`);
   document.documentElement.style.setProperty('--scene-image-mobile', `url("${ASSET + background.mobileBackground}")`);
   document.body.dataset.period = currentPeriod;
+  renderGardenAtmosphere(currentPeriod);
   $('heroCard').dataset.period = currentPeriod;
   $('focusCard').dataset.period = currentPeriod;
   $('greeting').textContent = scene.greeting;
@@ -107,7 +158,7 @@ function setDayScene() {
 }
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  localStorage.setItem(STORAGE_VERSION_KEY, '5');
+  localStorage.setItem(STORAGE_VERSION_KEY, '6');
   renderStats();
 }
 function renderStats() {
