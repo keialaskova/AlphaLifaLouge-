@@ -1451,43 +1451,74 @@ body[data-motion="off"] .garden-platform {
 }
 
 
-/* v25 — pull the whole garden scene back and visually join the afternoon
-   grass platform to the greeting strip instead of leaving a hard gap. */
+
+
+/* v26 — one continuous garden backdrop; keep the character platform
+   contained in its own hero space and clear of the greeting banner. */
 .scene {
-  background-size: 100% 100% !important;
+  background-size: cover !important;
   background-position: center center !important;
+  background-repeat: no-repeat !important;
 }
 .hero-card {
-  margin-bottom: -26px !important;
-  z-index: 2 !important;
-  height: clamp(250px, 31vw, 330px) !important;
+  height: clamp(250px, 29vw, 320px) !important;
+  margin-bottom: 0 !important;
   overflow: visible !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
 }
 .hero-card .garden-platform {
-  width: 108% !important;
-  height: 108% !important;
-  bottom: -2% !important;
+  left: 50% !important;
+  bottom: 0 !important;
+  width: min(100%, 920px) !important;
+  height: 100% !important;
+  transform: translateX(-50%) !important;
   object-fit: contain !important;
   object-position: center bottom !important;
 }
 .hero-card .character-art {
-  bottom: 5% !important;
+  left: 50% !important;
+  top: auto !important;
+  bottom: 8% !important;
+  height: 82% !important;
+  max-width: 54% !important;
+  transform: translateX(-50%) !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  z-index: 3 !important;
 }
 .welcome-card {
+  margin-top: 0 !important;
   position: relative !important;
   z-index: 4 !important;
-  margin-top: 0 !important;
+}
+@media (min-width: 701px) {
+  .scene {
+    background-size: cover !important;
+    background-position: center center !important;
+  }
 }
 @media (max-width: 700px) {
   .scene {
-    background-size: 100% 100% !important;
+    background-size: cover !important;
+    background-position: center center !important;
   }
   .hero-card {
-    height: clamp(210px, 54vw, 285px) !important;
-    margin-bottom: -22px !important;
+    height: clamp(205px, 52vw, 270px) !important;
   }
   .hero-card .garden-platform {
-    width: 108% !important;
-    height: 108% !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .hero-card .character-art {
+    height: 80% !important;
+    max-width: 62% !important;
+    bottom: 8% !important;
   }
 }

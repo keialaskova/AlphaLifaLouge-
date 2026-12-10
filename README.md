@@ -148,3 +148,12 @@ This update targets the approved second screenshot rather than changing app beha
 - Layered the greeting strip above the platform so the scene visually connects without covering the text/date.
 - Expanded pale edge-matte removal to include anti-aliased border pixels while retaining the white flower details.
 - Bumped CSS/JS cache query versions to v14.
+
+
+## v26 — continuous garden and clean hero spacing
+- Removed the v25 forced `100% 100%` background stretch that caused the garden to look like mismatched repeated panels on wide screens.
+- Restored one full-viewport, non-repeating `cover` background with centered positioning.
+- Removed the negative overlap between the afternoon hero and greeting banner.
+- Kept the afternoon ground platform and character art inside a properly sized transparent hero area.
+- Reduced character art size slightly and anchored it lower to the grass platform.
+- Bumped CSS/JS cache query versions to v15.
