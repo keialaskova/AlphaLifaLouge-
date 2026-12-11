@@ -3,7 +3,7 @@ const ASSET = 'assets/';
 const STORAGE_KEY = 'alphaLifaData';
 const STORAGE_VERSION_KEY = 'alphaLifaSchemaVersion';
 const PREFERENCES_KEY = 'alphaLifaPreferences';
-const APP_VERSION = '33.0.0';
+const APP_VERSION = '34.0.0';
 
 const defaultData = {
   tasks: [
@@ -1976,18 +1976,30 @@ $('recordForm').addEventListener('submit', (event) => {
 
 renderAll();
 openPanel(activeView);
-// The opening screen is a temporary overlay only; the V32 homepage remains untouched.
-(() => {
-  const opening = $('openingScreen');
-  if (!opening) return;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.setTimeout(() => {
-    opening.classList.add('is-leaving');
-    window.setTimeout(() => opening.remove(), 650);
-  }, reduceMotion ? 900 : 3900);
-})();
 setInterval(() => {
   const before = $('greeting').textContent;
   setDayScene();
   if (before !== $('greeting').textContent) showToast('A new part of the day begins. \u2661');
 }, 30000);
+
+
+// V34 opening video: let the complete walking-and-greeting clip play once, then reveal the unchanged V32 home.
+(() => {
+  const opening = document.getElementById('openingScreen');
+  const video = document.getElementById('openingVideo');
+  if (!opening || !video) return;
+  let closed = false;
+  const closeOpening = () => {
+    if (closed) return;
+    closed = true;
+    opening.classList.add('is-leaving');
+    window.setTimeout(() => opening.remove(), 700);
+  };
+  video.addEventListener('ended', closeOpening, { once: true });
+  video.addEventListener('error', () => window.setTimeout(closeOpening, 1200), { once: true });
+  const playAttempt = video.play();
+  if (playAttempt && typeof playAttempt.catch === 'function') {
+    playAttempt.catch(() => { video.controls = true; window.setTimeout(closeOpening, 5600); });
+  }
+  window.setTimeout(closeOpening, 6500);
+})();

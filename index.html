@@ -16,22 +16,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=33">
+  <link rel="stylesheet" href="styles.css?v=34">
 </head>
 <body>
-  <div class="opening-screen" id="openingScreen" role="status" aria-label="Loading AlphaLifaLouge">
-    <div class="opening-screen__shade" aria-hidden="true"></div>
-    <div class="opening-screen__content">
-      <div class="opening-screen__brand">
-        <div class="opening-screen__name"><span>Alpha</span><span class="opening-screen__pink">Lifa</span><span class="opening-screen__green">Louge</span></div>
-        <div class="opening-screen__tagline">Plan · Live · Learn · Remember ♡</div>
-      </div>
-      <div class="opening-screen__characters">
-        <img src="assets/bubu-dudu-walk-hi-transparent.gif" alt="Bubu and Dudu walking together and waving hello">
-        <span class="opening-screen__hello">Hi! ♡</span>
-      </div>
-      <div class="opening-screen__loading"><span>Preparing your little garden...</span><i><b></b></i></div>
-    </div>
+  <div class="opening-screen opening-screen--video" id="openingScreen" role="status" aria-label="Opening AlphaLifaLouge">
+    <video class="opening-screen__video" id="openingVideo" autoplay muted playsinline preload="auto" aria-label="Bubu and Dudu walking through the AlphaLifaLouge garden">
+      <source src="assets/opening-walk-hi.mp4" type="video/mp4">
+    </video>
+    <div class="opening-screen__video-shade" aria-hidden="true"></div>
+    <div class="opening-screen__loading opening-screen__loading--video"><span>Welcome to your little garden...</span><i><b></b></i></div>
   </div>
   <div class="scene" aria-hidden="true"></div>
   <div class="scene-wash" aria-hidden="true"></div>
@@ -143,7 +136,7 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
   <script>
     // Register the project-scoped worker and check for app updates on each visit.
     if ('serviceWorker' in navigator) {
