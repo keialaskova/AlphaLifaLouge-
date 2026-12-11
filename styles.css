@@ -1474,3 +1474,20 @@ img{max-width:100%;height:auto}
 .opening-screen__loading--video i{display:block;width:100%;height:9px;padding:2px;border:1px solid rgba(255,255,255,.85);border-radius:20px;background:rgba(255,255,255,.55);overflow:hidden}
 .opening-screen__loading--video b{display:block;width:36%;height:100%;border-radius:20px;background:linear-gradient(90deg,#ee8eb4,#f6c3d4,#ee8eb4);animation:opening-loading 2.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.opening-screen--video{transition:none}.opening-screen__loading--video b{animation:none}}
+
+
+/* V35: Android bottom navigation clearance + uncropped portrait opening video */
+.opening-screen__video{
+  object-fit:contain!important;
+  object-position:center center!important;
+  background:#f5dce6;
+}
+@media(max-width:600px){
+  :root{--alpha-nav-clearance:calc(116px + max(env(safe-area-inset-bottom,0px),24px))}
+  .bottom-nav{
+    bottom:max(env(safe-area-inset-bottom,0px),24px)!important;
+    padding-bottom:9px!important;
+  }
+  .app-shell{padding-bottom:var(--alpha-nav-clearance)!important}
+  body{padding-bottom:var(--alpha-nav-clearance)!important}
+}
